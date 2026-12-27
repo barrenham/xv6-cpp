@@ -1,0 +1,5 @@
+XV_ROUTE(interrupts, Request, interrupts_initialize, void())
+XV_ROUTE(interrupts, Request, interrupts_initialize_hart, void(int))
+XV_ROUTE(interrupts, Request, interrupts_register, xv::interrupt_abi::Registration *(unsigned, void *))
+XV_ROUTE(interrupts, Request, interrupts_unregister, void(xv::interrupt_abi::Registration *))
+XV_ROUTE(interrupts, Request, external_interrupt, void(int))

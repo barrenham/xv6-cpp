@@ -1,6 +1,6 @@
 module;
-#include "kernel/services/scheduler/internal/task.h"
-#include "kernel/services/scheduler/modules/policies/scheduling_policy.h"
+#include "kernel/services/scheduler/shared/task.h"
+#include "kernel/services/scheduler/shared/scheduling_policy.h"
 export module xv.scheduler:policy_queue;
 import :ready_queue;
 import xv.sync;

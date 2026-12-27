@@ -4,20 +4,18 @@ import :task_tokens;
 
 namespace xv::process
 {
+class Process;
+
 enum class TaskRecordSlot { Execution, Signals, Thread, Files, Exec, Wait, Membership, Family, Count };
 
 class TaskRecordBindings
 {
 public:
-  ProcessToken identity() const { return identity_; }
+  static const TaskRecordBindings &of(const Process &process);
 
 private:
-  friend class ProcessStore;
-  friend class PagedProcessStore;
   template <class, TaskRecordSlot> friend class TaskRecordManager;
 
-  ProcessToken identity_;
-  void *owner_ = nullptr;
   void *records_[static_cast<unsigned>(TaskRecordSlot::Count)]{};
 };
 
@@ -30,10 +28,9 @@ public:
     ProcessToken task;
   };
 
-  static Token attach(TaskRecordBindings &bindings, Record &record)
+  static void attach(TaskRecordBindings &bindings, Record &record)
   {
     entry(bindings) = &record;
-    return {bindings.identity()};
   }
 
   template <class ProcessType>
@@ -45,16 +42,15 @@ public:
   template <class ProcessType>
   static Record *borrow(const ProcessType &process, Token wanted)
   {
-    const auto &bindings = process.task_records();
-    return wanted.task && bindings.identity() == wanted.task
-               ? static_cast<Record *>(entry(bindings))
+    return wanted.task && process.task_token() == wanted.task
+               ? static_cast<Record *>(entry(TaskRecordBindings::of(process)))
                : nullptr;
   }
 
   template <class ProcessType>
   static Record &of(const ProcessType &process)
   {
-    return *static_cast<Record *>(entry(process.task_records()));
+    return *static_cast<Record *>(entry(TaskRecordBindings::of(process)));
   }
 
 private:

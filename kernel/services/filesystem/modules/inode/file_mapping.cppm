@@ -28,7 +28,7 @@ class FileMapping final
 {
 public:
 
-  static FileMapping *create(Inode *, unsigned offset, unsigned pages, int &error);
+  static FileMapping *create(Inode *, unsigned long offset, unsigned pages, int &error);
   FileMapping *retain();
   void release();
   xv::memory::MappingBacking *backing();
@@ -52,9 +52,12 @@ private:
   void *load_page_impl(unsigned index, int &error, bool pin);
   FileMapping *next_ = nullptr;
   Inode *node_ = nullptr;
-  unsigned offset_ = 0, pages_ = 0, references_ = 1;
+  unsigned long offset_ = 0;
+  unsigned pages_ = 0, references_ = 1;
   bool writing_ = false;
-  void *entries_[256]{};
+  struct Residents;
+  Residents *residents_ = nullptr;
+  void **resident_slot(unsigned index) const;
 };
 }
 

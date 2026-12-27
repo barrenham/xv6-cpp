@@ -1,0 +1,23 @@
+XV_ROUTE(drivers, Request, ethernet_count, unsigned())
+XV_ROUTE(drivers, Request, ethernet_device, xv::io::EthernetDevice &(unsigned))
+XV_ROUTE(drivers, Request, ethernet_receiver, void(xv::io::EthernetReceiver &, unsigned))
+XV_ROUTE(drivers, Request, ethernet_online, bool(const xv::io::EthernetDevice &))
+XV_ROUTE(drivers, Request, ethernet_carrier, bool(const xv::io::EthernetDevice &))
+XV_ROUTE(drivers, Request, ethernet_address, void(const xv::io::EthernetDevice &, unsigned char *))
+XV_ROUTE(drivers, Request, ethernet_transmit, bool(xv::io::EthernetDevice &, void *, unsigned))
+XV_ROUTE(drivers, Request, ethernet_promiscuous, bool(xv::io::EthernetDevice &, bool))
+XV_ROUTE(drivers, Request, console_device, xv::drivers::CharacterDevice &())
+XV_ROUTE(drivers, Request, open_pty, bool(xv::drivers::CharacterDevice **, xv::drivers::CharacterDevice **))
+XV_ROUTE(drivers, Request, open_named_pty, xv::drivers::CharacterDevice *(unsigned))
+XV_ROUTE(drivers, Request, block_capacity, unsigned long(const xv::drivers::BlockDevice &))
+XV_MOUNTED_ROUTE("/storage", drivers, Request, block_transfer,
+         void(xv::drivers::BlockDevice &, xv::drivers::BlockOperation, unsigned long, void *, unsigned))
+XV_MOUNTED_ROUTE("/storage", drivers, Request, block_flush, void(xv::drivers::BlockDevice &))
+XV_ROUTE(drivers, Request, character_open,
+         xv::drivers::CharacterDevice *(xv::drivers::CharacterDevice &, bool))
+XV_ROUTE(drivers, Request, character_read, int(xv::drivers::CharacterDevice &, xv::drivers::IoBuffer, int))
+XV_ROUTE(drivers, Request, character_write, int(xv::drivers::CharacterDevice &, xv::drivers::IoBuffer, int))
+XV_ROUTE(drivers, Request, character_poll, unsigned(xv::drivers::CharacterDevice &, xv::sync::PollTable *))
+XV_ROUTE(drivers, Request, character_ioctl,
+         int(xv::drivers::CharacterDevice &, unsigned, xv::drivers::IoBuffer))
+XV_ROUTE(drivers, Request, character_close, void(xv::drivers::CharacterDevice &))

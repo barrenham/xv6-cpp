@@ -90,7 +90,7 @@ struct Engine::EvaluationFlow
 
   static inline void lookup(Context &c) noexcept
   {
-    c.target = c.owner.find(c.entry->rule.target);
+    c.target = c.entry->target;
   }
 
   static inline bool valid_target(Context &c) noexcept
@@ -171,6 +171,7 @@ struct Engine::CommandFlow
     Engine &owner;
     unsigned operation;
     firewall_request &request;
+    Label &label;
     int chain = -1, result = 0;
   };
 
@@ -207,7 +208,7 @@ struct Engine::CommandFlow
 
   static inline void create(Context &c) noexcept
   {
-    c.result = c.owner.create_chain(c.request.chain);
+    c.result = c.owner.create_chain(c.request.chain, c.label);
   }
 
   static inline void rule(Context &c) noexcept
@@ -219,6 +220,8 @@ struct Engine::CommandFlow
     }
     auto &entry = chain.entries[c.request.index];
     c.request.rule = entry.rule;
+    if (entry.target >= 0)
+      copy_label(c.request.rule.target, c.owner.chain_at(entry.target).name.data);
     c.request.packets = entry.counter.packets;
     c.request.bytes = entry.counter.bytes;
     c.result = 1;
@@ -268,7 +271,7 @@ struct Engine::CommandFlow
 
   static inline void delete_chain(Context &c) noexcept
   {
-    c.result = c.owner.remove_chain(c.chain);
+    c.result = c.owner.remove_chain(c.chain, c.label);
   }
 
   static inline void invalid(Context &c) noexcept
@@ -372,9 +375,9 @@ inline bool Engine::accept(BuiltinChain entry_chain, const Metadata &packet)
   return ctx.result;
 }
 
-inline int Engine::execute(unsigned operation, firewall_request &request)
+inline int Engine::execute(unsigned operation, firewall_request &request, Label &label)
 {
-  CommandFlow::Context ctx{*this, operation, request};
+  CommandFlow::Context ctx{*this, operation, request, label};
   (void)CommandFlow::Graph::run<0>(ctx);
   return ctx.result;
 }

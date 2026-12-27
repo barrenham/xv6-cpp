@@ -2,12 +2,11 @@ module;
 #include <cstring>
 #include <vector>
 module xv.drivers;
-import xv.layer_bridge;
-import xv.lower_messages;
 import xv.device_routes;
+import xv.routes;
 import xv.io;
 
-#include "kernel/lower/drivers/boundary/device_receivers.h"
+#include "kernel/drivers/boundary/device_receivers.h"
 namespace
 {
 xv::drivers::EthernetReceiver *receiver;
@@ -68,7 +67,7 @@ extern "C" unsigned net_test_frame_count() { return frames.size(); }
 extern "C" unsigned net_test_frame(unsigned index, void *out)
 { if (index >= frames.size()) return 0; const auto &frame = frames[index]; std::memcpy(out,frame.data(),frame.size()); return frame.size(); }
 
-extern "C" void net_test_hotplug(bool present) { xv::lower_messages::network_device_changed.publish(0, present); }
+extern "C" void net_test_hotplug(bool present) { xv::routes::network_device_changed.publish(0, present); }
 
 extern "C" void
 net_test_wire_routes() {
@@ -76,5 +75,4 @@ net_test_wire_routes() {
   xv::routes::ethernet_device.bind(xv::drivers::network_device);
   xv::routes::ethernet_receiver.bind(xv::drivers::initialize_network);
   xv::drivers::detail::wire_ethernet_operations();
-  xv::bridge::initialize();
 }

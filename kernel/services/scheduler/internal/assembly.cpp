@@ -1,17 +1,16 @@
 module;
+#include "kernel/io/characters.h"
 #include "kernel/io/plugins.h"
 #include "kernel/io/posix_errno.h"
 #include "kernel/io/scheduler.h"
 #include "kernel/io/scheduler_task.h"
-#include "kernel/services/scheduler/internal/task.h"
-#include "kernel/services/scheduler/modules/policies/scheduling_policy.h"
+#include "kernel/services/scheduler/shared/task.h"
+#include "kernel/services/scheduler/shared/scheduling_policy.h"
 #include "kernel/core/support/param.h"
 
 module xv.scheduler;
 
-import :cfs_policy;
-import :round_robin;
-import :mlfq_policy;
+import :policies_api;
 import :scheduler_runtime;
 import xv.runtime;
 import xv.print;
@@ -46,7 +45,7 @@ constinit Policy policies[]{
 struct Profile
 {
   unsigned id = 0;
-  char name[32]{};
+  xv::characters::Handle name = nullptr;
   Policy policy{};
 };
 constinit Profile profiles[8]{};
@@ -110,28 +109,39 @@ install_scheduler_profile(const xv_scheduler_profile &request)
     if (!((*c >= 'a' && *c <= 'z') || (*c >= '0' && *c <= '9') || *c == '-' || *c == '_'))
       return -EINVAL;
 
-  xv::sync::ScopedLock guard(scheduler_plugins_lock);
-  for (const auto &policy : policies)
-    if (!xv::runtime::compare_text(policy.name, request.name, sizeof(request.name)))
-      return -EEXIST;
-  Profile *free = nullptr;
-  for (auto &profile : profiles)
-  {
-    if (profile.id && !xv::runtime::compare_text(profile.name, request.name, sizeof(request.name)))
-      return -EEXIST;
-    if (!profile.id && !free)
-      free = &profile;
-  }
-  if (!free || next_profile == 0x7fffffffU)
-    return -ENOSPC;
-  auto plugin = xv::routes::plugins_add.send("scheduler", request.name, request.version,
-                                 xv::plugins::Phase::Runtime);
-  if (!plugin)
-    return -ENOSPC;
-  xv::runtime::copy_fixed(free->name, request.name, sizeof(free->name));
-  auto kind = static_cast<SchedulerKind>(request.policy);
-  free->policy = {kind, free->name, nullptr, plugin, request.quantum_ticks};
-  return free->id = ++next_profile;
+  xv::characters::Handle label;
+  if (xv::routes::characters_copy_bytes.send(request.name, sizeof(request.name), label)
+      != xv::characters::Status::Ok)
+    return -ENOMEM;
+  const int result = [&] {
+    xv::sync::ScopedLock guard(scheduler_plugins_lock);
+    for (const auto &policy : policies)
+      if (!xv::runtime::compare_text(policy.name, request.name, sizeof(request.name)))
+        return -EEXIST;
+    Profile *free = nullptr;
+    for (auto &profile : profiles)
+    {
+      if (profile.id && !xv::runtime::compare_text(xv::routes::characters_view.send(profile.name, 0).data,
+                                                  request.name, sizeof(request.name)))
+        return -EEXIST;
+      if (!profile.id && !free)
+        free = &profile;
+    }
+    if (!free || next_profile == 0x7fffffffU)
+      return -ENOSPC;
+    auto plugin = xv::routes::plugins_add.send("scheduler", request.name, request.version,
+                                             xv::plugins::Phase::Runtime);
+    if (!plugin)
+      return -ENOSPC;
+    free->name = label;
+    auto kind = static_cast<SchedulerKind>(request.policy);
+    free->policy = {kind, xv::routes::characters_view.send(label, 0).data, nullptr, plugin, request.quantum_ticks};
+    free->id = ++next_profile;
+    return static_cast<int>(free->id);
+  }();
+  if (result < 0)
+    xv::routes::characters_release.send(label);
+  return result;
 }
 
 int
@@ -152,6 +162,7 @@ remove_scheduler_profile(unsigned id)
   if (&profile->policy == selected_policy)
     return -EBUSY;
   xv::routes::plugins_remove.send(profile->policy.plugin);
+  xv::routes::characters_release.send(profile->name);
   *profile = {};
   return 0;
 }

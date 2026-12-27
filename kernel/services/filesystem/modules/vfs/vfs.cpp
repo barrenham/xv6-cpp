@@ -1,5 +1,6 @@
 module;
 #include "kernel/io/legacy_dirent.h"
+#include "kernel/io/characters.h"
 #include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "kernel/core/support/param.h"
 module xv.fs;
@@ -7,6 +8,7 @@ import :vfs_mount_flow;
 import :vfs_path_flow;
 import :vfs;
 import :platform;
+import xv.routes;
 
 namespace xv::fs
 {
@@ -209,7 +211,7 @@ VirtualFileSystem::publish_mount_snapshot() {
   {
     auto &backend = mounts_[i].root->owner();
     auto &record = records[i + 1];
-    detail::copy_fixed(record.path, mounts_[i].path, 128);
+    detail::copy_fixed(record.path, xv::routes::characters_view.send(mounts_[i].path, 0).data, 128);
     detail::copy_fixed(record.type, backend.type_name(), 32);
     record.readonly = backend.read_only();
     record.nodev = !backend.persistent();
@@ -264,7 +266,7 @@ VirtualFileSystem::mounts(unsigned index, char *path, char *type, bool canonical
   {
     return 0;
   }
-  detail::copy_fixed(path, mounts_[index].path, 128);
+  detail::copy_fixed(path, xv::routes::characters_view.send(mounts_[index].path, 0).data, 128);
   auto &backend = mounts_[index].root->owner();
   detail::copy_fixed(type, canonical ? backend.type_name() : backend.name(), 32);
   if (readonly)
@@ -343,38 +345,47 @@ VirtualFileSystem::mount_service(const char *path, FileSystem &backend) {
   {
     return false;
   }
-  xv::sync::ScopedLock guard(namespace_);
-  if (mount_count_ == 8)
-  {
+  xv::characters::Handle label;
+  if (xv::routes::characters_create.send(xv::characters::Encoding::Bytes, {path, length}, label)
+      != xv::characters::Status::Ok)
     return false;
-  }
-  char name[256];
-  auto *covered = walk(path, false, name);
-  if (!covered)
-  {
-    return false;
-  }
-  bool valid = covered->kind() == T_DIR;
-  for (unsigned i = 0; i < mount_count_; ++i)
-  {
-    if (same(covered, mounts_[i].root))
+  const bool mounted = [&] {
+    xv::sync::ScopedLock guard(namespace_);
+    if (mount_count_ == 8)
     {
-      valid = false;
+      return false;
     }
-  }
-  auto *parent = valid ? walk(path, true, name) : nullptr;
-  if (!parent)
-  {
-    release(covered);
-    return false;
-  }
-  auto &record = mounts_[mount_count_++];
-  record.covered = covered;
-  record.parent = parent;
-  record.root = backend.root();
-  detail::copy_fixed(record.path, path, sizeof(record.path));
-  publish_mount_snapshot();
-  return true;
+    char name[256];
+    auto *covered = walk(path, false, name);
+    if (!covered)
+    {
+      return false;
+    }
+    bool valid = covered->kind() == T_DIR;
+    for (unsigned i = 0; i < mount_count_; ++i)
+    {
+      if (same(covered, mounts_[i].root))
+      {
+        valid = false;
+      }
+    }
+    auto *parent = valid ? walk(path, true, name) : nullptr;
+    if (!parent)
+    {
+      release(covered);
+      return false;
+    }
+    auto &record = mounts_[mount_count_++];
+    record.covered = covered;
+    record.parent = parent;
+    record.root = backend.root();
+    record.path = label;
+    publish_mount_snapshot();
+    return true;
+  }();
+  if (!mounted)
+    xv::routes::characters_release.send(label);
+  return mounted;
 }
 } // namespace xv::fs
 

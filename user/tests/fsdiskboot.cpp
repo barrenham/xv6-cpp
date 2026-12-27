@@ -1,5 +1,4 @@
 #include "kernel/core/support/types.h"
-#include "kernel/core/support/param.h"
 #include "kernel/io/fs_resources.h"
 #include "kernel/io/block.h"
 #include "kernel/io/kmodule.h"
@@ -140,27 +139,17 @@ main() {
   disk = ioctl(4, NamedStorageIoctl, named_argument);
   check(disk >= 0, "lease released after final inherited descriptor closes");
   close(disk);
-  int descriptors[NOFILE], count = 0;
-  while (count < NOFILE)
+  int descriptors[96];
+  for (auto &fd : descriptors)
   {
-    int fd = dup(0);
-    if (fd < 0)
-    {
-      break;
-    }
-    descriptors[count++] = fd;
+    fd = dup(0);
+    check(fd >= 0, "descriptor table can grow");
   }
-  check(ioctl(4, StorageIoctl, 1) < 0,
-        "descriptor exhaustion rejects disk acquisition");
-  check(count > 0, "exhaustion fixture");
-  close(descriptors[--count]);
   disk = ioctl(4, StorageIoctl, 1);
-  check(disk >= 0, "failed fd installation does not leak disk lease");
+  check(disk > descriptors[95], "disk lease installs beyond the initial descriptor block");
   close(disk);
-  while (count)
-  {
-    close(descriptors[--count]);
-  }
+  for (int fd : descriptors)
+    close(fd);
   printf("fsdiskboot: PASS: optional disk IO, exclusivity, inheritance and cleanup\n");
   for (;;)
   {

@@ -1,4 +1,4 @@
-#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/syscalls/boundary/syscall.h"
 .global sched_yield
 sched_yield:
  li a7, SYS_sched_yield

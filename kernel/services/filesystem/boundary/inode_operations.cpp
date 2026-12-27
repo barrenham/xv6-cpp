@@ -2,7 +2,7 @@ module;
 #include "kernel/io/filesystem_types.h"
 
 module xv.fs;
-import :filesystem;
+import :inode_api;
 import :file;
 import xv.object_routes;
 

@@ -8,7 +8,7 @@
 #include "user/runtime/user.h"
 #include "user/fs/backends/xv6/format.h"
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
-#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/syscalls/boundary/syscall.h"
 #include "kernel/core/memory/layout/memlayout.h"
 #include "kernel/core/arch/riscv/riscv.h"
 

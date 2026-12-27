@@ -1,6 +1,5 @@
 #include "kernel/services/filesystem/boundary/abi/image_paths.h"
 #include "kernel/core/support/types.h"
-#include "kernel/core/support/param.h"
 #include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/services/process/boundary/signal.h"
@@ -42,14 +41,42 @@ void reap(int child)
 void abi()
 {
   check(poll(nullptr, 0, 0) == 0 && poll(nullptr, -1, 0) == -1 &&
-        poll(nullptr, NOFILE + 1, 0) == -1 &&
+        poll(nullptr, 97, 0) == -1 &&
         poll(reinterpret_cast<pollfd *>(~0UL), 1, 0) == -1, "argument validation");
-  pollfd invalid[] = {{-1, POLLIN, -1}, {NOFILE, 0, 0}};
+  pollfd invalid[] = {{-1, POLLIN, -1}, {5000, 0, 0}};
   check(poll(invalid, 2, -1) == 1 && invalid[0].revents == 0 &&
         invalid[1].revents == POLLNVAL, "ignored and invalid descriptors");
   int regular = open(XV_README_PATH, O_RDONLY);
   check(regular >= 0 && query(regular, POLLIN | POLLOUT) == POLLIN,
         "regular file and access mask");
+  int high = fcntl(regular, F_DUPFD_CLOEXEC, 5000);
+  check(high == 5000 && fcntl(high, F_GETFD) == FD_CLOEXEC, "sparse descriptor");
+  pollfd many[97];
+  for (auto &item : many)
+    item = {high, POLLIN, 0};
+  check(poll(many, 97, 0) == 97 && many[96].revents == POLLIN,
+        "poll multiple batches of high descriptors");
+  int opened[128];
+  for (int &fd : opened)
+  {
+    fd = open(XV_README_PATH, O_RDONLY);
+    check(fd >= 0, "open-file table grows with distinct opens");
+  }
+  int info = open("/proc/self/fdinfo/5000", O_RDONLY);
+  check(info >= 0, "procfs reports high descriptors in a multi-page snapshot");
+  close(info);
+  int child = fork();
+  check(child >= 0, "fork with expanded descriptor table");
+  if (!child)
+  {
+    check(fcntl(high, F_GETFD) == FD_CLOEXEC, "fork preserves high descriptor flags");
+    check(close(opened[127]) == 0, "fork inherits dense descriptor blocks");
+    exit(0);
+  }
+  reap(child);
+  for (int fd : opened)
+    close(fd);
+  close(high);
   close(regular);
   unsigned before = uptime();
   check(poll(nullptr, 0, 150) == 0 && uptime() - before >= 1 && uptime() - before < 10,

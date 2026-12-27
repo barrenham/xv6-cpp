@@ -2,7 +2,7 @@
 #include "kernel/io/posix_errno.h"
 #include "kernel/io/sys_extensions.h"
 #include "kernel/io/scheduler.h"
-#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/syscalls/boundary/syscall.h"
 #include "kernel/services/process/boundary/wait_status.h"
 #include "user/runtime/user.h"
 

@@ -2,6 +2,7 @@ module;
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/io/posix_errno.h"
+#include "kernel/io/characters.h"
 #include "kernel/core/support/placement_new.hpp"
 module xv.ipc;
 import xv.vm_types;
@@ -15,18 +16,37 @@ namespace xv::ipc
 namespace
 {
 constexpr unsigned PageBytes = 4096;
-constexpr unsigned MaxPages = 256;
+constexpr unsigned long ObjectMaxBytes = ~0U;
 constexpr unsigned Names = 32;
+
+struct PageBlock
+{
+  static constexpr unsigned Slots = (PageBytes - sizeof(PageBlock *)) / sizeof(void *);
+  PageBlock *next = nullptr;
+  void *frames[Slots]{};
+};
+static_assert(sizeof(PageBlock) <= PageBytes);
 
 struct Object
 {
   xv::sync::SpinLock lock;
   xv::sync::SleepLock resize_lock;
-  void *pages[MaxPages]{};
+  PageBlock *pages = nullptr;
+
+  void **page_slot(unsigned index) const
+  {
+    auto *block = pages;
+    for (unsigned skip = index / PageBlock::Slots; block && skip; --skip)
+      block = block->next;
+    return block ? &block->frames[index % PageBlock::Slots] : nullptr;
+  }
+
+  void *page(unsigned index) const { return *page_slot(index); }
+
   unsigned allocated = 0, bytes = 0;
   unsigned references = 0, uid = 0, gid = 0, mode = 0;
   bool linked = true;
-  char name[256]{};
+  xv::characters::Handle name = nullptr;
 };
 
 static_assert(sizeof(Object) <= PageBytes);
@@ -55,10 +75,15 @@ release(Object *object) {
   names_lock.release();
   if (last)
   {
-    for (unsigned i = 0; i < object->allocated; ++i)
+    while (auto *block = object->pages)
     {
-      xv::routes::memory_release_page.send(object->pages[i]);
+      object->pages = block->next;
+      for (auto *frame : block->frames)
+        if (frame)
+          xv::routes::memory_release_page.send(frame);
+      xv::routes::memory_free_page.send(block, 0);
     }
+    xv::routes::characters_release.send(object->name);
     object->~Object();
     xv::routes::memory_free_page.send(object, 0);
   }
@@ -66,38 +91,57 @@ release(Object *object) {
 
 int
 resize(Object &object, unsigned bytes) {
-  if (bytes > MaxPages * PageBytes)
-  {
-    return -EFBIG;
-  }
-  unsigned needed = (bytes + PageBytes - 1) / PageBytes;
+  const unsigned needed = (static_cast<unsigned long>(bytes) + PageBytes - 1) / PageBytes;
   unsigned allocated = object.allocated;
+  auto **extension = &object.pages;
+  while (*extension)
+    extension = &(*extension)->next;
+  auto **tail = extension;
   while (allocated < needed)
   {
-    void *page = xv::routes::memory_allocate_page.send(0);
-    if (!page)
+    auto **slot = object.page_slot(allocated);
+    if (!slot)
     {
-      while (allocated > object.allocated)
-      {
-        --allocated;
-        xv::routes::memory_release_page.send(object.pages[allocated]);
-        object.pages[allocated] = nullptr;
-      }
-      return -ENOMEM;
+      auto *storage = xv::routes::memory_allocate_page.send(0);
+      if (!storage)
+        break;
+      auto *block = new (storage) PageBlock{};
+      *tail = block;
+      tail = &block->next;
+      slot = &block->frames[0];
     }
-    xv::runtime::fill(page, 0, PageBytes);
-    object.pages[allocated++] = page;
+    auto *frame = xv::routes::memory_allocate_page.send(0);
+    if (!frame)
+      break;
+    xv::runtime::fill(frame, 0, PageBytes);
+    *slot = frame;
+    ++allocated;
+  }
+  if (allocated < needed)
+  {
+    while (allocated > object.allocated)
+    {
+      auto **slot = object.page_slot(--allocated);
+      xv::routes::memory_release_page.send(*slot);
+      *slot = nullptr;
+    }
+    while (auto *block = *extension)
+    {
+      *extension = block->next;
+      xv::routes::memory_free_page.send(block, 0);
+    }
+    return -ENOMEM;
   }
   object.allocated = allocated;
   // Keep high-water pages until the object dies: existing mappings retain
   // their frames across shrink/grow, and newly exposed bytes are always zero.
   if (bytes < object.bytes)
   {
-    unsigned offset = bytes;
-    while (offset < object.allocated * PageBytes)
+    unsigned long offset = bytes;
+    while (offset < static_cast<unsigned long>(object.allocated) * PageBytes)
     {
       unsigned take = PageBytes - offset % PageBytes;
-      xv::runtime::fill(static_cast<unsigned char *>(object.pages[offset / PageBytes]) +
+      xv::runtime::fill(static_cast<unsigned char *>(object.page(offset / PageBytes)) +
                             offset % PageBytes,
                         0, take);
       offset += take;
@@ -115,7 +159,7 @@ resize(Object &object, unsigned bytes) {
       {
         take = bytes - offset;
       }
-      xv::runtime::fill(static_cast<unsigned char *>(object.pages[offset / PageBytes]) +
+      xv::runtime::fill(static_cast<unsigned char *>(object.page(offset / PageBytes)) +
                             offset % PageBytes,
                         0, take);
       offset += take;
@@ -148,7 +192,7 @@ class Mapping final : public xv::memory::MappingBacking
 {
 public:
 
-  Mapping(Object &object, unsigned offset) : object_(object), offset_(offset) {
+  Mapping(Object &object, unsigned long offset) : object_(object), offset_(offset) {
     xv::sync::ScopedLock guard(names_lock);
     ++object_.references;
   }
@@ -202,15 +246,14 @@ public:
 
   bool
   page_available(unsigned index) const override {
-    return index < MaxPages - offset_ &&
-           static_cast<unsigned long>(index) * PageBytes < length();
+    return static_cast<unsigned long>(index) * PageBytes < length();
   }
 
   void *
   page(unsigned index) const override {
     // Resize publishes newly initialized pages before length. High-water
     // frames remain owned by the object until its last FD/mapping is released.
-    return page_available(index) ? object_.pages[offset_ + index] : nullptr;
+    return page_available(index) ? object_.page(offset_ + index) : nullptr;
   }
 
   void *
@@ -223,7 +266,8 @@ public:
 private:
 
   Object &object_;
-  unsigned offset_, references_ = 1;
+  unsigned long offset_;
+  unsigned references_ = 1;
 };
 
 static_assert(sizeof(Mapping) <= PageBytes);
@@ -252,11 +296,7 @@ public:
   }
 
   xv::memory::MappingBacking *
-  mapping(unsigned offset) override {
-    if (offset >= MaxPages)
-    {
-      return nullptr;
-    }
+  mapping(unsigned long offset) override {
     auto *memory = xv::routes::memory_allocate_page.send(0);
     return memory ? new (memory) Mapping(object_, offset) : nullptr;
   }
@@ -278,14 +318,14 @@ public:
   int
   pin(unsigned offset, unsigned count, void **pages) override {
     xv::sync::ScopedLock guard(object_.lock);
-    unsigned available = (object_.bytes + PageBytes - 1) / PageBytes;
+    unsigned available = (static_cast<unsigned long>(object_.bytes) + PageBytes - 1) / PageBytes;
     if (!count || offset > available || count > available - offset)
     {
       return -EINVAL;
     }
     for (unsigned i = 0; i < count; ++i)
     {
-      pages[i] = object_.pages[offset + i];
+      pages[i] = object_.page(offset + i);
       xv::routes::memory_retain_page.send(pages[i]);
     }
     return 0;
@@ -324,7 +364,7 @@ public:
       {
         take = object_.bytes - at;
       }
-      auto *page = object_.pages[at / PageBytes];
+      auto *page = object_.page(at / PageBytes);
       xv::routes::memory_retain_page.send(page);
       object_.lock.release();
       auto *physical = static_cast<unsigned char *>(page) + at % PageBytes;
@@ -377,8 +417,8 @@ public:
       return -EBADF;
     }
     xv::sync::ScopedLock guard(position_lock_);
-    if (position_ > MaxPages * PageBytes ||
-        unsigned(count) > MaxPages * PageBytes - position_)
+    if (position_ > ObjectMaxBytes ||
+        unsigned(count) > ObjectMaxBytes - position_)
     {
       return -EFBIG;
     }
@@ -409,7 +449,7 @@ public:
     long start = origin == SEEK_SET   ? 0
                  : origin == SEEK_CUR ? long(position_)
                                       : long(length());
-    if (delta < -start || delta > long(MaxPages * PageBytes) - start)
+    if (delta < -start || delta > long(ObjectMaxBytes) - start)
     {
       return -EINVAL;
     }
@@ -491,12 +531,15 @@ shared_open(const char *name, unsigned flags, unsigned mode, int &error) {
   }
   initialize();
   auto credentials = xv::routes::process_credentials_snapshot.send();
+  xv::characters::Handle pending_name = nullptr;
+  if (flags & O_CREAT)
+    xv::routes::characters_copy_bytes.send(name, 256, pending_name);
   names_lock.acquire();
   Object *object = nullptr;
   unsigned slot = Names;
   for (unsigned i = 0; i < Names; ++i)
   {
-    if (objects[i] && !xv::runtime::compare_text(objects[i]->name, name, 256))
+    if (objects[i] && !xv::runtime::compare_text(xv::routes::characters_view.send(objects[i]->name, 0).data, name, 256))
     {
       object = objects[i];
     }
@@ -544,6 +587,10 @@ shared_open(const char *name, unsigned flags, unsigned mode, int &error) {
   {
     error = -ENOSPC;
   }
+  else if (!pending_name)
+  {
+    error = -ENOMEM;
+  }
   else
   {
     void *memory = xv::routes::memory_allocate_page.send(0);
@@ -560,12 +607,14 @@ shared_open(const char *name, unsigned flags, unsigned mode, int &error) {
       object->gid = credentials.effective_gid;
       object->mode = mode & 0777 & ~credentials.mask;
       object->references = 2; // name plus this open view
-      xv::runtime::copy_fixed(object->name, name, sizeof(object->name));
+      object->name = pending_name;
+      pending_name = nullptr;
       objects[slot] = object;
       error = 0;
     }
   }
   names_lock.release();
+  xv::routes::characters_release.send(pending_name);
   if (!object)
   {
     return nullptr;
@@ -596,7 +645,7 @@ shared_unlink(const char *name) {
   Object *object = nullptr;
   for (unsigned i = 0; i < Names; ++i)
   {
-    if (objects[i] && !xv::runtime::compare_text(objects[i]->name, name, 256))
+    if (objects[i] && !xv::runtime::compare_text(xv::routes::characters_view.send(objects[i]->name, 0).data, name, 256))
     {
       object = objects[i];
       if (uid && object->uid != uid)

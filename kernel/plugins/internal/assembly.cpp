@@ -17,7 +17,7 @@ void *allocate_registry_page()
 #if __STDC_HOSTED__
   return std::aligned_alloc(4096, 4096);
 #else
-  return xv::routes::memory_allocate_page.from_lower(0);
+  return xv::routes::memory_allocate_page.send(0);
 #endif
 }
 
@@ -26,7 +26,7 @@ void release_registry_page(void *page)
 #if __STDC_HOSTED__
   std::free(page);
 #else
-  xv::routes::memory_free_page.from_lower(page, 0);
+  xv::routes::memory_free_page.send(page, 0);
 #endif
 }
 

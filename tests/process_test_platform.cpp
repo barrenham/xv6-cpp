@@ -1,12 +1,23 @@
 module;
 #include "kernel/io/filesystem_types.h"
 #include "tests/process_test_hooks.h"
+#include <cstdlib>
 
 module xv.fs;
 import :descriptor_platform;
 
 namespace xv::fs::detail
 {
+void *allocate_descriptor_block(unsigned long bytes, unsigned long)
+{
+  return test_descriptor_allocation_allowed() ? std::malloc(bytes) : nullptr;
+}
+
+void free_descriptor_block(void *block)
+{
+  std::free(block);
+}
+
 xv::fs::File *retain_file(xv::fs::File *file)
 {
   return static_cast<xv::fs::File *>(test_retain_file(file));

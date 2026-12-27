@@ -3,9 +3,8 @@ module xv.boot;
 import :state;
 import xv.print;
 import xv.events;
-import xv.layer_bridge;
-import xv.lower_messages;
 import xv.routes;
+import xv.route_status;
 import xv.device_routes;
 import xv.kernel_services;
 import xv.memory_routes;
@@ -17,7 +16,7 @@ void enter_scheduler_stack(unsigned long top);
 extern "C" [[noreturn]]
 void
 scheduler_on_stack() {
-  xv::routes::scheduler_enter.from_lower();
+  xv::routes::scheduler_enter.send();
   __builtin_unreachable();
 }
 
@@ -27,26 +26,15 @@ namespace
 {
 constinit int started = 0;
 
-template <class Route>
-bool connected(const Route &route)
+void report_route_failure(const char *path, const char *message)
 {
-  if constexpr (requires { route.upper_subscribers(); })
-    return route.upper_subscribers() && route.lower_subscribers();
-  else
-    return route.subscribers();
-}
-
-template <class... Routes>
-void require_routes(const char *phase, const Routes &...routes)
-{
-  if (!(connected(routes) && ...))
-    xv::print::panic(phase);
+  xv::print::printk("routing: %s: %s\n", path, message);
+  xv::print::panic("kernel route failure");
 }
 
 void discover_and_wire()
 {
-  xv::bridge::wire_services();
-  xv::bridge::initialize();
+  xv::routes::wire_services();
   if (!xv::routes::hardware_discover.send(reinterpret_cast<const void *>(detail::device_tree())))
   {
     xv::print::panic("devices: invalid or unsupported device tree");
@@ -55,9 +43,8 @@ void discover_and_wire()
   xv::print::initialize();
   xv::print::printk("\nxv6 kernel is booting\n\n");
 
-  using namespace xv::routes;
-  require_routes("boot: memory registrations missing", hardware_description, memory_allocate_page,
-                 memory_allocate_stack, process_vm_synchronize, process_vm_wake);
+  xv::routes::route_error = report_route_failure;
+
 }
 
 void initialize_memory()
@@ -69,13 +56,10 @@ void initialize_memory()
 void initialize_services()
 {
   using namespace xv::routes;
-  require_routes("boot: execution registrations missing", xv::lower_messages::system_call,
-                 xv::lower_messages::external_interrupt, timer_interrupt, scheduler_enter,
-                 process_execution_dispatch, scheduler_task_retirable,
-                 process_poll_open, process_poll_watch, process_prepare_user_return,
-                 sandbox_attach, sandbox_detach, sandbox_authorize, sandbox_inspect, sandbox_restrict);
+  drivers_publish_console_devices.send();
   xv::events::initialize();
   plugins_initialize.send();
+  drivers_initialize_charsets.send();
   syscall_initialize.send();
   scheduler_initialize.send();
   sandbox_initialize.send();
@@ -83,15 +67,19 @@ void initialize_services()
   timer_initialize.send();
   xv::routes::trap_initialize_hart.send();
   xv::routes::timer_arm_hart.send();
-  drivers_initialize_interrupts.send();
-  xv::routes::drivers_initialize_hart.send(xv::routes::process_cpu_id.send());
+  drivers_initialize_resources.send();
+  interrupts_initialize.send();
+  xv::routes::interrupts_initialize_hart.send(xv::routes::process_cpu_id.send());
+  if (auto fault = xv::route_status::verify(); fault.missing)
+  {
+    xv::print::printk("routing: %s requires %s\n", fault.consumer, fault.missing);
+    report_route_failure(fault.missing, fault.message);
+  }
 }
 
 void initialize_root_storage()
 {
   using namespace xv::routes;
-  require_routes("boot: root storage registrations missing", boot_drivers, publish_disk,
-                 volume_acquire, block_transfer, fs_create_boot_disk, fs_create_fs_resources);
   volume_initialize.send();
   fs_initialize.send();
   process_create_initial.send();
@@ -117,7 +105,7 @@ initialize_secondary_hart() {
   xv::routes::memory_activate_kernel.send();
   xv::routes::trap_initialize_hart.send();
   xv::routes::timer_arm_hart.send();
-  xv::routes::drivers_initialize_hart.send(xv::routes::process_cpu_id.send());
+  xv::routes::interrupts_initialize_hart.send(xv::routes::process_cpu_id.send());
 }
 } // namespace
 

@@ -1,8 +1,8 @@
 module;
-#include "kernel/services/scheduler/modules/policies/scheduling_policy.h"
+#include "kernel/services/scheduler/shared/scheduling_policy.h"
 module xv.scheduler:round_robin;
 
-import :policy_queue;
+import :queues_api;
 
 namespace xv::scheduler
 {

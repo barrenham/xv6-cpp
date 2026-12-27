@@ -2,6 +2,7 @@ module;
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/io/posix_errno.h"
+#include "kernel/io/characters.h"
 #include "kernel/io/mqueue.h"
 #include "kernel/core/support/placement_new.hpp"
 module xv.ipc;
@@ -30,7 +31,7 @@ struct Queue
   Message *head = nullptr;
   unsigned maximum = 16, size = MessageBytes, count = 0;
   unsigned references = 0, uid = 0, gid = 0, mode = 0;
-  char name[256]{};
+  xv::characters::Handle name = nullptr;
 };
 
 Message *
@@ -95,6 +96,7 @@ release(Queue *queue) {
     queue->head = message->next;
     xv::routes::memory_free_page.send(message, 0);
   }
+  xv::routes::characters_release.send(queue->name);
   queue->~Queue();
   xv::routes::memory_free_page.send(queue, 0);
 }
@@ -113,7 +115,7 @@ wait(Queue &queue, unsigned long deadline) {
   }
   bool failed;
   {
-    xv::routes::ScopedPollWait<> waiter;
+    xv::routes::ScopedPollWait waiter;
     waiter.watch(&queue);
     if (deadline)
     {
@@ -324,12 +326,15 @@ queue_open(const char *name, unsigned flags, unsigned mode, const mq_attr *attri
   }
   initialize();
   auto credentials = xv::routes::process_credentials_snapshot.send();
+  xv::characters::Handle pending_name = nullptr;
+  if (flags & O_CREAT)
+    xv::routes::characters_copy_bytes.send(name, 256, pending_name);
   names_lock.acquire();
   Queue *queue = nullptr;
   unsigned slot = Names;
   for (unsigned i = 0; i < Names; ++i)
   {
-    if (names[i] && !xv::runtime::compare_text(names[i]->name, name, 256))
+    if (names[i] && !xv::runtime::compare_text(xv::routes::characters_view.send(names[i]->name, 0).data, name, 256))
     {
       queue = names[i];
     }
@@ -381,6 +386,10 @@ queue_open(const char *name, unsigned flags, unsigned mode, const mq_attr *attri
   {
     error = -EINVAL;
   }
+  else if (!pending_name)
+  {
+    error = -ENOMEM;
+  }
   else
   {
     auto *memory = xv::routes::memory_allocate_page.send(0);
@@ -401,12 +410,14 @@ queue_open(const char *name, unsigned flags, unsigned mode, const mq_attr *attri
         queue->maximum = attributes->mq_maxmsg;
         queue->size = attributes->mq_msgsize;
       }
-      xv::runtime::copy_fixed(queue->name, name, sizeof(queue->name));
+      queue->name = pending_name;
+      pending_name = nullptr;
       names[slot] = queue;
       error = 0;
     }
   }
   names_lock.release();
+  xv::routes::characters_release.send(pending_name);
   if (!queue)
   {
     return nullptr;
@@ -433,7 +444,7 @@ queue_unlink(const char *name) {
   Queue *queue = nullptr;
   for (unsigned i = 0; i < Names; ++i)
   {
-    if (names[i] && !xv::runtime::compare_text(names[i]->name, name, 256))
+    if (names[i] && !xv::runtime::compare_text(xv::routes::characters_view.send(names[i]->name, 0).data, name, 256))
     {
       queue = names[i];
       if (uid && uid != queue->uid)

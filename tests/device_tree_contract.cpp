@@ -1,4 +1,4 @@
-#include "kernel/lower/hardware/boundary/device_tree.h"
+#include "kernel/hardware/boundary/device_tree.h"
 #include <cassert>
 #include <fstream>
 #include <iterator>

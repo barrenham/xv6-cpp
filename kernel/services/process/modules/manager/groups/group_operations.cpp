@@ -2,6 +2,7 @@ module;
 #include "kernel/services/process/boundary/signal.h"
 
 module xv.process:manager.groups.group_operations;
+import :manager.records;
 import :manager;
 import :signals;
 import :manager.groups.membership;

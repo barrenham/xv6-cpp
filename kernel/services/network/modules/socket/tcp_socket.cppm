@@ -1,9 +1,6 @@
 module xv.net:tcp_socket;
-import :tcp;
+import :transport_api;
 import :registry;
-import :retransmission_timer;
-import :stream_buffer;
-import :congestion;
 
 namespace xv::net
 {

@@ -1,6 +1,7 @@
 module;
 #include "kernel/io/filesystem_types.h"
 #include "kernel/core/support/flow.h"
+#include "kernel/core/support/placement_new.hpp"
 
 module xv.fs;
 
@@ -59,80 +60,161 @@ struct DescriptorTable::DuplicateFlow
                           flow::node<Rollback, flow::action<&rollback>, flow::stop>>>;
 };
 
-xv::fs::File *DescriptorTable::get(int descriptor) const
+DescriptorTable::Block *DescriptorTable::allocate_block()
+{
+  auto *storage = detail::allocate_descriptor_block(sizeof(Block), alignof(Block));
+  return storage ? new (storage) Block{} : nullptr;
+}
+
+void DescriptorTable::free_block(Block *block)
+{
+  block->~Block();
+  detail::free_descriptor_block(block);
+}
+
+void DescriptorTable::release_entries(Block &block)
+{
+  for (const auto &entry : block.entries)
+    if (entry.file)
+      detail::release_file(entry.file);
+}
+
+DescriptorTable::Block **DescriptorTable::find_block_link(unsigned base)
+{
+  auto **link = &first_.next;
+  while (*link && (*link)->base < base)
+    link = &(*link)->next;
+  return link;
+}
+
+const DescriptorTable::Entry *DescriptorTable::find_entry(int descriptor) const
+{
+  if (descriptor < 0)
+    return nullptr;
+  const unsigned base = unsigned(descriptor) / SlotsPerBlock * SlotsPerBlock;
+  auto *block = &first_;
+  while (block && block->base < base)
+    block = block->next;
+  return block && block->base == base ? &block->entries[unsigned(descriptor) - base] : nullptr;
+}
+
+DescriptorTable::Entry *DescriptorTable::find_entry(int descriptor)
+{
+  return const_cast<Entry *>(static_cast<const DescriptorTable &>(*this).find_entry(descriptor));
+}
+
+File *DescriptorTable::get(int descriptor) const
 {
   xv::sync::ScopedLock guard(lock_);
-  return descriptor >= 0 && descriptor < Capacity ? entries_[descriptor] : nullptr;
+  auto *entry = find_entry(descriptor);
+  return entry ? entry->file : nullptr;
 }
 
-xv::fs::File *
-DescriptorTable::retain(int descriptor) const {
+File *DescriptorTable::retain(int descriptor) const
+{
   xv::sync::ScopedLock guard(lock_);
-  auto *file =
-      descriptor >= 0 && descriptor < Capacity ? entries_[descriptor] : nullptr;
-  return file ? detail::retain_file(file) : nullptr;
+  auto *entry = find_entry(descriptor);
+  return entry && entry->file ? detail::retain_file(entry->file) : nullptr;
 }
 
-int
-DescriptorTable::install(xv::fs::File *owned, unsigned flags, int minimum,
-                         unsigned long *generation) {
-  if (!owned || (flags & ~1U) || minimum < 0 || minimum >= Capacity)
-  {
+int DescriptorTable::install(File *owned, unsigned flags, int minimum, unsigned long *generation)
+{
+  if (!owned || (flags & ~1U) || minimum < 0)
     return -1;
-  }
-  xv::sync::ScopedLock guard(lock_);
-  for (int i = minimum; i < Capacity; ++i)
+
+  Block *spare = nullptr;
+  bool allocation_failed = false;
+  for (;;)
   {
-    if (!entries_[i])
+    lock_.acquire();
+    unsigned descriptor = minimum;
+    auto *block = &first_;
+    auto **link = &first_.next;
+    while (descriptor <= __INT_MAX__ && next_generation_ != ~0UL)
     {
-      entries_[i] = owned;
-      if (!++next_generation_)
+      const unsigned base = descriptor / SlotsPerBlock * SlotsPerBlock;
+      if (base)
       {
-        ++next_generation_;
+        while (*link && (*link)->base < base)
+          link = &(*link)->next;
+        block = *link;
+        if (!block || block->base != base)
+        {
+          if (!spare)
+            break;
+          spare->base = base;
+          spare->next = *link;
+          block = *link = spare;
+          spare = nullptr;
+        }
       }
-      generations_[i] = next_generation_;
-      if (generation)
+      if (block->used < SlotsPerBlock)
       {
-        *generation = next_generation_;
+        for (; descriptor - base < SlotsPerBlock; ++descriptor)
+        {
+          auto &entry = block->entries[descriptor - base];
+          if (entry.file)
+            continue;
+          entry = {owned, ++next_generation_, flags};
+          ++block->used;
+          if (generation)
+            *generation = entry.generation;
+          lock_.release();
+          if (spare)
+            free_block(spare);
+          return int(descriptor);
+        }
       }
-      if (flags)
+      descriptor = base + SlotsPerBlock;
+    }
+    const bool exhausted = descriptor > __INT_MAX__ || next_generation_ == ~0UL;
+    lock_.release();
+    if (exhausted || allocation_failed)
+    {
+      if (spare)
+        free_block(spare);
+      return -1;
+    }
+    spare = allocate_block();
+    allocation_failed = !spare;
+  }
+}
+
+File *DescriptorTable::take(int descriptor, unsigned long generation)
+{
+  if (descriptor < 0)
+    return nullptr;
+  const unsigned base = unsigned(descriptor) / SlotsPerBlock * SlotsPerBlock;
+  lock_.acquire();
+  auto **link = base ? find_block_link(base) : nullptr;
+  auto *block = link ? *link : &first_;
+  File *owned = nullptr;
+  Block *empty = nullptr;
+  if (block && block->base == base)
+  {
+    auto &entry = block->entries[unsigned(descriptor) - base];
+    if (entry.file && (!generation || entry.generation == generation))
+    {
+      owned = entry.file;
+      entry = {};
+      if (!--block->used && link)
       {
-        cloexec_ |= 1U << i;
+        *link = block->next;
+        empty = block;
       }
-      else
-      {
-        cloexec_ &= ~(1U << i);
-      }
-      return i;
     }
   }
-  return -1;
-}
-
-xv::fs::File *
-DescriptorTable::take(int descriptor, unsigned long generation) {
-  xv::sync::ScopedLock guard(lock_);
-  auto *owned =
-      descriptor >= 0 && descriptor < Capacity ? entries_[descriptor] : nullptr;
-  if (owned && generation && generations_[descriptor] != generation)
-  {
-    return nullptr;
-  }
-  if (owned)
-  {
-    entries_[descriptor] = nullptr;
-    cloexec_ &= ~(1U << descriptor);
-  }
+  lock_.release();
+  if (empty)
+    free_block(empty);
   return owned;
 }
 
-bool
-DescriptorTable::close(int descriptor, unsigned long generation) {
+bool DescriptorTable::close(int descriptor, unsigned long generation)
+{
   auto *owned = take(descriptor, generation);
   if (!owned)
-  {
     return false;
-  }
   detail::release_file(owned);
   return true;
 }
@@ -146,66 +228,105 @@ int DescriptorTable::duplicate(int descriptor)
 
 void DescriptorTable::close_all()
 {
-  for (int i = 0; i < Capacity; ++i)
+  lock_.acquire();
+  Block retired = first_;
+  first_ = {};
+  lock_.release();
+  release_entries(retired);
+  while (auto *block = retired.next)
   {
-    close(i);
+    retired.next = block->next;
+    release_entries(*block);
+    free_block(block);
   }
 }
 
-void DescriptorTable::inherit_from(const DescriptorTable &parent)
+bool DescriptorTable::inherit_from(const DescriptorTable &parent)
 {
-  if (this == &parent)
+  // The child is unpublished until its resource inheritance succeeds.
+  if (this == &parent || first_.used || first_.next)
+    detail::resource_fail("descriptor table: invalid inheritance");
+
+  Block *spares = nullptr;
+  unsigned reserved = 0;
+  bool copied = false;
+  for (;;)
   {
-    detail::resource_fail("descriptor table: self inheritance");
+    parent.lock_.acquire();
+    unsigned blocks = 0;
+    unsigned entries = parent.first_.used;
+    for (auto *source = parent.first_.next; source; source = source->next)
+    {
+      ++blocks;
+      entries += source->used;
+    }
+    if (entries > ~0UL - next_generation_)
+    {
+      parent.lock_.release();
+      break;
+    }
+    if (blocks <= reserved)
+    {
+      auto *destination = &first_;
+      for (auto *source = &parent.first_; source; source = source->next)
+      {
+        destination->base = source->base;
+        destination->used = source->used;
+        for (unsigned i = 0; i < SlotsPerBlock; ++i)
+        {
+          const auto &entry = source->entries[i];
+          if (entry.file)
+            destination->entries[i] = {detail::retain_file(entry.file), ++next_generation_, entry.flags};
+        }
+        if (source->next)
+        {
+          destination->next = spares;
+          spares = spares->next;
+          destination = destination->next;
+          destination->next = nullptr;
+        }
+      }
+      parent.lock_.release();
+      copied = true;
+      break;
+    }
+    parent.lock_.release();
+    while (reserved < blocks)
+    {
+      auto *spare = allocate_block();
+      if (!spare)
+        break;
+      spare->next = spares;
+      spares = spare;
+      ++reserved;
+    }
+    if (reserved < blocks)
+      break;
   }
-  for (int i = 0; i < Capacity; ++i)
+  while (spares)
   {
-    if (entries_[i])
-    {
-      detail::resource_fail("descriptor table: child is not empty");
-    }
+    auto *block = spares;
+    spares = block->next;
+    free_block(block);
   }
-  parent.snapshot(entries_, Capacity, &cloexec_);
-  for (int i = 0; i < Capacity; ++i)
-    if (entries_[i])
-    {
-      generations_[i] = ++next_generation_;
-    }
+  return copied;
 }
 
-unsigned
-DescriptorTable::snapshot(xv::fs::File **references, unsigned capacity,
-                          unsigned *flags) const {
+unsigned DescriptorTable::inspect(DescriptorVisitor visitor, void *context) const
+{
   xv::sync::ScopedLock guard(lock_);
   unsigned count = 0;
-  if (flags)
-  {
-    *flags = cloexec_;
-  }
-  for (unsigned i = 0; i < capacity; ++i)
-  {
-    references[i] =
-        i < Capacity && entries_[i] ? detail::retain_file(entries_[i]) : nullptr;
-    if (references[i])
+  for (auto *block = &first_; block; block = block->next)
+    for (unsigned i = 0; i < SlotsPerBlock; ++i)
     {
-      ++count;
+      FileInfo info;
+      if (block->entries[i].file && detail::file_info(block->entries[i].file, info))
+      {
+        if (visitor)
+          visitor(context, block->base + i, info);
+        ++count;
+      }
     }
-  }
-  return count;
-}
-
-unsigned DescriptorTable::inspect(xv::fs::FileInfo *entries, unsigned capacity) const
-{
-  xv::sync::ScopedLock guard(lock_);
-  unsigned count = 0;
-  for (unsigned i = 0; i < capacity; ++i)
-  {
-    entries[i] = {};
-    if (i < Capacity && entries_[i] && detail::file_info(entries_[i], entries[i]))
-    {
-      ++count;
-    }
-  }
   return count;
 }
 
@@ -251,41 +372,58 @@ void WorkingDirectory::inherit_from(const WorkingDirectory &parent)
 
 namespace xv::fs
 {
-int
-DescriptorTable::flags(int descriptor) const {
+int DescriptorTable::flags(int descriptor) const
+{
   xv::sync::ScopedLock guard(lock_);
-  return descriptor >= 0 && descriptor < Capacity && entries_[descriptor]
-             ? int((cloexec_ >> descriptor) & 1U)
-             : -1;
+  auto *entry = find_entry(descriptor);
+  return entry && entry->file ? int(entry->flags) : -1;
 }
 
-int
-DescriptorTable::flags(int descriptor, unsigned value) {
+int DescriptorTable::flags(int descriptor, unsigned value)
+{
   xv::sync::ScopedLock guard(lock_);
-  if (descriptor < 0 || descriptor >= Capacity || !entries_[descriptor] ||
-      (value & ~1U))
-  {
+  auto *entry = find_entry(descriptor);
+  if (!entry || !entry->file || (value & ~1U))
     return -1;
-  }
-  if (value)
-  {
-    cloexec_ |= 1U << descriptor;
-  }
-  else
-  {
-    cloexec_ &= ~(1U << descriptor);
-  }
+  entry->flags = value;
   return 0;
 }
 
-void
-DescriptorTable::close_on_exec() {
-  for (int i = 0; i < Capacity; ++i)
+void DescriptorTable::close_on_exec()
+{
+  unsigned base = 0;
+  do
   {
-    if (flags(i) == 1)
+    File *retired[SlotsPerBlock];
+    unsigned count = 0;
+    lock_.acquire();
+    auto **link = base ? find_block_link(base) : nullptr;
+    auto *block = link ? *link : &first_;
+    Block *empty = nullptr;
+    if (block)
     {
-      close(i);
+      for (auto &entry : block->entries)
+      {
+        if (!entry.file || !entry.flags)
+          continue;
+        retired[count++] = entry.file;
+        entry = {};
+      }
+      block->used -= count;
+      base = block->next ? block->next->base : 0;
+      if (!block->used && link)
+      {
+        *link = block->next;
+        empty = block;
+      }
     }
-  }
+    else
+      base = 0;
+    lock_.release();
+    for (unsigned i = 0; i < count; ++i)
+      detail::release_file(retired[i]);
+    if (empty)
+      free_block(empty);
+  } while (base);
 }
 } // namespace xv::fs

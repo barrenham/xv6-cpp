@@ -3,6 +3,11 @@ module;
 module xv.process:manager.storage.paged;
 
 import :manager.storage;
+import :manager.records.owner;
+import :manager.records.execution;
+import :manager.records.signals;
+import :manager.records.exec;
+import :manager.threads.records;
 import :manager.families.record;
 import :arch;
 import :exec;
@@ -47,12 +52,13 @@ private:
   Process *allocate_execution(int task_id);
   static unsigned long next_serial();
 
-  struct Node : xv::support::RbLinks<Node>
+  struct Node : xv::support::RbLinks<Node>, TaskRecordOwner
   {
+    constexpr Node() = default;
+
     Node *next = nullptr, *previous = nullptr;
     int indexed_pid = 0;
     PagedProcessStore *owner = nullptr;
-    TaskRecordBindings records;
     ExecutionStateRecord execution;
     SignalStateRecord signals;
     ThreadStateRecord thread;
@@ -60,11 +66,10 @@ private:
     ExecStateRecord exec;
     WaitStateRecord wait;
     FamilyRecord family;
-    alignas(Process) unsigned char storage[sizeof(Process)];
     ProcessMembership membership{nullptr};
   };
 
-  static void bind_records(Node &node, ProcessToken token);
+  static void bind_records(Node &node);
 
   struct Less
   {
@@ -72,8 +77,6 @@ private:
   };
   xv::support::RbTree<Node, Less> pids_;
 
-  static Process *process_at(Node &node);
-  static Node *node_at(Process &process);
   mutable xv::sync::SpinLock lock_;
   Node *head_ = nullptr;
   Node *kernel_head_ = nullptr;

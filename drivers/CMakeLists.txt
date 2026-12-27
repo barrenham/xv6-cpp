@@ -17,7 +17,7 @@ add_library(device_sdk STATIC
   "${PROJECT_SOURCE_DIR}/kernel/core/sync/sleep/sleeplock.cpp")
 target_link_libraries(device_sdk PUBLIC driver_options)
 set_property(TARGET device_sdk PROPERTY CXX_SCAN_FOR_MODULES ON)
-set(driver_interface_root "${PROJECT_SOURCE_DIR}/kernel/lower/drivers")
+set(driver_interface_root "${PROJECT_SOURCE_DIR}/kernel/drivers")
 set(sync_interface_root "${PROJECT_SOURCE_DIR}/kernel/core/sync")
 target_sources(device_sdk PUBLIC FILE_SET sdk_modules TYPE CXX_MODULES
   BASE_DIRS "${PROJECT_SOURCE_DIR}"
@@ -29,8 +29,7 @@ target_sources(device_sdk PUBLIC FILE_SET sdk_modules TYPE CXX_MODULES
     "${driver_interface_root}/modules/console/character_device.cppm"
     "${driver_interface_root}/modules/block/block_device.cppm"
     "${driver_interface_root}/modules/net/ethernet.cppm"
-    "${driver_interface_root}/modules/interrupt/interrupt_controller.cppm"
-    "${driver_interface_root}/modules/interrupt/interrupt_router.cppm"
+    "${driver_interface_root}/modules/interrupt/interrupt_device.cppm"
     "${driver_interface_root}/modules/tty/ldisc/line_discipline.cppm"
     "${driver_interface_root}/internal/platform/platform.cppm"
     "${CMAKE_CURRENT_SOURCE_DIR}/sdk/virtio.cppm"

@@ -1,5 +1,5 @@
 #include "kernel/io/volume.h"
-#include "partitions.h"
+#include "kernel/services/volume/shared/partition_probe.h"
 
 namespace xv::volume
 {

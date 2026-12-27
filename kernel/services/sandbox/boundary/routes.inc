@@ -1,0 +1,6 @@
+XV_ROUTE(sandbox, Request, sandbox_attach, bool(int, int))
+XV_ROUTE(sandbox, Request, sandbox_detach, void(int))
+XV_ROUTE(sandbox, Request, sandbox_authorize, bool(int, xv::sandbox_abi::Operation, unsigned long))
+XV_ROUTE(sandbox, Request, sandbox_inspect, int(int, xv::sandbox_abi::Info &))
+XV_ROUTE(sandbox, Request, sandbox_restrict, int(int, const xv::sandbox_abi::Denials &))
+XV_ROUTE(sandbox, Request, sandbox_initialize, void())

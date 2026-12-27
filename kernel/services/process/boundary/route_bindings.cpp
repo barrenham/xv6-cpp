@@ -1,11 +1,13 @@
 module;
 #include "kernel/routing/internal/member_receiver.h"
+#include "kernel/services/process/boundary/status.h"
 
 module xv.process;
 
 import :api;
 import :arch;
 import :address_space;
+import :manager;
 import :exec;
 
 import xv.kernel_services;
@@ -92,12 +94,18 @@ void wire_service_routes()
   xv::routes::process_task_trap_frame_address.bind(xv::routes::member_receiver<&xv::process::Process::trap_frame_address, &xv::process::current>);
   xv::routes::process_credentials_snapshot.bind([] {
     auto *task = current();
-    return task ? task->credential_snapshot() : CredentialState{};
+    return task ? internal::credential_snapshot(*task) : xv::process_abi::CredentialState{};
   });
-  xv::routes::process_credentials_set_uid.bind(xv::routes::member_receiver<&xv::process::Credentials::set_uid, &xv::process::current_credentials>);
-  xv::routes::process_credentials_set_gid.bind(xv::routes::member_receiver<&xv::process::Credentials::set_gid, &xv::process::current_credentials>);
-  xv::routes::process_credentials_set_mask.bind(xv::routes::member_receiver<&xv::process::Credentials::set_mask, &xv::process::current_credentials>);
-  xv::routes::process_credentials_set_groups.bind(xv::routes::member_receiver<&xv::process::Credentials::set_groups, &xv::process::current_credentials>);
+  xv::routes::process_credentials_set_uid.bind([](unsigned value, bool effective_only) {
+    return internal::set_credential_uid(*current(), value, effective_only);
+  });
+  xv::routes::process_credentials_set_gid.bind([](unsigned value, bool effective_only) {
+    return internal::set_credential_gid(*current(), value, effective_only);
+  });
+  xv::routes::process_credentials_set_mask.bind([](unsigned mask) { return internal::set_creation_mask(*current(), mask); });
+  xv::routes::process_credentials_set_groups.bind([](const unsigned *groups, unsigned count) {
+    return internal::set_credential_groups(*current(), groups, count);
+  });
   xv::routes::process_task_pin_cpu.bind(xv::routes::member_receiver<&xv::process::Process::pin_cpu, &xv::process::current>);
   xv::routes::process_task_begin_system_call.bind(xv::routes::member_receiver<&xv::process::Process::begin_system_call, &xv::process::current>);
   xv::routes::process_task_finish_system_call.bind(xv::routes::member_receiver<&xv::process::Process::finish_system_call, &xv::process::current>);

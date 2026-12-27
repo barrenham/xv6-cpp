@@ -1,0 +1,5 @@
+XV_ROUTE(hardware, Request, hardware_description, const xv::hardware::Description &())
+XV_ROUTE(hardware, Request, hardware_pci_interrupt, unsigned(unsigned, unsigned, unsigned))
+XV_ROUTE(hardware, Request, hardware_enable_pci_function, bool(unsigned long, unsigned))
+XV_ROUTE(hardware, Request, hardware_discover, bool(const void *))
+XV_ROUTE(hardware, Request, hardware_cpu_info, bool(unsigned, xv::arch::CpuHardware &))

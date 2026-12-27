@@ -1,0 +1,8 @@
+XV_ROUTE(trap, Request, monotonic_milliseconds, unsigned long())
+XV_ROUTE(trap, Request, arm_local_timer_earlier, void(unsigned long))
+XV_ROUTE(trap, Request, enable_local_interrupts, void())
+XV_ROUTE(trap, Request, trap_initialize_hart, void())
+XV_ROUTE(trap, Request, trap_scheduler_stack_top, unsigned long())
+XV_ROUTE(trap, Request, trap_gateway_page, unsigned long())
+XV_ROUTE(trap, Request, trap_take_stack_frame, void *())
+XV_ROUTE(trap, Request, trap_arm_deadline, void(unsigned long))

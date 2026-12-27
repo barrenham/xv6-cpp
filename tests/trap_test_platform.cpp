@@ -11,7 +11,7 @@ module;
 #include <sys/wait.h>
 #include <unistd.h>
 #include "native_wait.h"
-#include "kernel/lower/traps/modules/arch/riscv/entry.h"
+#include "kernel/traps/modules/arch/riscv/entry.h"
 
 module xv.trap;
 import :platform;
@@ -650,7 +650,7 @@ void service_timer_devices(bool)
 
 bool dispatch_timer_clock()
 {
-  return xv::routes::timer_interrupt.from_lower();
+  return xv::routes::timer_interrupt.send();
 }
 
 extern "C" void xv_test_timer_arm_timer(Word deadline)

@@ -97,4 +97,4 @@ PCI 发现目前只支持总线零、function 零的 E1000 `8086:100e`，最多�
 - `multinet_1cpu/3cpu`：两块真实 QEMU E1000 分别连接两个子网，在不同本地地址上绑定同端口交错往返；插槽 1 和 5 共用 INTx，验证正确分派与返回源地址。
 - 既有 network、socket、poll、nonblock、signals 和启动/驱动/文件系统契约回归保持通过。
 
-函数入口见 [接口](../kernel/services/network/modules/interfaces/interface.cppm)、[选路](../kernel/services/network/modules/routing/routing.cpp)、[隧道](../kernel/services/network/modules/interfaces/tunnel.cpp) 和 [启动组装](../kernel/services/network/internal/stack.cpp)。
+函数入口见 [接口](../kernel/services/network/shared/interface.cppm)、[选路](../kernel/services/network/modules/routing/routing.cpp)、[隧道](../kernel/services/network/modules/interfaces/tunnel.cpp) 和 [启动组装](../kernel/services/network/internal/assembly.cpp)。

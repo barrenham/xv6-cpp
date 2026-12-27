@@ -1,6 +1,6 @@
 #include "kernel/io/posix_errno.h"
 #include "kernel/io/sandbox.h"
-#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/syscalls/boundary/syscall.h"
 #include "user/include/pthread.h"
 #include "user/runtime/user.h"
 

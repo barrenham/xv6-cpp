@@ -16,16 +16,19 @@ target_sources(kernel PRIVATE
   modules/file/file_operations.cpp
   modules/pipe/pipe.cpp
   modules/pipe/pipe_factory.cpp
-  internal/platform/kernel_platform.cpp
+  modules/platform/kernel_platform.cpp
   modules/vfs/vfs.cpp
   modules/userfs/userfs.cpp
   modules/userfs/registry.cpp
   modules/userfs/mount_manager.cpp
   modules/resident/backends.cpp
+  modules/resident/kpaths.cpp
   modules/vfs/permissions.cpp
   boundary/inode_operations.cpp
   boundary/service.cpp
 )
+target_sources(kernel PRIVATE FILE_SET resident_kpaths TYPE CXX_MODULES
+  FILES modules/resident/kpaths.cppm)
 target_link_libraries(kernel PRIVATE
   user_fs_ramfs user_fs_ext3 user_fs_ext4 user_fs_xv6 user_fs_devfs user_fs_procfs)
 # Typed resource queries run on long-lived service stacks. Keep each handler's

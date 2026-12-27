@@ -8,7 +8,6 @@ class PollTable
 {
 public:
   virtual void watch(void *channel) = 0;
-  virtual void watch_from_lower(void *channel) { watch(channel); }
   unsigned events() const { return events_; }
   void request(unsigned events) { events_ = events; }
 protected:

@@ -1,6 +1,7 @@
 module;
 #include "user/runtime/ui.h"
 #include "user/runtime/user.h"
+#include "kernel/io/stat.h"
 #include "user/fs/supervisor/workspace.h"
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/services/filesystem/boundary/abi/image_paths.h"
@@ -283,9 +284,13 @@ run() {
     auto &plugin = storage->plugin;
     const auto &entry = config->mounts[i];
     const bool memory = !strcmp(entry.type, "ramfs");
-    if (memory || disk_backend(entry.type) || !strcmp(entry.type, "devfs") ||
+    const bool paths = !strcmp(entry.type, "kpaths");
+    if (memory || paths || disk_backend(entry.type) || !strcmp(entry.type, "devfs") ||
         !strcmp(entry.type, "proc") || !strcmp(entry.type, "procfs"))
     {
+      struct stat mountpoint{};
+      if (paths && lstat(entry.path, &mountpoint) < 0 && mkdir(entry.path) < 0)
+        fatal("cannot create kernel path mount point");
       char mode[] = "mode=0000";
       for (unsigned i = 0; i < 4; ++i) mode[8 - i] = '0' + ((entry.mode >> (3 * i)) & 7);
       if (mountfs(entry.type, entry.path, nullptr, memory ? mode : nullptr) < 0)

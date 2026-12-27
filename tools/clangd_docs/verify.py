@@ -116,9 +116,9 @@ def main():
              "xv::process::WaitChannels::prepare"),
             ("kernel/services/process/modules/manager/process_manager.cpp", "waits_.wake(channel)", "wake(",
              "xv::process::WaitChannels::wake"),
-            ("kernel/lower/syscalls/modules/handlers/sysproc.cpp", "xv::trap::clock().pause(count)", "pause(",
+            ("kernel/syscalls/modules/handlers/sysproc.cpp", "xv::trap::clock().pause(count)", "pause(",
              "xv::trap::TickClock::pause"),
-            ("kernel/services/filesystem/internal/platform/kernel_platform.cpp", "xv::process::wakeup(channel)", "wakeup(",
+            ("kernel/services/filesystem/modules/platform/kernel_platform.cpp", "xv::process::wakeup(channel)", "wakeup(",
              "xv::process::wakeup"),
         ]
         by_name = {entry["qualified"]: entry for entry in entries}

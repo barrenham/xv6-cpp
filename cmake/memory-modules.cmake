@@ -48,7 +48,7 @@ function(xv_add_address_space_interface target)
   xv_add_virtual_pool_modules(${target})
   set(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/services/memory")
   target_sources(${target} PRIVATE FILE_SET address_space_interface TYPE CXX_MODULES
-    BASE_DIRS "${root}" FILES "${root}/modules/address_space/address_space.cppm")
+    BASE_DIRS "${root}" FILES "${root}/modules/address_space/internal/api.cppm")
 endfunction()
 
 function(xv_add_address_space_flow target)

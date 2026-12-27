@@ -1,11 +1,10 @@
 module;
-#include "kernel/routing/boundary/upper/kernel_work.h"
+#include "kernel/routing/boundary/kernel_work.h"
 #include "kernel/io/filesystem_types.h"
 
 module xv.process;
 
 import :api;
-import :credentials;
 import :exec;
 import :lifecycle;
 import :poll_wait;
@@ -19,20 +18,15 @@ import xv.sync;
 
 namespace xv::process
 {
-Credentials &current_credentials()
-{
-  return current()->credentials();
-}
-
 AddressSpace &current_address_space()
 {
-  return current()->memory();
+  return internal::address_space(*current());
 }
 
 AddressSpace *current_address_space_if_running()
 {
   auto *task = current();
-  return task ? task->user_address_space() : nullptr;
+  return task ? internal::user_address_space(*task) : nullptr;
 }
 
 bool has_current_task()
@@ -298,7 +292,7 @@ int copy_in(void *destination, bool user, unsigned long source, unsigned long co
 {
   if (user)
   {
-    return xv::routes::vm_copy_in.send(current()->memory(), destination, source, count);
+    return xv::routes::vm_copy_in.send(internal::address_space(*current()), destination, source, count);
   }
   xv::runtime::move(destination, reinterpret_cast<const void *>(source), count);
   return 0;
@@ -309,7 +303,7 @@ int copy_out(bool user, unsigned long destination, const void *source,
 {
   if (user)
   {
-    return xv::routes::vm_copy_out.send(current()->memory(), destination, source, count);
+    return xv::routes::vm_copy_out.send(internal::address_space(*current()), destination, source, count);
   }
   xv::runtime::move(reinterpret_cast<void *>(destination), source, count);
   return 0;
@@ -330,8 +324,8 @@ bool inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result
   return internal::inspect_exec.send(pid, field, result, inspector);
 }
 
-int inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector)
+int inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector)
 {
-  return internal::inspect_files.send(pid, entries, capacity, inspector);
+  return internal::inspect_files.send(pid, visitor, output, inspector);
 }
 } // namespace xv::process

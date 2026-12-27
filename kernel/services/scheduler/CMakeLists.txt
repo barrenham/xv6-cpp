@@ -2,16 +2,16 @@ include("${PROJECT_SOURCE_DIR}/cmake/scheduler-modules.cmake")
 xv_add_scheduler_interfaces(kernel)
 target_sources(kernel PRIVATE
   FILE_SET scheduler_internals TYPE CXX_MODULES
-  FILES modules/policies/cfs.cppm modules/policies/round_robin.cppm
-        modules/policies/mlfq.cppm internal/runtime/scheduler_runtime.cppm)
+  FILES modules/policies/internal/api.cppm modules/policies/cfs.cppm modules/policies/round_robin.cppm
+        modules/policies/mlfq.cppm modules/runtime/internal/api.cppm)
 
 target_sources(kernel PRIVATE
   internal/assembly.cpp
-  internal/platform.cpp
-  internal/task.cpp
+  modules/platform/platform.cpp
+  modules/task/task.cpp
   modules/queues/policy_ready_queue.cpp
   modules/queues/fifo_ready_queue.cpp
-  internal/runtime/scheduler_runtime.cpp
+  modules/runtime/scheduler_runtime.cpp
 )
 
 set(XV_SCHEDULER "cfs" CACHE STRING "Boot scheduler: cfs, round-robin or mlfq (fair aliases cfs)")

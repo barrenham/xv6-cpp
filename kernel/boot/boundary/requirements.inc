@@ -1,0 +1,11 @@
+XV_SERVICE_REQUIRES(boot,
+  "/drivers/publish_console_devices",
+  "/drivers/initialize_charsets",
+  "/drivers/initialize_console", "/drivers/initialize_resources",
+  "/interrupts/initialize", "/interrupts/initialize_hart",
+  "/fs/initialize", "/hardware/discover", "/memory/activate_kernel",
+  "/memory/initialize_kernel", "/plugins/initialize", "/process/cpu_id",
+  "/process/create_initial", "/process/initialize", "/sandbox/initialize",
+  "/scheduler/enter", "/scheduler/initialize", "/storage/initialize",
+  "/syscall/initialize", "/timer/arm_hart", "/timer/initialize",
+  "/trap/gateway_page", "/trap/initialize_hart", "/trap/scheduler_stack_top")

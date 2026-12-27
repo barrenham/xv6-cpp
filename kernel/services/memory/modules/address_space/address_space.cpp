@@ -680,24 +680,23 @@ extern "C++"
 {
 namespace
 {
-constexpr unsigned long SharedBegin = UTOP - 512UL * 1024 * 1024;
+constexpr unsigned long PreferredMappingBase = UTOP - 512UL * 1024 * 1024;
 constexpr unsigned long SharedEnd = UTOP - 32UL * 1024 * 1024;
-constexpr unsigned SharedSlots = 32;
-constexpr unsigned SharedMaxPages = 256;
 } // namespace
 
-struct AddressSpace::SharedMappings
+struct AddressSpace::SharedMapping
 {
-  struct Entry
-  {
-    unsigned long base = 0;
-    unsigned pages = 0, maximum_permissions = 0;
-    bool private_copy = false;
-    xv::memory::MappingBacking *backing = nullptr;
-    unsigned backing_offset = 0;
-    unsigned long observed_length = ~0UL;
-  } entries[SharedSlots];
+  unsigned long base;
+  unsigned pages, maximum_permissions;
+  bool private_copy;
+  xv::memory::MappingBacking *backing;
+  unsigned backing_offset = 0;
+  unsigned long observed_length = ~0UL;
+  SharedMapping *next = nullptr;
+
+  unsigned long end() const { return base + static_cast<unsigned long>(pages) * PGSIZE; }
 };
+
 
 namespace
 {
@@ -719,12 +718,12 @@ AddressSpace::fault_mapping(unsigned long address,
       return {FaultResult::OutsideRegion};
     }
     bool retry = false;
-    for (unsigned slot = 0; slot < SharedSlots; ++slot)
+    for (auto *mapping = shared_; mapping; mapping = mapping->next)
     {
       // Never keep an entry/region/PTE pointer across a backend callback.
-      auto view = shared_->entries[slot];
+      auto view = *mapping;
       if (!view.pages || address < view.base ||
-          address - view.base >= view.pages * PGSIZE)
+          address >= view.end())
       {
         continue;
       }
@@ -798,7 +797,7 @@ AddressSpace::fault_mapping(unsigned long address,
         // EOF can change without a VMA edit while the load was in progress.
         // Refresh that transition without sweeping unrelated revoked PTEs on
         // every completed read; active copies retain their existing leases.
-        if (xv::routes::mapping_length.send(*view.backing) != shared_->entries[slot].observed_length)
+        if (xv::routes::mapping_length.send(*view.backing) != view.observed_length)
         {
           refresh_file_mappings();
         }
@@ -922,146 +921,132 @@ unsigned long
 AddressSpace::map_anonymous(unsigned count, unsigned permissions, bool private_copy,
                             unsigned long hint)
 {
-  void *pages[256];
-  if (!count || count > sizeof(pages) / sizeof(pages[0]))
-    return 0;
-  unsigned allocated = 0;
-  for (; allocated < count; ++allocated)
-  {
-    pages[allocated] = allocator().allocate();
-    if (!pages[allocated])
-      break;
-    xv::runtime::fill(pages[allocated], 0, 4096);
-  }
-  unsigned long address = 0;
-  if (allocated == count)
-    address = map_shared_pages(pages, count, permissions, private_copy, hint);
-  for (unsigned i = 0; i < allocated; ++i)
-    allocator().release_page(pages[i]);
-  return address;
+  return map_pages(nullptr, count, permissions, private_copy, hint,
+                   PTE_R | PTE_W | PTE_X | PTE_U, nullptr, true);
 }
 
 unsigned long
 AddressSpace::map_shared_pages(void *const *pages, unsigned count, unsigned permissions,
-                               bool private_copy, unsigned long hint,
-                               unsigned maximum_permissions,
-                               xv::memory::MappingBacking *backing) {
+                               bool private_copy, unsigned long hint, unsigned maximum_permissions,
+                               xv::memory::MappingBacking *backing)
+{
+  return map_pages(pages, count, permissions, private_copy, hint, maximum_permissions, backing, false);
+}
+
+unsigned long AddressSpace::map_pages(void *const *pages, unsigned count, unsigned permissions,
+                                      bool private_copy, unsigned long hint, unsigned maximum_permissions,
+                                      xv::memory::MappingBacking *backing, bool anonymous)
+{
   Access access(*this);
-  if (!invalidate_translations())
-  {
+  if (!invalidate_translations() || !table_ || retiring_)
     return 0;
-  }
-  bool demand = backing && xv::routes::mapping_demand_paged.send(*backing);
-  if (!table_ || retiring_ || (!pages && !demand) || !count || count > SharedMaxPages ||
-      (permissions & ~(PTE_R | PTE_W | PTE_X | PTE_U)) ||
+  const bool demand = backing && xv::routes::mapping_demand_paged.send(*backing);
+  const auto bytes = static_cast<unsigned long>(count) * PGSIZE;
+  const auto minimum = size_ ? PGROUNDUP(size_) : PGSIZE;
+  if ((!anonymous && !pages && !demand) || !bytes || minimum >= SharedEnd ||
+      bytes > SharedEnd - minimum || (permissions & ~(PTE_R | PTE_W | PTE_X | PTE_U)) ||
       (permissions & ~maximum_permissions))
-  {
     return 0;
-  }
-  static_assert(sizeof(SharedMappings) <= PGSIZE);
-  if (!shared_)
-  {
-    auto *page = xv::memory::allocator().allocate();
-    if (!page)
-    {
-      return 0;
-    }
-    shared_ = new (page) SharedMappings{};
-  }
-  unsigned slot = 0;
-  while (slot < SharedSlots && shared_->entries[slot].pages)
-  {
-    ++slot;
-  }
-  if (slot == SharedSlots)
-  {
+
+  auto *storage = allocate_object(sizeof(SharedMapping), alignof(SharedMapping));
+  if (!storage)
     return 0;
-  }
-  unsigned long bytes = static_cast<unsigned long>(count) * PGSIZE;
-  auto kind =
-      permissions ? xv::memory::RegionKind::Special : xv::memory::RegionKind::Guard;
-  unsigned long base = hint & ~(PGSIZE - 1);
-  if (base < SharedBegin || base >= SharedEnd || bytes > SharedEnd - base ||
+  const auto kind = permissions ? RegionKind::Special : RegionKind::Guard;
+  unsigned long base = PGROUNDDOWN(hint);
+  if (base < minimum || base >= SharedEnd || bytes > SharedEnd - base ||
       !regions_.reserve(base, base + bytes, permissions, kind))
   {
-    base =
-        regions_.allocate_in(bytes, SharedBegin, SharedEnd, PGSIZE, permissions, kind);
+    const auto preferred = minimum > PreferredMappingBase ? minimum : PreferredMappingBase;
+    base = regions_.allocate_in(bytes, preferred, SharedEnd, PGSIZE, permissions, kind);
+    if (!base && preferred != minimum)
+      base = regions_.allocate_in(bytes, minimum, SharedEnd, PGSIZE, permissions, kind);
   }
   if (!base)
   {
-    bool empty = true;
-    for (const auto &entry : shared_->entries)
-    {
-      empty &= !entry.pages;
-    }
-    if (empty)
-    {
-      xv::memory::allocator().deallocate(shared_);
-      shared_ = nullptr;
-    }
+    deallocate_object(storage);
     return 0;
   }
-  unsigned mapped = 0;
-  for (; mapped < count; ++mapped)
+  if (!demand)
   {
-    if (demand)
+    unsigned mapped = 0;
+    for (; mapped < count; ++mapped)
     {
-      continue;
-    }
-    // An invalid leaf retains the backing physical frame for PROT_NONE.
-    // The attributed virtual region rejects access before any demand fault.
-    auto *entry = xv::memory::walk_entry(table_, base + mapped * PGSIZE, 1);
-    if (!entry || *entry)
-    {
-      break;
-    }
-    void *physical = pages[mapped];
-    if (private_copy)
-    {
-      physical = xv::memory::allocator().allocate();
-      if (!physical)
-      {
+      auto *entry = walk_entry(table_, base + mapped * PGSIZE, 1);
+      if (!entry || *entry)
         break;
+      void *physical = nullptr;
+      if (anonymous || private_copy)
+      {
+        physical = allocator().allocate();
+        if (!physical)
+          break;
+        if (anonymous)
+          xv::runtime::fill(physical, 0, PGSIZE);
+        else
+          xv::runtime::move(physical, pages[mapped], PGSIZE);
       }
-      xv::runtime::move(physical, pages[mapped], PGSIZE);
+      else
+      {
+        physical = pages[mapped];
+        allocator().retain_page(physical);
+      }
+      *entry = PA2PTE(reinterpret_cast<unsigned long>(physical)) |
+               (permissions ? permissions | PTE_V : 0);
     }
-    else
+    if (mapped != count)
     {
-      xv::memory::allocator().retain_page(physical);
+      release_mapped_frames(base, base + static_cast<unsigned long>(mapped) * PGSIZE);
+      regions_.release(base);
+      deallocate_object(storage);
+      return 0;
     }
-    *entry = PA2PTE(reinterpret_cast<unsigned long>(physical)) |
-             (permissions ? permissions | PTE_V : 0);
   }
-  if (mapped != count)
-  {
-    for (unsigned i = 0; i < mapped; ++i)
-    {
-      auto *entry = xv::memory::walk_entry(table_, base + i * PGSIZE, 0);
-      xv::memory::allocator().release_page(reinterpret_cast<void *>(PTE2PA(*entry)));
-      *entry = 0;
-    }
-    regions_.release(base);
-    bool empty = true;
-    for (const auto &entry : shared_->entries)
-    {
-      empty &= !entry.pages;
-    }
-    if (empty)
-    {
-      xv::memory::allocator().deallocate(shared_);
-      shared_ = nullptr;
-    }
-    return 0;
-  }
-  shared_->entries[slot] = {base,
-                            count,
-                            maximum_permissions,
-                            private_copy,
-                            backing ? xv::routes::mapping_retain.send(*backing) : nullptr,
-                            0};
+  auto *mapping = new (storage) SharedMapping{
+      base, count, maximum_permissions, private_copy,
+      backing ? xv::routes::mapping_retain.send(*backing) : nullptr};
+  if (demand)
+    mapping->observed_length = xv::routes::mapping_length.send(*backing);
+  mapping->next = shared_;
+  shared_ = mapping;
   observed_reclamation_ = 0;
   refresh_file_mappings();
   return base;
+}
+
+void AddressSpace::release_mapped_frames(unsigned long begin, unsigned long end)
+{
+  for (auto address = begin; address < end;)
+  {
+    auto *pte = walk_entry(table_, address, 0);
+    if (!pte)
+    {
+      constexpr unsigned long LeafSpan = 512 * PGSIZE;
+      address = (address & ~(LeafSpan - 1)) + LeafSpan;
+      continue;
+    }
+    if (PTE2PA(*pte))
+    {
+      allocator().release_page(reinterpret_cast<void *>(PTE2PA(*pte)));
+      *pte = 0;
+    }
+    address += PGSIZE;
+  }
+}
+
+void AddressSpace::release_mapping_list(SharedMapping *list)
+{
+  if (!list)
+    return;
+  Suspension unlocked(*this);
+  while (list)
+  {
+    auto *entry = list;
+    list = entry->next;
+    if (entry->backing)
+      xv::routes::mapping_release.send(*entry->backing);
+    entry->~SharedMapping();
+    deallocate_object(entry);
+  }
 }
 
 int
@@ -1071,210 +1056,127 @@ AddressSpace::unmap_shared_pages(unsigned long begin, unsigned long bytes) {
   {
     return -12;
   }
-  if (retiring_ || !table_ || !bytes || begin % PGSIZE || begin < SharedBegin ||
+  if (retiring_ || !table_ || !bytes || begin % PGSIZE || begin < PGSIZE ||
       begin >= SharedEnd || bytes > SharedEnd - begin || begin < size_)
-  {
     return -22;
-  }
-  unsigned long end = begin + ((bytes + PGSIZE - 1) & ~(PGSIZE - 1));
-  if (end > SharedEnd)
-  {
-    return -22;
-  }
+
+  const auto end = begin + PGROUNDUP(bytes);
   if (!shared_)
-  {
     return 0;
-  }
-  unsigned free_slot = SharedSlots;
-  bool needs_split = false;
-  for (unsigned i = 0; i < SharedSlots; ++i)
+
+  void *split_storage = nullptr;
+  for (auto *entry = shared_; entry; entry = entry->next)
   {
-    const auto &entry = shared_->entries[i];
-    if (!entry.pages)
+    if (entry->base < begin && end < entry->end())
     {
-      free_slot = i;
-      continue;
+      split_storage = allocate_object(sizeof(SharedMapping), alignof(SharedMapping));
+      if (!split_storage)
+        return -12;
+      break;
     }
-    unsigned long limit = entry.base + static_cast<unsigned long>(entry.pages) * PGSIZE;
-    needs_split |= entry.base < begin && end < limit;
-  }
-  if (needs_split && free_slot == SharedSlots)
-  {
-    return -12;
   }
   if (!regions_.erase(begin, end))
   {
+    if (split_storage)
+      deallocate_object(split_storage);
     return -12;
   }
-  xv::memory::MappingBacking *backings[SharedSlots]{};
-  unsigned backing_count = 0;
-  for (auto &entry : shared_->entries)
+
+  SharedMapping *retired = nullptr;
+  auto **link = &shared_;
+  while (auto *entry = *link)
   {
-    if (!entry.pages)
-    {
-      continue;
-    }
-    unsigned long limit = entry.base + static_cast<unsigned long>(entry.pages) * PGSIZE;
-    unsigned long low = entry.base > begin ? entry.base : begin;
-    unsigned long high = limit < end ? limit : end;
+    const auto limit = entry->end();
+    const auto low = entry->base > begin ? entry->base : begin;
+    const auto high = limit < end ? limit : end;
     if (low >= high)
     {
+      link = &entry->next;
       continue;
     }
-    for (auto address = low; address < high; address += PGSIZE)
+    release_mapped_frames(low, high);
+    if (entry->base < low && high < limit)
     {
-      auto *pte = xv::memory::walk_entry(table_, address, 0);
-      if (pte && PTE2PA(*pte))
-      {
-        xv::memory::allocator().release_page(reinterpret_cast<void *>(PTE2PA(*pte)));
-        *pte = 0;
-      }
+      auto *right = new (split_storage) SharedMapping(*entry);
+      right->base = high;
+      right->pages = (limit - high) / PGSIZE;
+      right->backing_offset += (high - entry->base) / PGSIZE;
+      if (right->backing)
+        right->backing = xv::routes::mapping_retain.send(*right->backing);
+      entry->next = right;
+      entry->pages = (low - entry->base) / PGSIZE;
+      link = &right->next;
     }
-    if (entry.base < low && high < limit)
+    else if (entry->base < low)
     {
-      shared_->entries[free_slot] = {high,
-                                     unsigned((limit - high) / PGSIZE),
-                                     entry.maximum_permissions,
-                                     entry.private_copy,
-                                     entry.backing ? xv::routes::mapping_retain.send(*entry.backing) : nullptr,
-                                     entry.backing_offset +
-                                         unsigned((high - entry.base) / PGSIZE),
-                                     entry.observed_length};
-      entry.pages = (low - entry.base) / PGSIZE;
-    }
-    else if (entry.base < low)
-    {
-      entry.pages = (low - entry.base) / PGSIZE;
+      entry->pages = (low - entry->base) / PGSIZE;
+      link = &entry->next;
     }
     else if (high < limit)
     {
-      entry.backing_offset += (high - entry.base) / PGSIZE;
-      entry.base = high;
-      entry.pages = (limit - high) / PGSIZE;
+      entry->backing_offset += (high - entry->base) / PGSIZE;
+      entry->base = high;
+      entry->pages = (limit - high) / PGSIZE;
+      link = &entry->next;
     }
     else
     {
-      auto *backing = entry.backing;
-      entry = {};
-      if (backing)
-      {
-        backings[backing_count++] = backing;
-      }
+      *link = entry->next;
+      entry->next = retired;
+      retired = entry;
     }
   }
-  bool empty = true;
-  for (const auto &entry : shared_->entries)
-  {
-    empty &= !entry.pages;
-  }
-  if (empty)
-  {
-    xv::memory::allocator().deallocate(shared_);
-    shared_ = nullptr;
-  }
-  if (backing_count)
-  {
-    Suspension unlocked(*this);
-    for (unsigned i = 0; i < backing_count; ++i)
-    {
-      xv::routes::mapping_release.send(*backings[i]);
-    }
-  }
+  release_mapping_list(retired);
   return 0;
 }
 
-void
-AddressSpace::reset_shared_pages() {
-  if (!shared_)
-  {
-    return;
-  }
+void AddressSpace::reset_shared_pages()
+{
   auto *old = shared_;
   shared_ = nullptr;
-  xv::memory::MappingBacking *backings[SharedSlots]{};
-  unsigned backing_count = 0;
-  for (auto &entry : old->entries)
+  for (auto *entry = old; entry; entry = entry->next)
   {
-    if (!entry.pages)
-    {
-      continue;
-    }
-    for (unsigned i = 0; i < entry.pages; ++i)
-    {
-      auto *pte = xv::memory::walk_entry(table_, entry.base + i * PGSIZE, 0);
-      if (pte && PTE2PA(*pte))
-      {
-        xv::memory::allocator().release_page(reinterpret_cast<void *>(PTE2PA(*pte)));
-        *pte = 0;
-      }
-    }
-    regions_.erase(entry.base,
-                   entry.base + static_cast<unsigned long>(entry.pages) * PGSIZE);
-    auto *backing = entry.backing;
-    entry = {};
-    if (backing)
-    {
-      backings[backing_count++] = backing;
-    }
+    release_mapped_frames(entry->base, entry->end());
+    regions_.erase(entry->base, entry->end());
   }
-  xv::memory::allocator().deallocate(old);
-  if (backing_count)
-  {
-    Suspension unlocked(*this);
-    for (unsigned i = 0; i < backing_count; ++i)
-    {
-      xv::routes::mapping_release.send(*backings[i]);
-    }
-  }
+  release_mapping_list(old);
 }
 
-bool
-AddressSpace::copy_shared_pages(AddressSpace &child) const {
-  if (!shared_)
+bool AddressSpace::copy_shared_pages(AddressSpace &child) const
+{
+  auto **link = &child.shared_;
+  for (auto *entry = shared_; entry; entry = entry->next)
   {
-    return true;
-  }
-  auto *page = xv::memory::allocator().allocate();
-  if (!page)
-  {
-    return false;
-  }
-  child.shared_ = new (page) SharedMappings{};
-  for (unsigned i = 0; i < SharedSlots; ++i)
-  {
-    const auto &entry = shared_->entries[i];
-    if (!entry.pages)
+    auto *storage = allocate_object(sizeof(SharedMapping), alignof(SharedMapping));
+    if (!storage)
+      return false;
+    auto *out = new (storage) SharedMapping(*entry);
+    out->next = nullptr;
+    if (out->backing)
+      out->backing = xv::routes::mapping_retain.send(*out->backing);
+    *link = out;
+    link = &out->next;
+    for (auto address = entry->base; address < entry->end();)
     {
-      continue;
-    }
-    auto &out = child.shared_->entries[i];
-    out = entry;
-    out.pages = 0;
-    out.backing = nullptr;
-    for (unsigned index = 0; index < entry.pages; ++index)
-    {
-      auto *source = xv::memory::walk_entry(table_, entry.base + index * PGSIZE, 0);
-      auto *target =
-          xv::memory::walk_entry(child.table_, entry.base + index * PGSIZE, 1);
-      if (!target)
+      auto *source = walk_entry(table_, address, 0);
+      if (!source)
       {
-        return false;
+        constexpr unsigned long LeafSpan = 512 * PGSIZE;
+        address = (address & ~(LeafSpan - 1)) + LeafSpan;
+        continue;
       }
-      if (source && PTE2PA(*source))
+      if (PTE2PA(*source))
       {
-        auto physical = PTE2PA(*source);
-        if (entry.private_copy)
-        {
+        auto *target = walk_entry(child.table_, address, 1);
+        if (!target)
+          return false;
+        const auto physical = PTE2PA(*source);
+        if (entry->private_copy)
           *source = (*source & ~PTE_W) | MappingCow;
-        }
         *target = PA2PTE(physical) | PTE_FLAGS(*source);
-        xv::memory::allocator().retain_page(reinterpret_cast<void *>(physical));
+        allocator().retain_page(reinterpret_cast<void *>(physical));
       }
-      if (!out.pages && entry.backing)
-      {
-        out.backing = xv::routes::mapping_retain.send(*entry.backing);
-      }
-      ++out.pages;
+      address += PGSIZE;
     }
   }
   return true;
@@ -1303,33 +1205,23 @@ AddressSpace::protect_mappings(unsigned long begin, unsigned long bytes,
   {
     return 0;
   }
-  if (!shared_ || begin < SharedBegin || begin >= SharedEnd ||
+  if (!shared_ || begin < PGSIZE || begin >= SharedEnd ||
       bytes > SharedEnd - begin)
   {
     return -12;
   }
   auto end = begin + PGROUNDUP(bytes);
   // Validate every page and all access ceilings before changing any region/PTE.
-  for (auto address = begin; address < end; address += PGSIZE)
+  for (auto address = begin; address < end;)
   {
-    bool found = false;
-    for (const auto &entry : shared_->entries)
-    {
-      if (entry.pages && address >= entry.base &&
-          address - entry.base < static_cast<unsigned long>(entry.pages) * PGSIZE)
-      {
-        if (permissions & ~entry.maximum_permissions)
-        {
-          return -13;
-        }
-        found = true;
-        break;
-      }
-    }
-    if (!found)
-    {
+    auto *entry = shared_;
+    while (entry && (address < entry->base || address >= entry->end()))
+      entry = entry->next;
+    if (!entry)
       return -12;
-    }
+    if (permissions & ~entry->maximum_permissions)
+      return -13;
+    address = entry->end();
   }
   xv::memory::VirtualAddressPool replacement;
   if (!regions_.copy_to(replacement))
@@ -1352,9 +1244,9 @@ AddressSpace::protect_mappings(unsigned long begin, unsigned long bytes,
   }
   if (permissions & PTE_W)
   {
-    for (unsigned i = 0; i < SharedSlots; ++i)
+    for (auto *mapping = shared_; mapping; mapping = mapping->next)
     {
-      auto entry = shared_->entries[i];
+      auto entry = *mapping;
       if (!entry.pages || !entry.backing || entry.private_copy || entry.base >= end ||
           entry.base + entry.pages * PGSIZE <= begin)
       {
@@ -1427,8 +1319,9 @@ AddressSpace::reclaim_revoked_mappings() const {
     return 0;
   }
   unsigned dropped = 0;
-  for (const auto &view : shared_->entries)
+  for (auto *mapping = shared_; mapping; mapping = mapping->next)
   {
+    const auto &view = *mapping;
     if (!view.pages || !view.backing)
     {
       continue;
@@ -1482,13 +1375,16 @@ AddressSpace::refresh_file_mappings() const {
     return;
   }
   constexpr unsigned long FileBounds = 1UL << 9;
-  for (auto &entry : shared_->entries)
+  for (auto *mapping = shared_; mapping; mapping = mapping->next)
   {
+    auto &entry = *mapping;
     if (!entry.pages || !entry.backing)
     {
       continue;
     }
     auto length = xv::routes::mapping_length.send(*entry.backing);
+    if (length == entry.observed_length)
+      continue;
     bool shrunk = entry.observed_length != ~0UL && length < entry.observed_length;
     entry.observed_length = length;
     for (unsigned index = 0; index < entry.pages; ++index)
@@ -1530,65 +1426,57 @@ AddressSpace::refresh_file_mappings() const {
 int
 AddressSpace::sync_mappings(unsigned long begin, unsigned long bytes) {
   Access access(*this);
-  if (retiring_ || !table_ || begin % PGSIZE || !bytes || begin < SharedBegin ||
+  if (retiring_ || !table_ || begin % PGSIZE || !bytes || begin < PGSIZE ||
       begin >= SharedEnd || bytes > SharedEnd - begin)
   {
     return -22;
   }
   auto end = begin + PGROUNDUP(bytes);
-  for (auto address = begin; address < end; address += PGSIZE)
+  for (auto address = begin; address < end;)
   {
-    bool found = false;
-    if (shared_)
-    {
-      for (const auto &entry : shared_->entries)
-      {
-        if (entry.pages && address >= entry.base &&
-            address - entry.base < entry.pages * PGSIZE)
-        {
-          found = true;
-          break;
-        }
-      }
-    }
-    if (!found)
-    {
+    auto *entry = shared_;
+    while (entry && (address < entry->base || address >= entry->end()))
+      entry = entry->next;
+    if (!entry)
       return -12;
-    }
+    address = entry->end();
   }
-  xv::memory::MappingBacking *backings[SharedSlots]{};
-  unsigned count = 0;
-  if (shared_)
-  {
-    for (const auto &entry : shared_->entries)
-    {
-      if (!entry.pages || !entry.backing || entry.private_copy || entry.base >= end ||
-          entry.base + entry.pages * PGSIZE <= begin)
-      {
-        continue;
-      }
-      bool duplicate = false;
-      for (unsigned j = 0; j < count; ++j)
-      {
-        duplicate |= backings[j] == entry.backing;
-      }
-      if (!duplicate)
-      {
-        backings[count++] = xv::routes::mapping_retain.send(*entry.backing);
-      }
-    }
-  }
+
+  SharedMapping *snapshot = nullptr;
   int result = 0;
-  if (count)
+  for (auto *entry = shared_; entry; entry = entry->next)
+  {
+    if (!entry->backing || entry->private_copy || entry->base >= end || entry->end() <= begin)
+      continue;
+    auto *copy = snapshot;
+    while (copy && copy->backing != entry->backing)
+      copy = copy->next;
+    if (copy)
+      continue;
+
+    auto *storage = allocate_object(sizeof(SharedMapping), alignof(SharedMapping));
+    if (!storage)
+    {
+      result = -12;
+      break;
+    }
+    copy = new (storage) SharedMapping(*entry);
+    copy->backing = xv::routes::mapping_retain.send(*entry->backing);
+    copy->next = snapshot;
+    snapshot = copy;
+  }
+  if (snapshot)
   {
     Suspension unlocked(*this);
-    for (unsigned i = 0; i < count; ++i)
+    while (snapshot)
     {
+      auto *entry = snapshot;
+      snapshot = entry->next;
       if (!result)
-      {
-        result = xv::routes::mapping_synchronize.send(*backings[i]);
-      }
-      xv::routes::mapping_release.send(*backings[i]);
+        result = xv::routes::mapping_synchronize.send(*entry->backing);
+      xv::routes::mapping_release.send(*entry->backing);
+      entry->~SharedMapping();
+      deallocate_object(entry);
     }
   }
   return result;
@@ -1602,8 +1490,9 @@ AddressSpace::close_file_mappings() {
     unsigned long base = 0, bytes = 0;
     if (shared_)
     {
-      for (const auto &entry : shared_->entries)
+      for (auto *mapping = shared_; mapping; mapping = mapping->next)
       {
+        const auto &entry = *mapping;
         if (entry.pages && entry.backing)
         {
           base = entry.base;

@@ -1,9 +1,10 @@
 module;
 #include "kernel/io/driver_types.h"
+#include "kernel/io/characters.h"
 #include "kernel/core/support/placement_new.hpp"
 #include "kernel/io/posix_errno.h"
 #include "kernel/io/volume.h"
-#include "kernel/services/volume/modules/partitions/partitions.h"
+#include "kernel/services/volume/shared/partition_probe.h"
 
 module xv.volume;
 import xv.device_routes;
@@ -23,7 +24,9 @@ using xv::routes::block_transfer;
 
 struct Record
 {
-  Info info;
+  unsigned id = 0, major = 0, minor = 0;
+  unsigned long sectors = 0;
+  xv::characters::Handle label = nullptr;
   BlockDevice *device = nullptr;
   unsigned long first = 0;
   unsigned lease = 0;
@@ -43,6 +46,18 @@ constinit unsigned next_id = 1, next_lease = 1, next_minor = 0;
 constexpr unsigned PartitionMajor = 259;
 constexpr unsigned MinorCount = 32768;
 
+const char *name(const Record &record)
+{
+  return xv::routes::characters_view.send(record.label, 0).data;
+}
+
+Info export_info(const Record &record)
+{
+  Info out{record.id, record.major, record.minor, record.sectors};
+  xv::runtime::copy_fixed(out.name, name(record), sizeof(out.name));
+  return out;
+}
+
 bool equal(const char *a, const char *b)
 {
   return xv::runtime::compare_text(a, b, sizeof(Info::name)) == 0;
@@ -50,8 +65,8 @@ bool equal(const char *a, const char *b)
 
 bool overlap(const Record &left, const Record &right)
 {
-  return left.first < right.first + right.info.sectors &&
-         right.first < left.first + left.info.sectors;
+  return left.first < right.first + right.sectors &&
+         right.first < left.first + left.sectors;
 }
 
 bool partition_name(char (&name)[14], const char *disk, unsigned number)
@@ -88,6 +103,7 @@ void clear(Record *&list)
   while (auto *record = list)
   {
     list = record->next;
+    xv::routes::characters_release.send(record->label);
     xv::routes::memory_free_object.send(record);
   }
 }
@@ -123,23 +139,29 @@ struct Scan
       return false;
     Record candidate;
     candidate.first = first;
-    candidate.info.sectors = sectors;
+    candidate.sectors = sectors;
     for (auto *part = disk.whole.next; part; part = part->next)
       if (overlap(candidate, *part))
         return false;
     for (auto *metadata = reserved; metadata; metadata = metadata->next)
       if (overlap(candidate, *metadata))
         return false;
-    if (number && !partition_name(candidate.info.name, disk.whole.info.name, number))
-      return false;
+
     auto *entry = allocate<Record>();
     if (!entry)
       return false;
     *entry = candidate;
     if (number)
     {
+      char label[sizeof(Info::name)]{};
+      if (!partition_name(label, name(disk.whole), number) ||
+          xv::routes::characters_copy_bytes.send(label, sizeof(label), entry->label) != xv::characters::Status::Ok)
+      {
+        xv::routes::memory_free_object.send(entry);
+        return false;
+      }
       entry->device = disk.whole.device;
-      entry->info.major = PartitionMajor;
+      entry->major = PartitionMajor;
       last->next = entry;
       last = entry;
       ++count;
@@ -178,14 +200,14 @@ Record *lookup(unsigned id, bool leased)
     return nullptr;
   xv::sync::ScopedLock guard(registry);
   return find([&](const Record &record) {
-    return (leased ? record.lease : record.info.id) == id;
+    return (leased ? record.lease : record.id) == id;
   });
 }
 
 bool perform(const Record &record, bool writing, unsigned long sector, void *data, unsigned bytes)
 {
-  if (!data || !bytes || bytes % SectorSize || sector >= record.info.sectors ||
-      bytes / SectorSize > record.info.sectors - sector || (writing && !record.writable))
+  if (!data || !bytes || bytes % SectorSize || sector >= record.sectors ||
+      bytes / SectorSize > record.sectors - sector || (writing && !record.writable))
     return false;
   block_transfer.send(*record.device, writing ? BlockOperation::Write : BlockOperation::Read,
                       record.first + sector, data, bytes);
@@ -214,14 +236,14 @@ void initialize()
   internal::scan.bind(scan_partitions);
 }
 
-bool publish_disk(const char *name, unsigned major, unsigned minor, BlockDevice &device)
+bool publish_disk(const char *label, unsigned major, unsigned minor, BlockDevice &device)
 {
   unsigned length = 0;
-  for (; length < sizeof(Info::name) && name[length]; ++length)
-    if (name[length] == '/')
+  for (; length < sizeof(Info::name) && label[length]; ++length)
+    if (label[length] == '/')
       return false;
   if (!length || length == sizeof(Info::name) || major > 32767 || minor > 32767 ||
-      major == PartitionMajor || equal(name, ".") || equal(name, "..") || equal(name, "pts"))
+      major == PartitionMajor || equal(label, ".") || equal(label, "..") || equal(label, "pts"))
     return false;
 
   const auto sectors = xv::routes::block_capacity.send(device);
@@ -236,10 +258,16 @@ bool publish_disk(const char *name, unsigned major, unsigned minor, BlockDevice 
     return false;
   }
   auto &whole = disk->whole;
-  xv::runtime::copy_fixed(whole.info.name, name, sizeof(whole.info.name));
-  whole.info.major = major;
-  whole.info.minor = minor;
-  whole.info.sectors = sectors;
+  if (xv::routes::characters_create.send(xv::characters::Encoding::Bytes, {label, length}, whole.label)
+      != xv::characters::Status::Ok)
+  {
+    xv::routes::memory_free_page.send(buffer, 0);
+    xv::routes::memory_free_object.send(disk);
+    return false;
+  }
+  whole.major = major;
+  whole.minor = minor;
+  whole.sectors = sectors;
   whole.device = &device;
 
   Scan scan{*disk, &whole};
@@ -253,20 +281,20 @@ bool publish_disk(const char *name, unsigned major, unsigned minor, BlockDevice 
   {
     xv::sync::ScopedLock guard(registry);
     bool duplicate = find([&](const Record &record) {
-      return (record.info.major == major && record.info.minor == minor) ||
+      return (record.major == major && record.minor == minor) ||
              (record.device == &device);
     }) != nullptr;
     for (auto *record = &whole; record && !duplicate; record = record->next)
       duplicate = find([&](const Record &existing) {
-        return equal(record->info.name, existing.info.name);
+        return equal(name(*record), name(existing));
       }) != nullptr;
     if (!duplicate && scan.count <= MinorCount - next_minor)
     {
       for (auto *record = &whole; record; record = record->next)
       {
-        record->info.id = next_id++;
+        record->id = next_id++;
         if (record != &whole)
-          record->info.minor = next_minor++;
+          record->minor = next_minor++;
       }
       if (tail)
         tail->next = disk;
@@ -277,6 +305,7 @@ bool publish_disk(const char *name, unsigned major, unsigned minor, BlockDevice 
     }
   }
   clear(whole.next);
+  xv::routes::characters_release.send(whole.label);
   xv::routes::memory_free_object.send(disk);
   return false;
 }
@@ -287,7 +316,7 @@ bool enumerate(unsigned index, Info &result)
   auto *record = find([&](const Record &) { return index-- == 0; });
   if (!record)
     return false;
-  result = record->info;
+  result = export_info(*record);
   return true;
 }
 
@@ -295,11 +324,11 @@ bool lookup_device(unsigned major, unsigned minor, Info &result)
 {
   xv::sync::ScopedLock guard(registry);
   auto *record = find([&](const Record &item) {
-    return item.info.major == major && item.info.minor == minor;
+    return item.major == major && item.minor == minor;
   });
   if (!record)
     return false;
-  result = record->info;
+  result = export_info(*record);
   return true;
 }
 
@@ -314,7 +343,7 @@ int acquire(const char *source, Lease &result)
     source += 5;
 
   xv::sync::ScopedLock guard(registry);
-  auto *record = find([&](const Record &item) { return equal(item.info.name, source); });
+  auto *record = find([&](const Record &item) { return equal(name(item), source); });
   if (!record)
     return -ENOENT;
   if (find([&](const Record &item) {
@@ -324,7 +353,7 @@ int acquire(const char *source, Lease &result)
   if (!next_lease)
     return -ENOSPC;
   record->lease = next_lease++;
-  result = {record->lease, record->info.sectors, record->writable};
+  result = {record->lease, record->sectors, record->writable};
   return 0;
 }
 

@@ -5,6 +5,7 @@ module;
 #include "kernel/io/posix_errno.h"
 #include "kernel/services/process/boundary/signal.h"
 module xv.process:manager.threads;
+import :manager.records;
 import :signals;
 import :manager.groups.membership;
 import :exec;
@@ -12,6 +13,7 @@ import :arch;
 import :lifecycle;
 import :manager;
 import xv.vm_types;
+import xv.routes;
 import xv.memory_routes;
 import xv.kernel_services;
 import :manager.internal.coordinator;
@@ -20,6 +22,13 @@ import xv.print;
 
 namespace xv::process
 {
+bool internal::create_process_image(Process &process, AddressSpace &image, bool describe)
+{
+  const auto &thread = ThreadStateManager::of(process);
+  return xv::routes::vm_create.send(image, process.registers(), thread.resources_->user_info,
+                                    thread.thread_slot_, describe);
+}
+
 long
 ProcessManager::create_thread(unsigned long entry, unsigned long argument,
                               unsigned long stack, unsigned long tls) {
@@ -29,14 +38,14 @@ ProcessManager::create_thread(unsigned long entry, unsigned long argument,
     return -EINVAL;
   }
   auto executable =
-      xv::routes::vm_handle_fault.send(parent.memory(), entry, xv::memory::FaultAccess::Execute).result;
+      xv::routes::vm_handle_fault.send(internal::address_space(parent), entry, xv::memory::FaultAccess::Execute).result;
   if (executable != xv::memory::FaultResult::Resolved &&
       executable != xv::memory::FaultResult::AlreadyMapped)
   {
     return -EFAULT;
   }
   unsigned long empty[2]{};
-  if (xv::routes::vm_copy_out.send(parent.memory(), stack - sizeof(empty), empty, sizeof(empty)) < 0)
+  if (xv::routes::vm_copy_out.send(internal::address_space(parent), stack - sizeof(empty), empty, sizeof(empty)) < 0)
   {
     return -EFAULT;
   }
@@ -76,7 +85,7 @@ ProcessManager::create_thread(unsigned long entry, unsigned long argument,
   SignalStateManager::of(*child).pending_signals_.share_dispositions(SignalStateManager::of(parent).pending_signals_);
   ExecStateManager::of(*child).exec_snapshot_.inherit(ExecStateManager::of(parent).exec_snapshot_);
   TaskFilesManager::of(*child).filesystem_worker_ = TaskFilesManager::of(parent).filesystem_worker_;
-  xv::runtime::copy_string(child->name, parent.name, sizeof(child->name));
+  child->replace_name(xv::routes::characters_retain.send(parent.name_));
   *ExecutionStateManager::of(*child).trapframe = *ExecutionStateManager::of(parent).trapframe;
   ExecutionStateManager::of(*child).trapframe->epc = entry;
   ExecutionStateManager::of(*child).trapframe->sp = stack;
@@ -247,7 +256,7 @@ ProcessManager::join_thread(int tid, unsigned long result_address) {
   wait_lock_.release();
   // No family or target lock may span a user copy or translation quiescence.
   if (result_address &&
-      xv::routes::vm_copy_out.send(caller.memory(), result_address, &value, sizeof(value)) < 0)
+      xv::routes::vm_copy_out.send(internal::address_space(caller), result_address, &value, sizeof(value)) < 0)
   {
     wait_lock_.acquire();
     ThreadStateManager::of(*target).thread_joiner_ = 0;
@@ -328,7 +337,7 @@ ProcessManager::exit_thread(unsigned long result) {
     wake_signal_waiters(false);
   }
   waits_.cancel(thread);
-  thread.clear_file_pins();
+  internal::clear_file_pins(thread);
   wait_lock_.acquire();
   __atomic_store_n(&resources.threaded, true, __ATOMIC_RELEASE);
   if (!resources.live)
@@ -485,7 +494,7 @@ ProcessManager::finish_exec() {
   {
     xv::sync::ScopedLock guard(leader.lock);
     ExecStateManager::of(leader).exec_snapshot_.inherit(ExecStateManager::of(caller).exec_snapshot_);
-    xv::runtime::copy_string(leader.name, caller.name, sizeof(leader.name));
+    leader.replace_name(xv::routes::characters_retain.send(caller.name_));
   }
   __atomic_store_n(&ThreadStateManager::of(caller).resources_->exec_owner, 0, __ATOMIC_RELEASE);
 }

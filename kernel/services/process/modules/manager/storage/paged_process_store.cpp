@@ -4,6 +4,7 @@ module;
 #include "kernel/core/support/rb_tree.h"
 
 module xv.process:manager.storage.paged_process_store;
+import :manager.records;
 import :manager;
 import :lifecycle;
 import :manager.families.record;
@@ -34,10 +35,8 @@ unsigned long PagedProcessStore::next_serial()
   return 0;
 }
 
-void PagedProcessStore::bind_records(Node &node, ProcessToken token)
+void PagedProcessStore::bind_records(Node &node)
 {
-  node.records.owner_ = &node;
-  node.records.identity_ = token;
   ExecutionStateManager::attach(node.records, node.execution);
   SignalStateManager::attach(node.records, node.signals);
   ThreadStateManager::attach(node.records, node.thread);
@@ -97,11 +96,12 @@ struct PagedProcessStore::AllocateFlow
     c.node->owner = &c.owner;
     const auto serial = next_serial();
     if (!serial) return;
-    bind_records(*c.node, {serial, c.pid});
-    auto *task = detail::create_scheduling_task({c.node->storage});
+    bind_records(*c.node);
+    auto *task = detail::create_scheduling_task({static_cast<Process *>(c.node)});
     if (!task) return;
     c.node->execution.scheduling_task_ = task;
-    c.process = ProcessStore::construct(c.node->storage, c.pid, c.node->records);
+    c.process = c.node;
+    ProcessStore::prepare(*c.process, {serial, c.pid});
     MembershipManager::bind(c.node->records, c.node->membership, *c.process);
     set_stack(*c.process, c.stack);
   }
@@ -125,7 +125,7 @@ struct PagedProcessStore::AllocateFlow
   static void discard(Context &c) noexcept
   {
     ProcessStore::retire(*c.process, c.node->family);
-    ProcessStore::destroy(*c.process);
+    ProcessStore::destroy_scheduling_task(*c.process);
     c.node->~Node();
     detail::free_kernel_stack(c.stack);
     detail::free_process_object(c.node);
@@ -187,7 +187,7 @@ struct PagedProcessStore::ReleaseFlow
   static void destroy(Context &c) noexcept
   {
     unlock(c.process);
-    ProcessStore::destroy(c.process);
+    ProcessStore::destroy_scheduling_task(c.process);
     c.node->~Node();
   }
 
@@ -220,16 +220,6 @@ void PagedProcessStore::initialize()
   detail::initialize_process_objects(sizeof(Node), alignof(Node));
 }
 
-Process *PagedProcessStore::process_at(Node &node)
-{
-  return __builtin_launder(reinterpret_cast<Process *>(node.storage));
-}
-
-PagedProcessStore::Node *PagedProcessStore::node_at(Process &process)
-{
-  return static_cast<Node *>(storage_node(process));
-}
-
 Process *PagedProcessStore::allocate(int pid)
 {
   if (pid < 0) return nullptr;
@@ -251,8 +241,8 @@ Process *PagedProcessStore::allocate_execution(int task_id)
 
 void PagedProcessStore::release(Process *process)
 {
-  auto *node = node_at(*process);
-  if (!node || node->owner != this) detail::storage_fail("process store: foreign descriptor");
+  auto *node = static_cast<Node *>(process);
+  if (node->owner != this) detail::storage_fail("process store: foreign descriptor");
   auto stack = process->kernel_stack();
   ReleaseFlow::Context context{*this, *process, node, stack};
   (void)ReleaseFlow::Graph::run<0>(context);
@@ -263,7 +253,7 @@ Process *PagedProcessStore::find(ProcessPredicate &predicate)
   xv::sync::ScopedLock guard(lock_);
   for (auto *node = head_; node; node = node->next)
   {
-    auto *process = process_at(*node);
+    Process *process = node;
     lock(*process);
     if (predicate.matches(*process))
     {
@@ -282,7 +272,7 @@ Process *PagedProcessStore::find_pid(int pid)
   while (node && node->indexed_pid != pid)
     node = pid < node->indexed_pid ? node->left : node->right;
   if (!node) return nullptr;
-  auto *process = process_at(*node);
+  Process *process = node;
   lock(*process);
   if (has_pid(*process, pid)) return process;
   unlock(*process);
@@ -306,8 +296,8 @@ Process *PagedProcessStore::find_token(ProcessToken token)
   xv::sync::ScopedLock guard(lock_);
   for (auto *node = token.task_id < 0 ? kernel_head_ : head_; node; node = node->next)
   {
-    if (node->records.identity() != token) continue;
-    auto *process = process_at(*node);
+    Process *process = node;
+    if (process->task_token() != token) continue;
     lock(*process);
     if (has_pid(*process, token.task_id)) return process;
     unlock(*process);
@@ -321,7 +311,7 @@ void PagedProcessStore::visit(ProcessVisitor &visitor)
   xv::sync::ScopedLock guard(lock_);
   for (auto *node = head_; node; node = node->next)
   {
-    auto *process = process_at(*node);
+    Process *process = node;
     lock(*process);
     visitor.visit(*process);
     unlock(*process);

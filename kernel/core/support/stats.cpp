@@ -90,7 +90,7 @@ struct StatsReadFlow
 
   static bool
   copied(Context &c) noexcept {
-    return xv::routes::process_copy_out.from_lower(c.user, c.destination, stats.buf + stats.off,
+    return xv::routes::process_copy_out.send(c.user, c.destination, stats.buf + stats.off,
                                  c.result) != -1;
   }
 
@@ -182,7 +182,7 @@ static constinit StatsDevice stats_device;
 void
 statsinit(void) {
   stats_device.initialize();
-  xv::routes::publish_character.from_lower("", STATS, 0, stats_device, 0666);
+  xv::routes::publish_character.send("", STATS, 0, stats_device, 0666);
 }
 
 #endif

@@ -1,7 +1,7 @@
 module;
 
 #include "kernel/core/support/types.h"
-#include "kernel/lower/hardware/boundary/device_tree.h"
+#include "kernel/hardware/boundary/device_tree.h"
 #include "kernel/core/support/flow.h"
 #include "kernel/core/support/param.h"
 #include "kernel/core/memory/layout/memlayout.h"

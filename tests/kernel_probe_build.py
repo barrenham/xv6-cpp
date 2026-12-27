@@ -9,9 +9,9 @@ def build_kernel_probe(build, ninja, directory, mode):
     link = subprocess.check_output([ninja, '-C', str(build), '-t', 'commands', 'kernel.elf'],
                                    text=True).splitlines()[-1]
     link = shlex.split(link.split(' && ')[1])
-    sources = {'lower/traps/modules/arch/riscv/kernel_platform.cpp'}
+    sources = {'traps/modules/arch/riscv/kernel_platform.cpp'}
     if mode == 2 or mode >= 5:
-        sources.add('services/memory/internal/route_bindings.cpp')
+        sources.add('services/memory/internal/assembly.cpp')
     objects = {}
     for source in sorted(sources):
         record = next(row for row in records if row['file'].endswith('/kernel/' + source))

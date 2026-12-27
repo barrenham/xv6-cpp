@@ -1,0 +1,6 @@
+XV_ROUTE(net, Request, network_boot, void())
+XV_ROUTE(net, Request, start_network_timer, void())
+XV_ROUTE(net, Request, network_control, int(unsigned, netctl_request &))
+XV_ROUTE(net, Request, firewall_control, int(unsigned, firewall_request &))
+XV_ROUTE(net, Notification, network_device_changed, unsigned, bool)
+XV_ROUTE(net, Request, net_run_timers, void())

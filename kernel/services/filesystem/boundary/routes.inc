@@ -1,0 +1,7 @@
+XV_ROUTE(fs, Notification, fs_last_external_file_ref, )
+XV_ROUTE(fs, Request, start_file_reclaimer, void())
+XV_ROUTE(fs, Request, initialize_devices, void())
+XV_ROUTE(fs, Request, root_storage_available, void(unsigned long))
+XV_ROUTE(fs, Request, mount_managed, int(const char *, const char *, const char *, const char *))
+XV_ROUTE(fs, Request, fs_initialize, void())
+XV_ROUTE(fs, Request, fs_run_reclaimer, void())

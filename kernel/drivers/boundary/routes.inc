@@ -1,0 +1,18 @@
+XV_ROUTE(drivers, Request, boot_drivers, void())
+XV_ROUTE(drivers, Request, start_device_monitor, void())
+XV_ROUTE(drivers, Request, drivers_initialize_console, void())
+XV_ROUTE(drivers, Request, drivers_publish_console_devices, void())
+XV_ROUTE(drivers, Request, drivers_initialize_resources, void())
+XV_ROUTE(drivers, Request, drivers_resource_irq, bool(unsigned, unsigned &))
+XV_ROUTE(drivers, Request, drivers_deliver_irq, void(void *))
+XV_ROUTE(drivers, Request, console_put_sync, void(int))
+XV_ROUTE(drivers, Request, drivers_run_hotplug, void())
+XV_ROUTE(drivers, Request, drivers_pin_terminal, void *(void *))
+XV_ROUTE(drivers, Request, terminal_timer, void())
+XV_ROUTE(drivers, Request, driver_control, long(unsigned, unsigned long, unsigned long))
+XV_ROUTE(drivers, Request, drivers_initialize_charsets, void())
+XV_ROUTE(drivers, Request, drivers_charset_available, bool(xv::characters::Encoding))
+XV_ROUTE(drivers, Request, drivers_charset_decode,
+         xv::characters::Scalar(xv::characters::Encoding, xv::characters::View))
+XV_ROUTE(drivers, Request, drivers_charset_encode,
+         xv::characters::Encoded(xv::characters::Encoding, unsigned))

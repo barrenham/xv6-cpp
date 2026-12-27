@@ -5,6 +5,7 @@ module;
 #include "kernel/core/support/flow.h"
 
 module xv.process:manager.signals.signal_delivery;
+import :manager.records;
 import :manager;
 import :signals;
 import :manager.wait.records;
@@ -120,7 +121,7 @@ struct ProcessManager::SendPidSignalFlow
   {
     return !ThreadStateManager::of(*c.process).thread_slot_ &&
            (c.process != c.owner.initial_ || c.signal == 0) &&
-           Credentials::may_signal(current()->credential_snapshot(), c.process->credential_snapshot());
+           Credentials::may_signal(internal::credential_snapshot(*current()), internal::credential_snapshot(*c.process));
   }
 
   static bool postable(Context &c) noexcept
@@ -429,7 +430,7 @@ int ProcessManager::send_signal(int target, int signal)
     {
       auto *process = member.owner();
       if (!process || (process == initial_ && signal_ != 0) ||
-          !Credentials::may_signal(sender_, process->credential_snapshot()))
+          !Credentials::may_signal(sender_, internal::credential_snapshot(*process)))
       {
         return;
       }
@@ -451,7 +452,7 @@ int ProcessManager::send_signal(int target, int signal)
     Process *initial_;
     int signal_;
     CredentialState sender_;
-  } post(initial_, signal, sender->credential_snapshot());
+  } post(initial_, signal, internal::credential_snapshot(*sender));
 
   // Membership pins owners only during the callback; wake after releasing the group lock.
   SendGroupSignalFlow::Context context{*this, group, signal, post, post.matched};

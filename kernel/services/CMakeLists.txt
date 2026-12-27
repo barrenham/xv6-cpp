@@ -1,4 +1,5 @@
 add_subdirectory(memory)
+add_subdirectory(characters)
 add_subdirectory(process)
 add_subdirectory(sandbox)
 add_subdirectory(scheduler)

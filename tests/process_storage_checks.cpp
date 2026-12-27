@@ -1,5 +1,5 @@
 module;
-#include "kernel/services/scheduler/internal/task.h"
+#include "kernel/services/scheduler/shared/task.h"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -10,6 +10,7 @@ module;
 #include "tests/process_storage_test_hooks.h"
 
 module xv.process;
+import :manager.records;
 import :manager;
 import :manager.storage;
 import :arch;
@@ -272,7 +273,7 @@ void kernel_execution()
   store.initialize();
   auto *task = store.allocate_kernel_execution(-1);
   check(task && task->id() == 0 && task->thread_id() == -1 && task->kernel_stack() &&
-            task->scheduling_task() && !task->user_address_space(),
+            task->scheduling_task() && !internal::user_address_space(*task),
         "kernel execution has a scheduler identity and no user process resources");
   Access::unlock(*task);
   Count count;

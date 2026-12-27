@@ -1,9 +1,8 @@
 module;
 #include "kernel/io/filesystem_types.h"
-#include "kernel/routing/boundary/upper/kernel_work.h"
+#include "kernel/routing/boundary/kernel_work.h"
 module xv.process:api;
 
-import :credentials;
 import :exec;
 import :lifecycle;
 import :poll_wait;
@@ -23,7 +22,6 @@ unsigned current_cpu_lock_depth();
 void *current_cpu_identity();
 int load_current_executable(const void *, unsigned long, const char *,
                             char *const *, char *const *);
-Credentials &current_credentials();
 xv::fs::ProcessFiles &file_context();
 xv::fs::File *pin_current_file(int descriptor);
 long create_thread(unsigned long entry, unsigned long argument, unsigned long stack,
@@ -70,7 +68,7 @@ void create_kernel_task(const char *name, xv::routes::KernelWork work);
 void dump();
 bool snapshot_after(int after, ProcessInfo &result);
 bool snapshot_thread_after(int after, int pid, ThreadInfo &result);
-int inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector = ~0U);
+int inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector = ~0U);
 bool inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result, unsigned inspector = ~0U);
 int copy_in(void *destination, bool user, unsigned long source, unsigned long count);
 int copy_out(bool user, unsigned long destination, const void *source,

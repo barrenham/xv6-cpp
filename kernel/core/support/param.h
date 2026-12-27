@@ -1,7 +1,5 @@
 #pragma once
 #define NCPU 8       // maximum number of CPUs
-#define NOFILE 16    // open files per process
-#define NFILE 100    // open files per system
 #define ROOTDEV 1    // device number of file system root disk
 #define MAXENV 32    // maximum environment entries
 #define MAXARG 32    // max exec arguments

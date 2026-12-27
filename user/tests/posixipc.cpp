@@ -177,6 +177,18 @@ shared_memory() {
             errno == EACCES,
         "read only shared write mapping rejected");
   close(readonly);
+  constexpr unsigned LargeSize = 520 * 4096;
+  check(ftruncate(fd, LargeSize) == 0, "grow shared object across multiple page blocks");
+  auto *large = static_cast<unsigned char *>(
+      mmap(nullptr, LargeSize, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0));
+  check(large != MAP_FAILED && large[4096] == 71 && large[LargeSize - 1] == 0,
+        "large shared mapping preserves old pages and zeroes new ones");
+  large[LargeSize - 1] = 42;
+  auto *tail = static_cast<unsigned char *>(
+      mmap(nullptr, 4096, PROT_READ, MAP_SHARED, fd, LargeSize - 4096));
+  check(tail != MAP_FAILED && tail[4095] == 42, "large shared offset resolves the same frame");
+  check(munmap(tail, 4096) == 0 && munmap(large, LargeSize) == 0,
+        "release large shared mappings");
   check(shm_unlink(name) == 0 && shm_open(name, O_RDWR, 0) == -1 && errno == ENOENT,
         "unlink removes name");
   close(fd);

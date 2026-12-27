@@ -9,7 +9,7 @@
 <a id="process-initialize-21785abef"></a>
 #### `xv::process::initialize`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L13)
+[源码](../../../kernel/services/process/boundary/api.cppm#L12)
 
 ```doxygen
 @fn void xv::process::initialize()
@@ -19,7 +19,7 @@
 <a id="process-create-initial-process-432cacb12"></a>
 #### `xv::process::create_initial_process`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L14)
+[源码](../../../kernel/services/process/boundary/api.cppm#L13)
 
 ```doxygen
 @fn void xv::process::create_initial_process()
@@ -29,7 +29,7 @@
 <a id="process-fork-process-a3bd38bcb"></a>
 #### `xv::process::fork_process`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L15)
+[源码](../../../kernel/services/process/boundary/api.cppm#L14)
 
 ```doxygen
 @fn int xv::process::fork_process()
@@ -39,7 +39,7 @@
 <a id="process-current-address-space-c75aae849"></a>
 #### `xv::process::current_address_space`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L16)
+[源码](../../../kernel/services/process/boundary/api.cppm#L15)
 
 ```doxygen
 @fn AddressSpace &xv::process::current_address_space()
@@ -49,7 +49,7 @@
 <a id="process-current-address-space-if-running-19150d79e"></a>
 #### `xv::process::current_address_space_if_running`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L17)
+[源码](../../../kernel/services/process/boundary/api.cppm#L16)
 
 ```doxygen
 @fn AddressSpace *xv::process::current_address_space_if_running()
@@ -59,7 +59,7 @@
 <a id="process-has-current-task-27425abd3"></a>
 #### `xv::process::has_current_task`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L18)
+[源码](../../../kernel/services/process/boundary/api.cppm#L17)
 
 ```doxygen
 @fn bool xv::process::has_current_task()
@@ -69,7 +69,7 @@
 <a id="process-running-thread-id-1939257b1"></a>
 #### `xv::process::running_thread_id`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L19)
+[源码](../../../kernel/services/process/boundary/api.cppm#L18)
 
 ```doxygen
 @fn int xv::process::running_thread_id()
@@ -79,7 +79,7 @@
 <a id="process-current-filesystem-worker-1767151dd"></a>
 #### `xv::process::current_filesystem_worker`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L20)
+[源码](../../../kernel/services/process/boundary/api.cppm#L19)
 
 ```doxygen
 @fn bool xv::process::current_filesystem_worker()
@@ -89,7 +89,7 @@
 <a id="process-current-kernel-stack-3205536bf"></a>
 #### `xv::process::current_kernel_stack`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L21)
+[源码](../../../kernel/services/process/boundary/api.cppm#L20)
 
 ```doxygen
 @fn unsigned long xv::process::current_kernel_stack()
@@ -99,7 +99,7 @@
 <a id="process-current-cpu-lock-depth-260600125"></a>
 #### `xv::process::current_cpu_lock_depth`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L22)
+[源码](../../../kernel/services/process/boundary/api.cppm#L21)
 
 ```doxygen
 @fn unsigned xv::process::current_cpu_lock_depth()
@@ -109,7 +109,7 @@
 <a id="process-current-cpu-identity-d129fc534"></a>
 #### `xv::process::current_cpu_identity`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L23)
+[源码](../../../kernel/services/process/boundary/api.cppm#L22)
 
 ```doxygen
 @fn void *xv::process::current_cpu_identity()
@@ -119,27 +119,17 @@
 <a id="process-load-current-executable-38d5c2d54"></a>
 #### `xv::process::load_current_executable`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L24)
+[源码](../../../kernel/services/process/boundary/api.cppm#L23)
 
 ```doxygen
 @fn int xv::process::load_current_executable(const void *, unsigned long, const char *, char *const *, char *const *)
 @brief 从调用方持有的内存缓冲区装载程序。路径用于记录映像名，参数和环境向量以空指针结束。成功返回参数个数，失败返回负值。
 ```
 
-<a id="process-current-credentials-a89a422a8"></a>
-#### `xv::process::current_credentials`
-
-[源码](../../../kernel/services/process/boundary/api.cppm#L26)
-
-```doxygen
-@fn Credentials &xv::process::current_credentials()
-@brief 借用当前用户线程组的凭据。调用时必须有用户任务。
-```
-
 <a id="process-file-context-f884f06c5"></a>
 #### `xv::process::file_context`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L27)
+[源码](../../../kernel/services/process/boundary/api.cppm#L25)
 
 ```doxygen
 @fn xv::fs::ProcessFiles &xv::process::file_context()
@@ -149,7 +139,7 @@
 <a id="process-pin-current-file-6549ffb3b"></a>
 #### `xv::process::pin_current_file`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L28)
+[源码](../../../kernel/services/process/boundary/api.cppm#L26)
 
 ```doxygen
 @fn xv::fs::File *xv::process::pin_current_file(int descriptor)
@@ -159,7 +149,7 @@
 <a id="process-create-thread-09e6fa270"></a>
 #### `xv::process::create_thread`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L29)
+[源码](../../../kernel/services/process/boundary/api.cppm#L27)
 
 ```doxygen
 @fn long xv::process::create_thread(unsigned long entry, unsigned long argument, unsigned long stack, unsigned long tls)
@@ -173,7 +163,7 @@
 <a id="process-join-thread-173ca43ce"></a>
 #### `xv::process::join_thread`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L31)
+[源码](../../../kernel/services/process/boundary/api.cppm#L29)
 
 ```doxygen
 @fn int xv::process::join_thread(int tid, unsigned long result)
@@ -183,7 +173,7 @@
 <a id="process-signal-thread-92b9cee94"></a>
 #### `xv::process::signal_thread`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L32)
+[源码](../../../kernel/services/process/boundary/api.cppm#L30)
 
 ```doxygen
 @fn int xv::process::signal_thread(int tid, int signal)
@@ -193,7 +183,7 @@
 <a id="process-wait-word-737f77e01"></a>
 #### `xv::process::wait_word`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L33)
+[源码](../../../kernel/services/process/boundary/api.cppm#L31)
 
 ```doxygen
 @fn int xv::process::wait_word(unsigned long address, unsigned expected, unsigned long deadline = 0)
@@ -212,7 +202,7 @@
 <a id="process-wake-word-84b394d11"></a>
 #### `xv::process::wake_word`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L34)
+[源码](../../../kernel/services/process/boundary/api.cppm#L32)
 
 ```doxygen
 @fn int xv::process::wake_word(unsigned long address, unsigned count)
@@ -222,7 +212,7 @@
 <a id="process-exit-thread-aa28774d6"></a>
 #### `xv::process::exit_thread`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L36)
+[源码](../../../kernel/services/process/boundary/api.cppm#L34)
 
 ```doxygen
 @fn void xv::process::exit_thread(unsigned long result)
@@ -232,7 +222,7 @@
 <a id="process-exit-process-bcb758a76"></a>
 #### `xv::process::exit_process`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L37)
+[源码](../../../kernel/services/process/boundary/api.cppm#L35)
 
 ```doxygen
 @fn void xv::process::exit_process(int status)
@@ -242,7 +232,7 @@
 <a id="process-wait-da6e5275b"></a>
 #### `xv::process::wait`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L38)
+[源码](../../../kernel/services/process/boundary/api.cppm#L36)
 
 ```doxygen
 @fn int xv::process::wait(unsigned long status_address)
@@ -252,7 +242,7 @@
 <a id="process-wait-for-child-4dc9c1471"></a>
 #### `xv::process::wait_for_child`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L39)
+[源码](../../../kernel/services/process/boundary/api.cppm#L37)
 
 ```doxygen
 @fn int xv::process::wait_for_child(int pid, unsigned long status_address, int options)
@@ -265,7 +255,7 @@
 <a id="process-kill-27d312fa3"></a>
 #### `xv::process::kill`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L40)
+[源码](../../../kernel/services/process/boundary/api.cppm#L38)
 
 ```doxygen
 @fn int xv::process::kill(int pid)
@@ -275,7 +265,7 @@
 <a id="process-send-signal-598c33bcd"></a>
 #### `xv::process::send_signal`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L41)
+[源码](../../../kernel/services/process/boundary/api.cppm#L39)
 
 ```doxygen
 @fn int xv::process::send_signal(int target, int signal)
@@ -286,7 +276,7 @@
 <a id="process-deliver-signals-0c1583f18"></a>
 #### `xv::process::deliver_signals`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L42)
+[源码](../../../kernel/services/process/boundary/api.cppm#L40)
 
 ```doxygen
 @fn void xv::process::deliver_signals()
@@ -296,7 +286,7 @@
 <a id="process-set-signal-disposition-d4e16694f"></a>
 #### `xv::process::set_signal_disposition`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L43)
+[源码](../../../kernel/services/process/boundary/api.cppm#L41)
 
 ```doxygen
 @fn int xv::process::set_signal_disposition(int signal, int action)
@@ -306,7 +296,7 @@
 <a id="process-post-terminal-interrupt-ca0e41eb8"></a>
 #### `xv::process::post_terminal_interrupt`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L44)
+[源码](../../../kernel/services/process/boundary/api.cppm#L42)
 
 ```doxygen
 @fn void xv::process::post_terminal_interrupt(void *terminal, int signal)
@@ -316,7 +306,7 @@
 <a id="process-service-signal-notifications-ec55475b3"></a>
 #### `xv::process::service_signal_notifications`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L45)
+[源码](../../../kernel/services/process/boundary/api.cppm#L43)
 
 ```doxygen
 @fn void xv::process::service_signal_notifications()
@@ -326,7 +316,7 @@
 <a id="process-pin-controlling-terminal-aaf675d0d"></a>
 #### `xv::process::pin_controlling_terminal`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L46)
+[源码](../../../kernel/services/process/boundary/api.cppm#L44)
 
 ```doxygen
 @fn void *xv::process::pin_controlling_terminal()
@@ -336,7 +326,7 @@
 <a id="process-claim-terminal-863047b30"></a>
 #### `xv::process::claim_terminal`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L47)
+[源码](../../../kernel/services/process/boundary/api.cppm#L45)
 
 ```doxygen
 @fn int xv::process::claim_terminal(void *terminal)
@@ -346,7 +336,7 @@
 <a id="process-detach-terminal-21105d05c"></a>
 #### `xv::process::detach_terminal`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L48)
+[源码](../../../kernel/services/process/boundary/api.cppm#L46)
 
 ```doxygen
 @fn void xv::process::detach_terminal(void *terminal)
@@ -356,7 +346,7 @@
 <a id="process-terminal-foreground-8cb74b1db"></a>
 #### `xv::process::terminal_foreground`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L49)
+[源码](../../../kernel/services/process/boundary/api.cppm#L47)
 
 ```doxygen
 @fn int xv::process::terminal_foreground(void *terminal)
@@ -366,7 +356,7 @@
 <a id="process-set-terminal-foreground-cdef4ddee"></a>
 #### `xv::process::set_terminal_foreground`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L50)
+[源码](../../../kernel/services/process/boundary/api.cppm#L48)
 
 ```doxygen
 @fn int xv::process::set_terminal_foreground(void *terminal, int group)
@@ -376,7 +366,7 @@
 <a id="process-may-read-terminal-8ab9bbb7d"></a>
 #### `xv::process::may_read_terminal`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L51)
+[源码](../../../kernel/services/process/boundary/api.cppm#L49)
 
 ```doxygen
 @fn bool xv::process::may_read_terminal(void *terminal)
@@ -386,7 +376,7 @@
 <a id="process-get-process-group-e235a26be"></a>
 #### `xv::process::get_process_group`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L52)
+[源码](../../../kernel/services/process/boundary/api.cppm#L50)
 
 ```doxygen
 @fn int xv::process::get_process_group()
@@ -396,7 +386,7 @@
 <a id="process-set-process-group-d386ec86c"></a>
 #### `xv::process::set_process_group`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L53)
+[源码](../../../kernel/services/process/boundary/api.cppm#L51)
 
 ```doxygen
 @fn int xv::process::set_process_group(int pid, int group)
@@ -406,7 +396,7 @@
 <a id="process-get-session-0af9387a2"></a>
 #### `xv::process::get_session`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L54)
+[源码](../../../kernel/services/process/boundary/api.cppm#L52)
 
 ```doxygen
 @fn int xv::process::get_session(int pid)
@@ -416,7 +406,7 @@
 <a id="process-create-session-11d26efee"></a>
 #### `xv::process::create_session`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L55)
+[源码](../../../kernel/services/process/boundary/api.cppm#L53)
 
 ```doxygen
 @fn int xv::process::create_session()
@@ -426,7 +416,7 @@
 <a id="process-reclaim-inactive-mappings-8c04edfca"></a>
 #### `xv::process::reclaim_inactive_mappings`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L56)
+[源码](../../../kernel/services/process/boundary/api.cppm#L54)
 
 ```doxygen
 @fn unsigned xv::process::reclaim_inactive_mappings()
@@ -436,7 +426,7 @@
 <a id="process-prepare-sleep-00116841e"></a>
 #### `xv::process::prepare_sleep`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L57)
+[源码](../../../kernel/services/process/boundary/api.cppm#L55)
 
 ```doxygen
 @fn void xv::process::prepare_sleep(void *channel)
@@ -446,7 +436,7 @@
 <a id="process-prepare-interruptible-sleep-38d8e3976"></a>
 #### `xv::process::prepare_interruptible_sleep`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L58)
+[源码](../../../kernel/services/process/boundary/api.cppm#L56)
 
 ```doxygen
 @fn void xv::process::prepare_interruptible_sleep(void *channel)
@@ -456,7 +446,7 @@
 <a id="process-sleep-705362d5e"></a>
 #### `xv::process::sleep`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L59)
+[源码](../../../kernel/services/process/boundary/api.cppm#L57)
 
 ```doxygen
 @fn void xv::process::sleep()
@@ -466,7 +456,7 @@
 <a id="process-wakeup-2a15c8d5a"></a>
 #### `xv::process::wakeup`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L60)
+[源码](../../../kernel/services/process/boundary/api.cppm#L58)
 
 ```doxygen
 @fn void xv::process::wakeup(void *channel)
@@ -477,7 +467,7 @@
 <a id="process-wakeup-one-2eb706af6"></a>
 #### `xv::process::wakeup_one`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L61)
+[源码](../../../kernel/services/process/boundary/api.cppm#L59)
 
 ```doxygen
 @fn void xv::process::wakeup_one(void *channel)
@@ -487,7 +477,7 @@
 <a id="process-make-poll-wait-3cf3acff6"></a>
 #### `xv::process::make_poll_wait`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L62)
+[源码](../../../kernel/services/process/boundary/api.cppm#L60)
 
 ```doxygen
 @fn PollWait xv::process::make_poll_wait()
@@ -497,7 +487,7 @@
 <a id="process-wire-poll-routes-0d2110aa0"></a>
 #### `xv::process::wire_poll_routes`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L63)
+[源码](../../../kernel/services/process/boundary/api.cppm#L61)
 
 ```doxygen
 @fn void xv::process::wire_poll_routes()
@@ -507,7 +497,7 @@
 <a id="process-wait-locked-until-e6f3be585"></a>
 #### `xv::process::wait_locked_until`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L64)
+[源码](../../../kernel/services/process/boundary/api.cppm#L62)
 
 ```doxygen
 @fn void xv::process::wait_locked_until(void *channel, xv::sync::SpinLock &lock, unsigned long deadline)
@@ -517,7 +507,7 @@
 <a id="process-wait-for-generation-be6ddc3dc"></a>
 #### `xv::process::wait_for_generation`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L65)
+[源码](../../../kernel/services/process/boundary/api.cppm#L63)
 
 ```doxygen
 @fn void xv::process::wait_for_generation(unsigned long &generation, unsigned long observed, unsigned long deadline)
@@ -527,7 +517,7 @@
 <a id="process-poll-timer-tick-a23f4752c"></a>
 #### `xv::process::poll_timer_tick`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L66)
+[源码](../../../kernel/services/process/boundary/api.cppm#L64)
 
 ```doxygen
 @fn void xv::process::poll_timer_tick(unsigned long milliseconds)
@@ -537,7 +527,7 @@
 <a id="process-next-timer-deadline-04ead5ec0"></a>
 #### `xv::process::next_timer_deadline`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L67)
+[源码](../../../kernel/services/process/boundary/api.cppm#L65)
 
 ```doxygen
 @fn unsigned long xv::process::next_timer_deadline()
@@ -547,7 +537,7 @@
 <a id="process-create-kernel-task-e845f1a28"></a>
 #### `xv::process::create_kernel_task`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L69)
+[源码](../../../kernel/services/process/boundary/api.cppm#L67)
 
 ```doxygen
 @fn void xv::process::create_kernel_task(const char *name, xv::routes::KernelWork work)
@@ -557,7 +547,7 @@
 <a id="process-dump-578e9bec9"></a>
 #### `xv::process::dump`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L70)
+[源码](../../../kernel/services/process/boundary/api.cppm#L68)
 
 ```doxygen
 @fn void xv::process::dump()
@@ -567,7 +557,7 @@
 <a id="process-snapshot-after-f3a2d3161"></a>
 #### `xv::process::snapshot_after`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L71)
+[源码](../../../kernel/services/process/boundary/api.cppm#L69)
 
 ```doxygen
 @fn bool xv::process::snapshot_after(int after, ProcessInfo &result)
@@ -577,7 +567,7 @@
 <a id="process-snapshot-thread-after-85cb064ec"></a>
 #### `xv::process::snapshot_thread_after`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L72)
+[源码](../../../kernel/services/process/boundary/api.cppm#L70)
 
 ```doxygen
 @fn bool xv::process::snapshot_thread_after(int after, int pid, ThreadInfo &result)
@@ -587,19 +577,19 @@
 <a id="process-inspect-files-8d1f5ee7d"></a>
 #### `xv::process::inspect_files`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L73)
+[源码](../../../kernel/services/process/boundary/api.cppm#L71)
 
 ```doxygen
-@fn int xv::process::inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector = ~0U)
-@brief 按检查者权限复制目标进程的打开文件摘要，输出容量至少为 NOFILE。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
-@pre 输出数组容量至少为 NOFILE。
-@return 已复制的摘要数量，失败返回负值。
+@fn int xv::process::inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector = ~0U)
+@brief 按检查者权限遍历目标进程的打开文件摘要。传入空回调时只统计数量。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
+@pre 回调在持有 fd 表锁时运行，不可睡眠或分配内存。
+@return 描述符数量，失败返回负值。
 ```
 
 <a id="process-inspect-exec-5ea3b3f3d"></a>
 #### `xv::process::inspect_exec`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L74)
+[源码](../../../kernel/services/process/boundary/api.cppm#L72)
 
 ```doxygen
 @fn bool xv::process::inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result, unsigned inspector = ~0U)
@@ -609,7 +599,7 @@
 <a id="process-copy-in-60ed3dedb"></a>
 #### `xv::process::copy_in`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L75)
+[源码](../../../kernel/services/process/boundary/api.cppm#L73)
 
 ```doxygen
 @fn int xv::process::copy_in(void *destination, bool user, unsigned long source, unsigned long count)
@@ -619,7 +609,7 @@
 <a id="process-copy-out-d69ac1cbd"></a>
 #### `xv::process::copy_out`
 
-[源码](../../../kernel/services/process/boundary/api.cppm#L76)
+[源码](../../../kernel/services/process/boundary/api.cppm#L74)
 
 ```doxygen
 @fn int xv::process::copy_out(bool user, unsigned long destination, const void *source, unsigned long count)
@@ -1152,7 +1142,7 @@
 
 ```doxygen
 @var xv::routes::process_inspect_files
-@brief 按检查者权限复制目标进程的打开文件摘要，输出容量至少为 NOFILE。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
+@brief 按检查者权限遍历目标进程的打开文件摘要。传入空回调时只统计数量。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
 ```
 
 <a id="process-process-join-thread-f13bff275"></a>
@@ -2423,12 +2413,12 @@
 @brief 切回当前 hart 的调度器上下文。调用前将任务移出运行状态，关闭中断，且仅持有该进程锁。
 ```
 
-### `modules/arch/internal/cpu.cppm`
+### `modules/arch/cpu.cppm`
 
 <a id="process-cpustate-626bbeb3f"></a>
 #### `CpuState`
 
-[源码](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L12)
+[源码](../../../kernel/services/process/modules/arch/cpu.cppm#L12)
 
 ```doxygen
 @brief 每 hart 保存的调度器上下文和当前任务槽。本地访问需要关中断。
@@ -2437,7 +2427,7 @@
 <a id="process-current-cpu-f1ae1cc86"></a>
 #### `xv::process::current_cpu`
 
-[源码](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L18)
+[源码](../../../kernel/services/process/modules/arch/cpu.cppm#L18)
 
 ```doxygen
 @fn CpuState *xv::process::current_cpu()
@@ -2447,7 +2437,7 @@
 <a id="process-cpu-at-69aceec33"></a>
 #### `xv::process::cpu_at`
 
-[源码](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L19)
+[源码](../../../kernel/services/process/modules/arch/cpu.cppm#L19)
 
 ```doxygen
 @fn CpuState *xv::process::cpu_at(int index)
@@ -2457,19 +2447,19 @@
 <a id="process-pin-scheduling-task-932689249"></a>
 #### `xv::process::detail::pin_scheduling_task`
 
-[源码](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L24)
+[源码](../../../kernel/services/process/modules/arch/cpu.cppm#L24)
 
 ```doxygen
 @fn void xv::process::detail::pin_scheduling_task(xv::scheduling::Task &task, int hart)
 @brief 通过调度器为已登记任务设置 CPU 亲和性。hart 编号应事先验证。
 ```
 
-### `modules/arch/internal/registers.cppm`
+### `modules/arch/registers.cppm`
 
 <a id="process-context-77f0e8754"></a>
 #### `Context`
 
-[源码](../../../kernel/services/process/modules/arch/internal/registers.cppm#L5)
+[源码](../../../kernel/services/process/modules/arch/registers.cppm#L5)
 
 ```doxygen
 @brief 寄存器切换保存的 RISC-V 被调用方保存寄存器。布局必须符合 swtch.S 约定。
@@ -2478,7 +2468,7 @@
 <a id="process-trapframe-0032b80e8"></a>
 #### `TrapFrame`
 
-[源码](../../../kernel/services/process/modules/arch/internal/registers.cppm#L25)
+[源码](../../../kernel/services/process/modules/arch/registers.cppm#L25)
 
 ```doxygen
 @brief 用户寄存器和陷阱跳板元数据，布局与陷阱汇编共用。
@@ -2487,7 +2477,7 @@
 <a id="process-swtch-f48d6855f"></a>
 #### `xv::process::swtch`
 
-[源码](../../../kernel/services/process/modules/arch/internal/registers.cppm#L72)
+[源码](../../../kernel/services/process/modules/arch/registers.cppm#L72)
 
 ```doxygen
 @fn void xv::process::swtch(Context *old_context, Context *new_context)
@@ -2496,12 +2486,12 @@
 
 ## 凭据
 
-### `modules/credentials/internal/policy.cppm`
+### `modules/credentials/policy.cppm`
 
 <a id="process-credentials-f12214e5b"></a>
 #### `Credentials`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L10)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L10)
 
 ```doxygen
 @brief 同一线程组共享的凭据对象，通过内部锁保护更新与值快照。
@@ -2510,7 +2500,7 @@
 <a id="process-snapshot-91605e3a2"></a>
 #### `xv::process::Credentials::snapshot`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L14)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L14)
 
 ```doxygen
 @fn CredentialState xv::process::Credentials::snapshot() const
@@ -2520,7 +2510,7 @@
 <a id="process-inherit-e461a6eea"></a>
 #### `xv::process::Credentials::inherit`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L16)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L16)
 
 ```doxygen
 @fn void xv::process::Credentials::inherit(const Credentials &parent)
@@ -2530,7 +2520,7 @@
 <a id="process-set-uid-7129ca194"></a>
 #### `xv::process::Credentials::set_uid`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L18)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L18)
 
 ```doxygen
 @fn int xv::process::Credentials::set_uid(unsigned value, bool effective_only = false)
@@ -2540,7 +2530,7 @@
 <a id="process-set-gid-6de91f06a"></a>
 #### `xv::process::Credentials::set_gid`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L26)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L26)
 
 ```doxygen
 @fn int xv::process::Credentials::set_gid(unsigned value, bool effective_only = false)
@@ -2550,7 +2540,7 @@
 <a id="process-set-groups-e407d355e"></a>
 #### `xv::process::Credentials::set_groups`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L34)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L34)
 
 ```doxygen
 @fn int xv::process::Credentials::set_groups(const unsigned *groups, unsigned count)
@@ -2560,7 +2550,7 @@
 <a id="process-apply-exec-a7a299148"></a>
 #### `xv::process::Credentials::apply_exec`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L44)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L44)
 
 ```doxygen
 @fn void xv::process::Credentials::apply_exec(unsigned uid, unsigned gid, unsigned mode)
@@ -2570,7 +2560,7 @@
 <a id="process-set-mask-7c8ea4484"></a>
 #### `xv::process::Credentials::set_mask`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L51)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L51)
 
 ```doxygen
 @fn unsigned xv::process::Credentials::set_mask(unsigned mask)
@@ -2580,7 +2570,7 @@
 <a id="process-may-signal-0b673283d"></a>
 #### `xv::process::Credentials::may_signal`
 
-[源码](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L53)
+[源码](../../../kernel/services/process/modules/credentials/policy.cppm#L53)
 
 ```doxygen
 @fn static bool xv::process::Credentials::may_signal(const CredentialState &sender, const CredentialState &target)
@@ -2653,12 +2643,12 @@
 @brief 用当前进程与指定路径、参数及环境调用装载器。成功返回参数个数，失败返回负值。
 ```
 
-### `modules/exec/internal/elf_format.cppm`
+### `modules/exec/elf_format.cppm`
 
 <a id="process-elfhdr-ff5a2a8bf"></a>
 #### `elfhdr`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_format.cppm#L10)
+[源码](../../../kernel/services/process/modules/exec/elf_format.cppm#L10)
 
 ```doxygen
 @brief 装载器用于验证候选映像的 ELF64 文件头。
@@ -2667,18 +2657,18 @@
 <a id="process-proghdr-144912d6e"></a>
 #### `proghdr`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_format.cppm#L30)
+[源码](../../../kernel/services/process/modules/exec/elf_format.cppm#L30)
 
 ```doxygen
 @brief 描述 ELF64 文件分段及其虚拟映射的程序头。
 ```
 
-### `modules/exec/internal/elf_loader.cppm`
+### `modules/exec/elf_loader.cppm`
 
 <a id="process-elfloader-9e4d3b2d0"></a>
 #### `ElfLoader`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L7)
+[源码](../../../kernel/services/process/modules/exec/elf_loader.cppm#L7)
 
 ```doxygen
 @brief 用于文件系统映像与启动内存映像的 ELF64 装载实现。
@@ -2687,7 +2677,7 @@
 <a id="process-name-359e516de"></a>
 #### `xv::process::ElfLoader::name`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L13)
+[源码](../../../kernel/services/process/modules/exec/elf_loader.cppm#L13)
 
 ```doxygen
 @fn const char *xv::process::ElfLoader::name() const override
@@ -2697,7 +2687,7 @@
 <a id="process-load-e6dbd6f4d"></a>
 #### `xv::process::ElfLoader::load`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L18)
+[源码](../../../kernel/services/process/modules/exec/elf_loader.cppm#L18)
 
 ```doxygen
 @fn int xv::process::ElfLoader::load(Process &process, const char *path, char *const *arguments, char *const *environment) override
@@ -2707,7 +2697,7 @@
 <a id="process-load-memory-84a204ae6"></a>
 #### `xv::process::ElfLoader::load_memory`
 
-[源码](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L21)
+[源码](../../../kernel/services/process/modules/exec/elf_loader.cppm#L21)
 
 ```doxygen
 @fn int xv::process::ElfLoader::load_memory(Process &process, const void *bytes, unsigned long length, const char *path, char *const *arguments, char *const *environment) override
@@ -2717,39 +2707,21 @@
 @param path 用于执行快照的诊断路径。
 ```
 
-### `modules/exec/internal/snapshot.cppm`
+### `modules/exec/snapshot.cppm`
 
 <a id="process-snapshot-4aff10298"></a>
 #### `Snapshot`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L10)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L12)
 
 ```doxygen
 @brief 共享不可变后备页的执行元数据快照。最后一个所有者释放时归还页。
 ```
 
-<a id="process-allocate-f9223b138"></a>
-#### `Allocate`
-
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L14)
-
-```doxygen
-@brief 取得一页满足对齐需求的存储，失败返回空指针。
-```
-
-<a id="process-free-184a68801"></a>
-#### `Free`
-
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L15)
-
-```doxygen
-@brief 归还先前分配给快照的存储页。
-```
-
 <a id="process-sink-b4d86f1ad"></a>
 #### `Sink`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L16)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L16)
 
 ```doxygen
 @brief 同步消费一段快照字节的回调。返回 false 时停止并报告失败。
@@ -2758,7 +2730,7 @@
 <a id="process-swap-0ad9f0c7c"></a>
 #### `xv::exec::Snapshot::swap`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L21)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L23)
 
 ```doxygen
 @fn void xv::exec::Snapshot::swap(Snapshot &other)
@@ -2768,17 +2740,17 @@
 <a id="process-inherit-1ffaf96b2"></a>
 #### `xv::exec::Snapshot::inherit`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L22)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L30)
 
 ```doxygen
 @fn void xv::exec::Snapshot::inherit(const Snapshot &source)
-@brief 取得来源快照的共享页引用并释放原快照。调用方必须在取得引用期间保持来源稳定。
+@brief 取得来源快照的字符句柄引用并释放原快照。调用方必须在取得引用期间保持来源稳定。
 ```
 
 <a id="process-reset-c8596197c"></a>
 #### `xv::exec::Snapshot::reset`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L27)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L42)
 
 ```doxygen
 @fn void xv::exec::Snapshot::reset()
@@ -2788,17 +2760,17 @@
 <a id="process-prepare-92c5bbf0b"></a>
 #### `xv::exec::Snapshot::prepare`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L34)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L49)
 
 ```doxygen
-@fn bool xv::exec::Snapshot::prepare(const char *path,char *const *arguments,char *const *environment, Allocate allocate,Free release,unsigned max_arguments=32,unsigned max_environment=32)
+@fn bool xv::exec::Snapshot::prepare(const char *path, char *const *arguments, char *const *environment)
 @brief 从 NUL 结尾的路径和参数、环境向量构造新快照。任何超限、读取或页分配失败都保留旧快照。
 ```
 
 <a id="process-copy-a502b8946"></a>
 #### `xv::exec::Snapshot::copy`
 
-[源码](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L48)
+[源码](../../../kernel/services/process/modules/exec/snapshot.cppm#L72)
 
 ```doxygen
 @fn bool xv::exec::Snapshot::copy(Field field,void *context,Sink sink) const
@@ -2807,12 +2779,12 @@
 
 ## 进程与线程生命周期
 
-### `modules/lifecycle/internal/descriptor.cppm`
+### `modules/lifecycle/descriptor.cppm`
 
 <a id="process-processstate-53f39fecb"></a>
 #### `ProcessState`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L23)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L20)
 
 ```doxygen
 @brief 管理器、等待通道与执行代码共用的任务生命周期状态。
@@ -2821,16 +2793,16 @@
 <a id="process-process-ee75e56a1"></a>
 #### `Process`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L37)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L32)
 
 ```doxygen
-@brief 可调度描述符只持有标识、生命周期状态、进程锁和记录绑定。任务生命周期被固定期间才可借用其他子模块状态。
+@brief 保存基本身份、锁和生命周期状态的执行描述符。记录和资源由管理模块查找。
 ```
 
 <a id="process-id-0050d7f68"></a>
 #### `xv::process::Process::id`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L47)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L41)
 
 ```doxygen
 @fn int xv::process::Process::id() const
@@ -2840,7 +2812,7 @@
 <a id="process-group-leader-6d8868cc0"></a>
 #### `xv::process::Process::group_leader`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L53)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L42)
 
 ```doxygen
 @fn Process & xv::process::Process::group_leader()
@@ -2850,7 +2822,7 @@
 <a id="process-threaded-group-b360de572"></a>
 #### `xv::process::Process::threaded_group`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L59)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L43)
 
 ```doxygen
 @fn bool xv::process::Process::threaded_group() const
@@ -2860,7 +2832,7 @@
 <a id="process-group-exit-requested-1e983a9d0"></a>
 #### `xv::process::Process::group_exit_requested`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L65)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L44)
 
 ```doxygen
 @fn bool xv::process::Process::group_exit_requested() const
@@ -2870,7 +2842,7 @@
 <a id="process-exec-stopped-85153a671"></a>
 #### `xv::process::Process::exec_stopped`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L71)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L45)
 
 ```doxygen
 @fn bool xv::process::Process::exec_stopped() const
@@ -2880,7 +2852,7 @@
 <a id="process-prepare-exec-1498ecff0"></a>
 #### `xv::process::Process::prepare_exec`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L78)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L47)
 
 ```doxygen
 @fn bool xv::process::Process::prepare_exec()
@@ -2891,7 +2863,7 @@
 <a id="process-finish-exec-2c23847bc"></a>
 #### `xv::process::Process::finish_exec`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L79)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L48)
 
 ```doxygen
 @fn void xv::process::Process::finish_exec()
@@ -2901,7 +2873,7 @@
 <a id="process-request-group-exit-a311ad8f9"></a>
 #### `xv::process::Process::request_group_exit`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L80)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L49)
 
 ```doxygen
 @fn void xv::process::Process::request_group_exit(int status, int signal)
@@ -2911,7 +2883,7 @@
 <a id="process-thread-id-42aa7519d"></a>
 #### `xv::process::Process::thread_id`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L82)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L52)
 
 ```doxygen
 @fn int xv::process::Process::thread_id() const
@@ -2921,27 +2893,17 @@
 <a id="process-debug-name-7182d2a33"></a>
 #### `xv::process::Process::debug_name`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L87)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L56)
 
 ```doxygen
 @fn const char *xv::process::Process::debug_name() const
 @brief 借用描述符内部的有界任务名称。应在描述符失效前完成复制。
 ```
 
-<a id="process-set-name-525fbaf71"></a>
-#### `xv::process::Process::set_name`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L92)
-
-```doxygen
-@fn void xv::process::Process::set_name(const char *label)
-@brief 按固定缓冲区容量复制调试名称，超长时截断。
-```
-
 <a id="process-mark-filesystem-worker-709696944"></a>
 #### `xv::process::Process::mark_filesystem_worker`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L94)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L63)
 
 ```doxygen
 @fn void xv::process::Process::mark_filesystem_worker()
@@ -2951,7 +2913,7 @@
 <a id="process-filesystem-worker-d3da524dd"></a>
 #### `xv::process::Process::filesystem_worker`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L99)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L64)
 
 ```doxygen
 @fn bool xv::process::Process::filesystem_worker() const
@@ -2961,7 +2923,7 @@
 <a id="process-is-killed-3b8915ed5"></a>
 #### `xv::process::Process::is_killed`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L103)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L65)
 
 ```doxygen
 @fn bool xv::process::Process::is_killed() const
@@ -2971,7 +2933,7 @@
 <a id="process-request-kill-ac77dc804"></a>
 #### `xv::process::Process::request_kill`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L104)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L66)
 
 ```doxygen
 @fn void xv::process::Process::request_kill()
@@ -2981,7 +2943,7 @@
 <a id="process-termination-status-6857f8985"></a>
 #### `xv::process::Process::termination_status`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L105)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L67)
 
 ```doxygen
 @fn int xv::process::Process::termination_status(int *signal = nullptr) const
@@ -2991,7 +2953,7 @@
 <a id="process-signal-action-66bf14a8e"></a>
 #### `xv::process::Process::signal_action`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L106)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L68)
 
 ```doxygen
 @fn int xv::process::Process::signal_action(int signal, unsigned long action, unsigned long old, unsigned long restorer)
@@ -3001,7 +2963,7 @@
 <a id="process-signal-mask-4b9e299c4"></a>
 #### `xv::process::Process::signal_mask`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L108)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L70)
 
 ```doxygen
 @fn int xv::process::Process::signal_mask(int how, unsigned long set, unsigned long old)
@@ -3011,7 +2973,7 @@
 <a id="process-signal-pending-f6a71234b"></a>
 #### `xv::process::Process::signal_pending`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L109)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L71)
 
 ```doxygen
 @fn int xv::process::Process::signal_pending(unsigned long set)
@@ -3021,7 +2983,7 @@
 <a id="process-signal-suspend-d4a26e279"></a>
 #### `xv::process::Process::signal_suspend`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L110)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L72)
 
 ```doxygen
 @fn int xv::process::Process::signal_suspend(unsigned long set)
@@ -3031,7 +2993,7 @@
 <a id="process-signal-return-3b36e25ee"></a>
 #### `xv::process::Process::signal_return`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L111)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L73)
 
 ```doxygen
 @fn unsigned long xv::process::Process::signal_return()
@@ -3041,7 +3003,7 @@
 <a id="process-begin-system-call-52e12fc51"></a>
 #### `xv::process::Process::begin_system_call`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L112)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L74)
 
 ```doxygen
 @fn void xv::process::Process::begin_system_call()
@@ -3051,7 +3013,7 @@
 <a id="process-finish-system-call-b6f9c4901"></a>
 #### `xv::process::Process::finish_system_call`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L113)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L75)
 
 ```doxygen
 @fn long xv::process::Process::finish_system_call(unsigned flags, unsigned long argument, long result)
@@ -3061,7 +3023,7 @@
 <a id="process-stop-requested-f4c8619fc"></a>
 #### `xv::process::Process::stop_requested`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L115)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L77)
 
 ```doxygen
 @fn inline bool xv::process::Process::stop_requested() const
@@ -3071,7 +3033,7 @@
 <a id="process-pin-cpu-eed94daaf"></a>
 #### `xv::process::Process::pin_cpu`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L120)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L79)
 
 ```doxygen
 @fn int xv::process::Process::pin_cpu(int index)
@@ -3081,7 +3043,7 @@
 <a id="process-scheduling-task-e6a4d8fb4"></a>
 #### `xv::process::Process::scheduling_task`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L121)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L80)
 
 ```doxygen
 @fn xv::scheduling::Task *xv::process::Process::scheduling_task() const
@@ -3091,7 +3053,7 @@
 <a id="process-kernel-stack-516cc1258"></a>
 #### `xv::process::Process::kernel_stack`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L123)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L81)
 
 ```doxygen
 @fn unsigned long xv::process::Process::kernel_stack() const
@@ -3101,7 +3063,7 @@
 <a id="process-trap-frame-address-0d9d0f525"></a>
 #### `xv::process::Process::trap_frame_address`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L128)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L82)
 
 ```doxygen
 @fn unsigned long xv::process::Process::trap_frame_address() const
@@ -3111,107 +3073,17 @@
 <a id="process-registers-210b8425c"></a>
 #### `xv::process::Process::registers`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L130)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L83)
 
 ```doxygen
 @fn TrapFrame *xv::process::Process::registers()
 @brief 借用保存的寄存器帧。纯内核任务可以没有用户帧。
 ```
 
-<a id="process-memory-b38eacdb5"></a>
-#### `xv::process::Process::memory`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L135)
-
-```doxygen
-@fn AddressSpace &xv::process::Process::memory()
-@brief 借用已初始化的用户地址空间。描述符必须持有或共享用户映像。
-```
-
-<a id="process-user-address-space-ae7e0d708"></a>
-#### `xv::process::Process::user_address_space`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L140)
-
-```doxygen
-@fn AddressSpace *xv::process::Process::user_address_space() const
-@brief 返回借用的用户地址空间指针。没有用户映像时返回空指针。
-```
-
-<a id="process-memory-2bb4aef3e"></a>
-#### `xv::process::Process::memory`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L146)
-
-```doxygen
-@fn const AddressSpace &xv::process::Process::memory() const
-@brief 借用已初始化的用户地址空间。描述符必须持有或共享用户映像。
-```
-
-<a id="process-credentials-49caab07f"></a>
-#### `xv::process::Process::credentials`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L151)
-
-```doxygen
-@fn Credentials &xv::process::Process::credentials()
-@brief 借用线程组共享的凭据。描述符必须有用户进程资源。
-```
-
-<a id="process-credentials-96836ea87"></a>
-#### `xv::process::Process::credentials`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L156)
-
-```doxygen
-@fn const Credentials &xv::process::Process::credentials() const
-@brief 借用线程组共享的凭据。描述符必须有用户进程资源。
-```
-
-<a id="process-credential-snapshot-2f7f60ced"></a>
-#### `xv::process::Process::credential_snapshot`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L161)
-
-```doxygen
-@fn CredentialState xv::process::Process::credential_snapshot() const
-@brief 在凭据锁下复制当前线程组身份。没有用户进程资源时返回默认值。
-```
-
-<a id="process-file-context-6bac678c3"></a>
-#### `xv::process::Process::file_context`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L166)
-
-```doxygen
-@fn xv::fs::ProcessFiles &xv::process::Process::file_context()
-@brief 借用当前用户线程组共享的文件系统上下文。引用随该上下文失效。
-```
-
-<a id="process-pin-file-cb6cb56f3"></a>
-#### `xv::process::Process::pin_file`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L172)
-
-```doxygen
-@fn xv::fs::File *xv::process::Process::pin_file(int descriptor)
-@brief 固定 FD 对应文件直到当前系统调用清理。并发关闭或复用 FD 不会使既有借用失效。
-```
-
-<a id="process-clear-file-pins-1dce8beb4"></a>
-#### `xv::process::Process::clear_file_pins`
-
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L173)
-
-```doxygen
-@fn void xv::process::Process::clear_file_pins()
-@brief 将当前线程为系统调用固定的文件引用归还给文件系统。
-```
-
 <a id="process-create-image-5d42c2a7a"></a>
 #### `xv::process::Process::create_image`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L175)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L85)
 
 ```doxygen
 @fn bool xv::process::Process::create_image(AddressSpace &image, bool describe = true)
@@ -3221,7 +3093,7 @@
 <a id="process-commit-image-f32eb0aea"></a>
 #### `xv::process::Process::commit_image`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L176)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L86)
 
 ```doxygen
 @fn void xv::process::Process::commit_image(AddressSpace &image, unsigned long entry, unsigned long stack, unsigned long arguments, const char *path, unsigned long environment = 0, ExecSnapshot *snapshot = nullptr)
@@ -3231,7 +3103,7 @@
 <a id="process-task_token-d76961b75"></a>
 #### `xv::process::Process::task_token`
 
-[源码](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L45)
+[源码](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L40)
 
 ```doxygen
 @fn ProcessToken xv::process::Process::task_token() const
@@ -3813,7 +3685,7 @@
 [源码](../../../kernel/services/process/modules/manager/groups/process_membership.cppm#L49)
 
 ```doxygen
-@fn static Token xv::process::MembershipManager::bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
+@fn static void xv::process::MembershipManager::bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
 @brief 在发布描述符前，将尚未挂链的进程组成员记录绑定到新任务。
 ```
 
@@ -3822,7 +3694,7 @@
 <a id="process-xv-process-route-4e40b53fe"></a>
 #### `XV_PROCESS_ROUTE`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L38)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L27)
 
 ```doxygen
 @brief 使用同一份类型化请求清单建立管理模块入口与启动绑定。完成绑定后才能调用 send。
@@ -3831,7 +3703,7 @@
 <a id="process-prepare-wait-29a7c909e"></a>
 #### `xv::process::internal::prepare_wait`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L42)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L89)
 
 ```doxygen
 @fn void xv::process::internal::prepare_wait(void *channel, bool interruptible)
@@ -3841,7 +3713,7 @@
 <a id="process-sleep-current-95a232855"></a>
 #### `xv::process::internal::sleep_current`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L43)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L90)
 
 ```doxygen
 @fn void xv::process::internal::sleep_current()
@@ -3851,7 +3723,7 @@
 <a id="process-wire-poll-routes-91c06e436"></a>
 #### `xv::process::internal::wire_poll_routes`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L44)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L91)
 
 ```doxygen
 @fn void xv::process::internal::wire_poll_routes()
@@ -3861,7 +3733,7 @@
 <a id="process-wake-one-d3b86576e"></a>
 #### `xv::process::internal::wake_one`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L46)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L93)
 
 ```doxygen
 @var xv::process::internal::wake_one
@@ -3871,7 +3743,7 @@
 <a id="process-create-poll-wait-fd05ec17f"></a>
 #### `xv::process::internal::create_poll_wait`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L47)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L94)
 
 ```doxygen
 @var xv::process::internal::create_poll_wait
@@ -3881,7 +3753,7 @@
 <a id="process-expire-timers-81df2114c"></a>
 #### `xv::process::internal::expire_timers`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L48)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L95)
 
 ```doxygen
 @var xv::process::internal::expire_timers
@@ -3891,19 +3763,19 @@
 <a id="process-next-timer-e3ab83522"></a>
 #### `xv::process::internal::next_timer`
 
-[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L49)
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L96)
 
 ```doxygen
 @var xv::process::internal::next_timer
 @brief 返回最早绝对期限，单位为单调毫秒。没有期限时返回 ~0UL。
 ```
 
-### `modules/manager/internal/lifecycle_routes.inc`
+### `modules/manager/internal/routes.inc`
 
 <a id="process-create-initial-process-935c5e4d4"></a>
 #### `xv::process::internal::create_initial_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L1)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L1)
 
 ```doxygen
 @var xv::process::internal::create_initial_process
@@ -3913,7 +3785,7 @@
 <a id="process-reclaim-inactive-mappings-6e51bc429"></a>
 #### `xv::process::internal::reclaim_inactive_mappings`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L2)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L2)
 
 ```doxygen
 @var xv::process::internal::reclaim_inactive_mappings
@@ -3923,7 +3795,7 @@
 <a id="process-fork-process-065b10cf8"></a>
 #### `xv::process::internal::fork_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L3)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L3)
 
 ```doxygen
 @var xv::process::internal::fork_process
@@ -3933,7 +3805,7 @@
 <a id="process-create-thread-d9d89a8ff"></a>
 #### `xv::process::internal::create_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L4)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L4)
 
 ```doxygen
 @var xv::process::internal::create_thread
@@ -3943,7 +3815,7 @@
 <a id="process-join-thread-71f8fd873"></a>
 #### `xv::process::internal::join_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L5)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L5)
 
 ```doxygen
 @var xv::process::internal::join_thread
@@ -3953,7 +3825,7 @@
 <a id="process-wait-word-ea88c37e9"></a>
 #### `xv::process::internal::wait_word`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L6)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L6)
 
 ```doxygen
 @var xv::process::internal::wait_word
@@ -3963,7 +3835,7 @@
 <a id="process-signal-thread-69858135c"></a>
 #### `xv::process::internal::signal_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L7)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L7)
 
 ```doxygen
 @var xv::process::internal::signal_thread
@@ -3973,7 +3845,7 @@
 <a id="process-wake-word-7aa107090"></a>
 #### `xv::process::internal::wake_word`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L8)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L8)
 
 ```doxygen
 @var xv::process::internal::wake_word
@@ -3983,7 +3855,7 @@
 <a id="process-exit-thread-322dc96a9"></a>
 #### `xv::process::internal::exit_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L9)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L9)
 
 ```doxygen
 @var xv::process::internal::exit_thread
@@ -3993,7 +3865,7 @@
 <a id="process-exit-process-acfe00da6"></a>
 #### `xv::process::internal::exit_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L10)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L10)
 
 ```doxygen
 @var xv::process::internal::exit_process
@@ -4003,7 +3875,7 @@
 <a id="process-wait-4b51160f6"></a>
 #### `xv::process::internal::wait`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L11)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L11)
 
 ```doxygen
 @var xv::process::internal::wait
@@ -4013,7 +3885,7 @@
 <a id="process-waitpid-cfcd1b0df"></a>
 #### `xv::process::internal::waitpid`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L12)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L12)
 
 ```doxygen
 @var xv::process::internal::waitpid
@@ -4023,7 +3895,7 @@
 <a id="process-kill-92e9a5e16"></a>
 #### `xv::process::internal::kill`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L13)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L13)
 
 ```doxygen
 @var xv::process::internal::kill
@@ -4033,7 +3905,7 @@
 <a id="process-send-signal-f31344381"></a>
 #### `xv::process::internal::send_signal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L14)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L14)
 
 ```doxygen
 @var xv::process::internal::send_signal
@@ -4043,7 +3915,7 @@
 <a id="process-deliver-signals-5b4378940"></a>
 #### `xv::process::internal::deliver_signals`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L15)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L15)
 
 ```doxygen
 @var xv::process::internal::deliver_signals
@@ -4053,7 +3925,7 @@
 <a id="process-set-signal-disposition-128a7ca62"></a>
 #### `xv::process::internal::set_signal_disposition`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L16)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L16)
 
 ```doxygen
 @var xv::process::internal::set_signal_disposition
@@ -4063,7 +3935,7 @@
 <a id="process-post-terminal-interrupt-942b33015"></a>
 #### `xv::process::internal::post_terminal_interrupt`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L17)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L17)
 
 ```doxygen
 @var xv::process::internal::post_terminal_interrupt
@@ -4073,7 +3945,7 @@
 <a id="process-service-signal-notifications-8c766fa97"></a>
 #### `xv::process::internal::service_signal_notifications`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L18)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L18)
 
 ```doxygen
 @var xv::process::internal::service_signal_notifications
@@ -4083,7 +3955,7 @@
 <a id="process-detach-terminal-2159dde15"></a>
 #### `xv::process::internal::detach_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L19)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L19)
 
 ```doxygen
 @var xv::process::internal::detach_terminal
@@ -4093,7 +3965,7 @@
 <a id="process-pin-controlling-terminal-251da4119"></a>
 #### `xv::process::internal::pin_controlling_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L20)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L20)
 
 ```doxygen
 @var xv::process::internal::pin_controlling_terminal
@@ -4103,7 +3975,7 @@
 <a id="process-claim-terminal-0a528c025"></a>
 #### `xv::process::internal::claim_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L21)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L21)
 
 ```doxygen
 @var xv::process::internal::claim_terminal
@@ -4113,7 +3985,7 @@
 <a id="process-terminal-foreground-fa500ab4a"></a>
 #### `xv::process::internal::terminal_foreground`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L22)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L22)
 
 ```doxygen
 @var xv::process::internal::terminal_foreground
@@ -4123,7 +3995,7 @@
 <a id="process-set-terminal-foreground-7404cdce3"></a>
 #### `xv::process::internal::set_terminal_foreground`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L23)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L23)
 
 ```doxygen
 @var xv::process::internal::set_terminal_foreground
@@ -4133,7 +4005,7 @@
 <a id="process-may-read-terminal-015c21b34"></a>
 #### `xv::process::internal::may_read_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L24)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L24)
 
 ```doxygen
 @var xv::process::internal::may_read_terminal
@@ -4143,7 +4015,7 @@
 <a id="process-get-process-group-2380cf40b"></a>
 #### `xv::process::internal::get_process_group`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L25)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L25)
 
 ```doxygen
 @var xv::process::internal::get_process_group
@@ -4153,7 +4025,7 @@
 <a id="process-set-process-group-d1ae9d254"></a>
 #### `xv::process::internal::set_process_group`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L26)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L26)
 
 ```doxygen
 @var xv::process::internal::set_process_group
@@ -4163,7 +4035,7 @@
 <a id="process-get-session-4d18decd5"></a>
 #### `xv::process::internal::get_session`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L27)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L27)
 
 ```doxygen
 @var xv::process::internal::get_session
@@ -4173,7 +4045,7 @@
 <a id="process-create-session-46f6c01ec"></a>
 #### `xv::process::internal::create_session`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L28)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L28)
 
 ```doxygen
 @var xv::process::internal::create_session
@@ -4183,7 +4055,7 @@
 <a id="process-wakeup-ff4cdd2e1"></a>
 #### `xv::process::internal::wakeup`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L29)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L29)
 
 ```doxygen
 @var xv::process::internal::wakeup
@@ -4193,7 +4065,7 @@
 <a id="process-create-kernel-task-db246cec9"></a>
 #### `xv::process::internal::create_kernel_task`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L30)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L30)
 
 ```doxygen
 @var xv::process::internal::create_kernel_task
@@ -4203,7 +4075,7 @@
 <a id="process-dump-794bb82be"></a>
 #### `xv::process::internal::dump`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L31)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L31)
 
 ```doxygen
 @var xv::process::internal::dump
@@ -4213,7 +4085,7 @@
 <a id="process-snapshot-thread-after-6845c0469"></a>
 #### `xv::process::internal::snapshot_thread_after`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L32)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L32)
 
 ```doxygen
 @var xv::process::internal::snapshot_thread_after
@@ -4223,7 +4095,7 @@
 <a id="process-snapshot-after-6297d336c"></a>
 #### `xv::process::internal::snapshot_after`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L33)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L33)
 
 ```doxygen
 @var xv::process::internal::snapshot_after
@@ -4233,7 +4105,7 @@
 <a id="process-inspect-exec-0a4c87895"></a>
 #### `xv::process::internal::inspect_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L34)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L34)
 
 ```doxygen
 @var xv::process::internal::inspect_exec
@@ -4243,17 +4115,17 @@
 <a id="process-inspect-files-9263e8918"></a>
 #### `xv::process::internal::inspect_files`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L35)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L35)
 
 ```doxygen
 @var xv::process::internal::inspect_files
-@brief 按检查者权限复制目标进程的打开文件摘要，输出容量至少为 NOFILE。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
+@brief 按检查者权限遍历目标进程的打开文件摘要。传入空回调时只统计数量。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
 ```
 
 <a id="process-prepare-exec-dc5975c08"></a>
 #### `xv::process::internal::prepare_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L36)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L36)
 
 ```doxygen
 @var xv::process::internal::prepare_exec
@@ -4263,7 +4135,7 @@
 <a id="process-finish-exec-dae2567c7"></a>
 #### `xv::process::internal::finish_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L37)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L37)
 
 ```doxygen
 @var xv::process::internal::finish_exec
@@ -4273,19 +4145,19 @@
 <a id="process-did-exec-053157f97"></a>
 #### `xv::process::internal::did_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L38)
+[源码](../../../kernel/services/process/modules/manager/internal/routes.inc#L38)
 
 ```doxygen
 @var xv::process::internal::did_exec
 @brief 标记进程已执行新映像，作为限制父进程后续修改其组归属的条件。
 ```
 
-### `modules/manager/internal/process_manager.cppm`
+### `modules/manager/process_manager.cppm`
 
 <a id="process-processmanager-baac89911"></a>
 #### `ProcessManager`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L18)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L18)
 
 ```doxygen
 @brief 负责描述符生命周期、线程组、子进程等待和信号投递。由启动装配持有实例并注册内部请求。
@@ -4294,7 +4166,7 @@
 <a id="process-processmanager-a439b4c91"></a>
 #### `xv::process::ProcessManager::ProcessManager`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L22)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L22)
 
 ```doxygen
 @fn constexpr xv::process::ProcessManager::ProcessManager(ProcessStore &store, SchedulerRequests scheduler, WaitChannels &waits, ProcessGroups &groups)
@@ -4304,7 +4176,7 @@
 <a id="process-initialize-a979f4b6f"></a>
 #### `xv::process::ProcessManager::initialize`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L28)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L28)
 
 ```doxygen
 @fn void xv::process::ProcessManager::initialize()
@@ -4314,7 +4186,7 @@
 <a id="process-create-initial-process-ccd123ba1"></a>
 #### `xv::process::ProcessManager::create_initial_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L29)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L29)
 
 ```doxygen
 @fn void xv::process::ProcessManager::create_initial_process()
@@ -4324,7 +4196,7 @@
 <a id="process-create-kernel-task-1a38e57b6"></a>
 #### `xv::process::ProcessManager::create_kernel_task`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L30)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L30)
 
 ```doxygen
 @fn void xv::process::ProcessManager::create_kernel_task(const char *name, xv::routes::KernelWork work)
@@ -4334,7 +4206,7 @@
 <a id="process-kernel-task-return-515405cb0"></a>
 #### `xv::process::ProcessManager::kernel_task_return`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L31)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L31)
 
 ```doxygen
 @fn static void xv::process::ProcessManager::kernel_task_return()
@@ -4344,7 +4216,7 @@
 <a id="process-fork-process-704e1f146"></a>
 #### `xv::process::ProcessManager::fork_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L32)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L32)
 
 ```doxygen
 @fn int xv::process::ProcessManager::fork_process()
@@ -4354,7 +4226,7 @@
 <a id="process-create-thread-a9be622e9"></a>
 #### `xv::process::ProcessManager::create_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L33)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L33)
 
 ```doxygen
 @fn long xv::process::ProcessManager::create_thread(unsigned long entry, unsigned long argument, unsigned long stack, unsigned long tls)
@@ -4368,7 +4240,7 @@
 <a id="process-join-thread-0017f5477"></a>
 #### `xv::process::ProcessManager::join_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L35)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L35)
 
 ```doxygen
 @fn int xv::process::ProcessManager::join_thread(int tid, unsigned long result)
@@ -4378,7 +4250,7 @@
 <a id="process-signal-thread-195bb0fc5"></a>
 #### `xv::process::ProcessManager::signal_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L36)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L36)
 
 ```doxygen
 @fn int xv::process::ProcessManager::signal_thread(int tid, int signal)
@@ -4388,7 +4260,7 @@
 <a id="process-prepare-exec-fb9357fe8"></a>
 #### `xv::process::ProcessManager::prepare_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L37)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L37)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::prepare_exec()
@@ -4399,7 +4271,7 @@
 <a id="process-finish-exec-20a720e87"></a>
 #### `xv::process::ProcessManager::finish_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L38)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L38)
 
 ```doxygen
 @fn void xv::process::ProcessManager::finish_exec()
@@ -4409,7 +4281,7 @@
 <a id="process-wait-word-d9848cd56"></a>
 #### `xv::process::ProcessManager::wait_word`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L39)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L39)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wait_word(unsigned long address, unsigned expected, unsigned long deadline = 0)
@@ -4428,7 +4300,7 @@
 <a id="process-wake-word-a4356860f"></a>
 #### `xv::process::ProcessManager::wake_word`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L40)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L40)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wake_word(unsigned long address, unsigned count)
@@ -4438,7 +4310,7 @@
 <a id="process-exit-thread-9393bcc89"></a>
 #### `xv::process::ProcessManager::exit_thread`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L41)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L41)
 
 ```doxygen
 @fn [[noreturn]] void xv::process::ProcessManager::exit_thread(unsigned long result)
@@ -4448,7 +4320,7 @@
 <a id="process-exit-process-05021a047"></a>
 #### `xv::process::ProcessManager::exit_process`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L43)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L43)
 
 ```doxygen
 @fn [[noreturn]] void xv::process::ProcessManager::exit_process(int status, int signal = 0)
@@ -4458,7 +4330,7 @@
 <a id="process-wait-73ee36950"></a>
 #### `xv::process::ProcessManager::wait`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L44)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L44)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wait(unsigned long status_address)
@@ -4468,7 +4340,7 @@
 <a id="process-waitpid-312be1ad3"></a>
 #### `xv::process::ProcessManager::waitpid`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L45)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L45)
 
 ```doxygen
 @fn int xv::process::ProcessManager::waitpid(int pid, unsigned long address, int options)
@@ -4478,7 +4350,7 @@
 <a id="process-kill-218e49f39"></a>
 #### `xv::process::ProcessManager::kill`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L46)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L46)
 
 ```doxygen
 @fn int xv::process::ProcessManager::kill(int pid)
@@ -4488,7 +4360,7 @@
 <a id="process-send-signal-c29ed4fb4"></a>
 #### `xv::process::ProcessManager::send_signal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L47)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L47)
 
 ```doxygen
 @fn int xv::process::ProcessManager::send_signal(int target, int signal)
@@ -4499,7 +4371,7 @@
 <a id="process-deliver-signals-5cd2ba7ef"></a>
 #### `xv::process::ProcessManager::deliver_signals`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L48)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L48)
 
 ```doxygen
 @fn void xv::process::ProcessManager::deliver_signals()
@@ -4509,7 +4381,7 @@
 <a id="process-set-signal-disposition-be2ead208"></a>
 #### `xv::process::ProcessManager::set_signal_disposition`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L49)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L49)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_signal_disposition(int signal, int action)
@@ -4519,7 +4391,7 @@
 <a id="process-post-terminal-interrupt-dd5f0e327"></a>
 #### `xv::process::ProcessManager::post_terminal_interrupt`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L50)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L50)
 
 ```doxygen
 @fn void xv::process::ProcessManager::post_terminal_interrupt(void *terminal, int signal)
@@ -4529,7 +4401,7 @@
 <a id="process-service-signal-notifications-879a39711"></a>
 #### `xv::process::ProcessManager::service_signal_notifications`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L51)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L51)
 
 ```doxygen
 @fn void xv::process::ProcessManager::service_signal_notifications()
@@ -4539,7 +4411,7 @@
 <a id="process-pin-controlling-terminal-9535f8267"></a>
 #### `xv::process::ProcessManager::pin_controlling_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L52)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L52)
 
 ```doxygen
 @fn void *xv::process::ProcessManager::pin_controlling_terminal()
@@ -4549,7 +4421,7 @@
 <a id="process-claim-terminal-51e4e61ed"></a>
 #### `xv::process::ProcessManager::claim_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L53)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L53)
 
 ```doxygen
 @fn int xv::process::ProcessManager::claim_terminal(void *terminal)
@@ -4559,7 +4431,7 @@
 <a id="process-detach-terminal-c0ec69c83"></a>
 #### `xv::process::ProcessManager::detach_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L54)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L54)
 
 ```doxygen
 @fn void xv::process::ProcessManager::detach_terminal(void *terminal)
@@ -4569,7 +4441,7 @@
 <a id="process-terminal-foreground-20ad3329d"></a>
 #### `xv::process::ProcessManager::terminal_foreground`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L55)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L55)
 
 ```doxygen
 @fn int xv::process::ProcessManager::terminal_foreground(void *terminal)
@@ -4579,7 +4451,7 @@
 <a id="process-set-terminal-foreground-97bdd8185"></a>
 #### `xv::process::ProcessManager::set_terminal_foreground`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L56)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L56)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_terminal_foreground(void *terminal, int group)
@@ -4589,7 +4461,7 @@
 <a id="process-may-read-terminal-c025e0be6"></a>
 #### `xv::process::ProcessManager::may_read_terminal`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L57)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L57)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::may_read_terminal(void *terminal)
@@ -4599,7 +4471,7 @@
 <a id="process-wakeup-d79dd0f31"></a>
 #### `xv::process::ProcessManager::wakeup`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L58)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L58)
 
 ```doxygen
 @fn void xv::process::ProcessManager::wakeup(void *channel)
@@ -4610,7 +4482,7 @@
 <a id="process-dump-d06dafabc"></a>
 #### `xv::process::ProcessManager::dump`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L59)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L59)
 
 ```doxygen
 @fn void xv::process::ProcessManager::dump()
@@ -4620,7 +4492,7 @@
 <a id="process-snapshot-after-a7d0637b3"></a>
 #### `xv::process::ProcessManager::snapshot_after`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L60)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L60)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::snapshot_after(int after, ProcessInfo &result)
@@ -4630,7 +4502,7 @@
 <a id="process-snapshot-thread-after-891e81651"></a>
 #### `xv::process::ProcessManager::snapshot_thread_after`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L61)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L61)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::snapshot_thread_after(int after, int pid, ThreadInfo &result)
@@ -4640,7 +4512,7 @@
 <a id="process-reclaim-inactive-mappings-389b0ff86"></a>
 #### `xv::process::ProcessManager::reclaim_inactive_mappings`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L62)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L62)
 
 ```doxygen
 @fn unsigned xv::process::ProcessManager::reclaim_inactive_mappings()
@@ -4650,19 +4522,19 @@
 <a id="process-inspect-files-8d647fbfd"></a>
 #### `xv::process::ProcessManager::inspect_files`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L63)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L63)
 
 ```doxygen
-@fn int xv::process::ProcessManager::inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector = ~0U)
-@brief 按检查者权限复制目标进程的打开文件摘要，输出容量至少为 NOFILE。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
-@pre 输出数组容量至少为 NOFILE。
-@return 已复制的摘要数量，失败返回负值。
+@fn int xv::process::ProcessManager::inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector = ~0U)
+@brief 按检查者权限遍历目标进程的打开文件摘要。传入空回调时只统计数量。显式指定检查 UID 需要 root，~0U 采用当前有效 UID。
+@pre 回调在持有 fd 表锁时运行，不可睡眠或分配内存。
+@return 描述符数量，失败返回负值。
 ```
 
 <a id="process-inspect-exec-c930b7eb3"></a>
 #### `xv::process::ProcessManager::inspect_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L64)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L64)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result, unsigned inspector = ~0U)
@@ -4672,7 +4544,7 @@
 <a id="process-get-process-group-3363ba3ab"></a>
 #### `xv::process::ProcessManager::get_process_group`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L65)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L65)
 
 ```doxygen
 @fn int xv::process::ProcessManager::get_process_group()
@@ -4682,7 +4554,7 @@
 <a id="process-set-process-group-15fcec6f8"></a>
 #### `xv::process::ProcessManager::set_process_group`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L66)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L66)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_process_group(int pid, int group)
@@ -4692,7 +4564,7 @@
 <a id="process-get-session-0a06d401e"></a>
 #### `xv::process::ProcessManager::get_session`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L67)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L67)
 
 ```doxygen
 @fn int xv::process::ProcessManager::get_session(int pid)
@@ -4702,7 +4574,7 @@
 <a id="process-create-session-bfa1cda5f"></a>
 #### `xv::process::ProcessManager::create_session`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L68)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L68)
 
 ```doxygen
 @fn int xv::process::ProcessManager::create_session()
@@ -4712,7 +4584,7 @@
 <a id="process-did-exec-5a8c4f45d"></a>
 #### `xv::process::ProcessManager::did_exec`
 
-[源码](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L69)
+[源码](../../../kernel/services/process/modules/manager/process_manager.cppm#L69)
 
 ```doxygen
 @fn void xv::process::ProcessManager::did_exec(Process &process)
@@ -4724,7 +4596,7 @@
 <a id="process-token-71d90b4b1"></a>
 #### `xv::process::TaskRecordManager::token`
 
-[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L40)
+[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L37)
 
 ```doxygen
 @fn static Token xv::process::TaskRecordManager::token(const ProcessType &process)
@@ -4734,7 +4606,7 @@
 <a id="process-borrow-23384df10"></a>
 #### `xv::process::TaskRecordManager::borrow`
 
-[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L46)
+[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L43)
 
 ```doxygen
 @fn static Record *xv::process::TaskRecordManager::borrow(const ProcessType &process, Token wanted)
@@ -4744,7 +4616,7 @@
 <a id="process-of-89c0de5e6"></a>
 #### `xv::process::TaskRecordManager::of`
 
-[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L55)
+[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L51)
 
 ```doxygen
 @fn static Record &xv::process::TaskRecordManager::of(const ProcessType &process)
@@ -4754,11 +4626,11 @@
 <a id="process-attach-895ca7ae9"></a>
 #### `xv::process::TaskRecordManager::attach`
 
-[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L33)
+[源码](../../../kernel/services/process/modules/manager/records/bindings.cppm#L31)
 
 ```doxygen
-@fn static Token xv::process::TaskRecordManager::attach(TaskRecordBindings &bindings, Record &record)
-@brief 装配过程中将记录绑定到尚未发布的描述符并签发类型化凭证。任务可访问期间记录必须保持有效。
+@fn static void xv::process::TaskRecordManager::attach(TaskRecordBindings &bindings, Record &record)
+@brief 把未发布任务的记录连接到管理器存储。记录必须在任务使用期间保持有效。
 ```
 
 ### `modules/manager/storage/paged_process_store.cppm`
@@ -4766,7 +4638,7 @@
 <a id="process-pagedprocessstore-8ee4f9be1"></a>
 #### `PagedProcessStore`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L21)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L26)
 
 ```doxygen
 @brief 使用 slab 后备存储与正 ID 索引，在稳定节点内保存描述符、亲子记录及预留 poll 位置。
@@ -4775,7 +4647,7 @@
 <a id="process-pagedprocessstore-36d7dccfe"></a>
 #### `xv::process::PagedProcessStore::PagedProcessStore`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L25)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L30)
 
 ```doxygen
 @fn constexpr xv::process::PagedProcessStore::PagedProcessStore() = default
@@ -4785,7 +4657,7 @@
 <a id="process-name-e0c84c233"></a>
 #### `xv::process::PagedProcessStore::name`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L27)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L32)
 
 ```doxygen
 @fn const char *xv::process::PagedProcessStore::name() const override
@@ -4795,7 +4667,7 @@
 <a id="process-initialize-c6e57bdb3"></a>
 #### `xv::process::PagedProcessStore::initialize`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L32)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L37)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::initialize() override
@@ -4805,7 +4677,7 @@
 <a id="process-allocate-2089abdd7"></a>
 #### `xv::process::PagedProcessStore::allocate`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L33)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L38)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::allocate(int pid = 0) override
@@ -4815,7 +4687,7 @@
 <a id="process-allocate-kernel-execution-552705f57"></a>
 #### `xv::process::PagedProcessStore::allocate_kernel_execution`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L34)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L39)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::allocate_kernel_execution(int task_id) override
@@ -4825,7 +4697,7 @@
 <a id="process-release-567a0d992"></a>
 #### `xv::process::PagedProcessStore::release`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L35)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L40)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::release(Process *process) override
@@ -4835,7 +4707,7 @@
 <a id="process-find-9ba4ab416"></a>
 #### `xv::process::PagedProcessStore::find`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L36)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L41)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find(ProcessPredicate &predicate) override
@@ -4845,7 +4717,7 @@
 <a id="process-find-pid-6dab1bac2"></a>
 #### `xv::process::PagedProcessStore::find_pid`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L37)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L42)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find_pid(int pid) override
@@ -4855,7 +4727,7 @@
 <a id="process-visit-ad9f10df4"></a>
 #### `xv::process::PagedProcessStore::visit`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L39)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L44)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::visit(ProcessVisitor &visitor) override
@@ -4865,7 +4737,7 @@
 <a id="process-family-record-e13dd12b1"></a>
 #### `xv::process::PagedProcessStore::family_record`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L40)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L45)
 
 ```doxygen
 @fn FamilyRecord &xv::process::PagedProcessStore::family_record(Process &process) override
@@ -4875,7 +4747,7 @@
 <a id="process-count-2a13dc253"></a>
 #### `xv::process::PagedProcessStore::count`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L41)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L46)
 
 ```doxygen
 @fn unsigned long xv::process::PagedProcessStore::count() const override
@@ -4885,7 +4757,7 @@
 <a id="process-find_token-57a41bc4e"></a>
 #### `xv::process::PagedProcessStore::find_token`
 
-[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L38)
+[源码](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L43)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find_token(ProcessToken token) override
@@ -5174,29 +5046,19 @@
 ```
 
 <a id="process-construct-4c5b85380"></a>
-#### `xv::process::ProcessStore::construct`
+#### `xv::process::ProcessStore::prepare`
 
 [源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L57)
 
 ```doxygen
-@fn static Process *xv::process::ProcessStore::construct(void *storage, int pid, TaskRecordBindings &records)
-@brief 在对齐存储中构造描述符，使用已经装配完成的任务记录绑定。
-```
-
-<a id="process-storage-node-523816f83"></a>
-#### `xv::process::ProcessStore::storage_node`
-
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L58)
-
-```doxygen
-@fn static void *xv::process::ProcessStore::storage_node(const Process &process)
-@brief 读取描述符所属的不透明存储节点指针。
+@fn static void xv::process::ProcessStore::prepare(Process &process, ProcessToken token)
+@brief 初始化描述符的任务凭证和初始生命周期状态，并将持有进程锁的描述符交给调用者。
 ```
 
 <a id="process-has-pid-8bc24c83f"></a>
 #### `xv::process::ProcessStore::has_pid`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L59)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L58)
 
 ```doxygen
 @fn static bool xv::process::ProcessStore::has_pid(const Process &process, int pid)
@@ -5204,19 +5066,19 @@
 ```
 
 <a id="process-destroy-abc54eb99"></a>
-#### `xv::process::ProcessStore::destroy`
+#### `xv::process::ProcessStore::destroy_scheduling_task`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L60)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L59)
 
 ```doxygen
-@fn static void xv::process::ProcessStore::destroy(Process &process)
-@brief 回收调度任务并析构已退役的描述符。底层存储由存储实现归还。
+@fn static void xv::process::ProcessStore::destroy_scheduling_task(Process &process)
+@brief 销毁已退役描述符对应的调度任务。进程存储负责销毁描述符及其记录。
 ```
 
 <a id="process-lock-585196951"></a>
 #### `xv::process::ProcessStore::lock`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L61)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L60)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::lock(Process &process)
@@ -5226,7 +5088,7 @@
 <a id="process-unlock-334f22830"></a>
 #### `xv::process::ProcessStore::unlock`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L62)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L61)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::unlock(Process &process)
@@ -5236,7 +5098,7 @@
 <a id="process-retire-b77d31037"></a>
 #### `xv::process::ProcessStore::retire`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L63)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L62)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::retire(Process &process, const FamilyRecord &family)
@@ -5246,7 +5108,7 @@
 <a id="process-registered-6b8178849"></a>
 #### `xv::process::ProcessStore::registered`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L64)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L63)
 
 ```doxygen
 @fn static bool xv::process::ProcessStore::registered(const Process &process)
@@ -5256,7 +5118,7 @@
 <a id="process-set-stack-48e2d8e1b"></a>
 #### `xv::process::ProcessStore::set_stack`
 
-[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L65)
+[源码](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L64)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::set_stack(Process &process, unsigned long address)
@@ -5427,12 +5289,12 @@
 
 ## 信号
 
-### `modules/signals/internal/pending.cppm`
+### `modules/signals/pending.cppm`
 
 <a id="process-supported-signal-d5bd4c0fd"></a>
 #### `xv::process::supported_signal`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L9)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L9)
 
 ```doxygen
 @fn inline constexpr bool xv::process::supported_signal(int signal)
@@ -5442,7 +5304,7 @@
 <a id="process-pendingsignals-c884d0f7d"></a>
 #### `PendingSignals`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L20)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L20)
 
 ```doxygen
 @brief 管理线程待处理位和共享信号动作。标准信号合并，动作表与组成员关系通过表锁保护。
@@ -5451,7 +5313,7 @@
 <a id="process-supportedmask-2066e0776"></a>
 #### `SupportedMask`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L24)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L24)
 
 ```doxygen
 @brief 本内核支持的标准信号位集合。
@@ -5460,7 +5322,7 @@
 <a id="process-unmaskable-6e8690962"></a>
 #### `Unmaskable`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L29)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L29)
 
 ```doxygen
 @brief 任何阻塞掩码都无法屏蔽的信号集合。
@@ -5469,7 +5331,7 @@
 <a id="process-action-931cc7ed2"></a>
 #### `Action`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L31)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L31)
 
 ```doxygen
 @brief 一个信号的用户处理器、掩码、行为标记与返回跳板。
@@ -5478,7 +5340,7 @@
 <a id="process-dispositions-bf00bc941"></a>
 #### `Dispositions`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L39)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L39)
 
 ```doxygen
 @brief 共享信号动作表、组级待处理位和活动线程集合，由表锁保护。
@@ -5487,7 +5349,7 @@
 <a id="process-pendingsignals-3cdf34316"></a>
 #### `xv::process::PendingSignals::PendingSignals`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L49)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L49)
 
 ```doxygen
 @fn constexpr xv::process::PendingSignals::PendingSignals() = default
@@ -5497,7 +5359,7 @@
 <a id="process-post-3839882af"></a>
 #### `xv::process::PendingSignals::post`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L53)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L53)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::post(int signal)
@@ -5507,7 +5369,7 @@
 <a id="process-pending-1c5d2e0bc"></a>
 #### `xv::process::PendingSignals::pending`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L84)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L84)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::pending() const
@@ -5517,7 +5379,7 @@
 <a id="process-post-process-8d1e74f3f"></a>
 #### `xv::process::PendingSignals::post_process`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L90)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L90)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::post_process(int signal, bool queue = true)
@@ -5527,7 +5389,7 @@
 <a id="process-process-pending-ff41764a5"></a>
 #### `xv::process::PendingSignals::process_pending`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L141)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L141)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::process_pending() const
@@ -5537,7 +5399,7 @@
 <a id="process-group-stop-signal-4c7cbd80a"></a>
 #### `xv::process::PendingSignals::group_stop_signal`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L146)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L146)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::group_stop_signal() const
@@ -5547,7 +5409,7 @@
 <a id="process-request-group-stop-a7691f4b0"></a>
 #### `xv::process::PendingSignals::request_group_stop`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L151)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L151)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::request_group_stop(int signal)
@@ -5557,7 +5419,7 @@
 <a id="process-deactivate-df782928e"></a>
 #### `xv::process::PendingSignals::deactivate`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L167)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L167)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::deactivate()
@@ -5567,7 +5429,7 @@
 <a id="process-clear-resume-0b0285a19"></a>
 #### `xv::process::PendingSignals::clear_resume`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L181)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L181)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::clear_resume()
@@ -5577,7 +5439,7 @@
 <a id="process-disposition-c751b18ad"></a>
 #### `xv::process::PendingSignals::disposition`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L187)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L187)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::disposition(int signal, int action)
@@ -5587,7 +5449,7 @@
 <a id="process-inherit-dispositions-4b1108956"></a>
 #### `xv::process::PendingSignals::inherit_dispositions`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L201)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L201)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::inherit_dispositions(const PendingSignals &parent)
@@ -5597,7 +5459,7 @@
 <a id="process-share-dispositions-c11af2c34"></a>
 #### `xv::process::PendingSignals::share_dispositions`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L224)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L224)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::share_dispositions(PendingSignals &parent)
@@ -5607,7 +5469,7 @@
 <a id="process-mask-bca6682ea"></a>
 #### `xv::process::PendingSignals::mask`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L246)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L246)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::mask() const
@@ -5617,7 +5479,7 @@
 <a id="process-handled-7f27e7644"></a>
 #### `xv::process::PendingSignals::handled`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L251)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L251)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::handled() const
@@ -5627,7 +5489,7 @@
 <a id="process-set-mask-87934800e"></a>
 #### `xv::process::PendingSignals::set_mask`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L256)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L256)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::set_mask(unsigned value)
@@ -5637,7 +5499,7 @@
 <a id="process-deliverable-70624b4a7"></a>
 #### `xv::process::PendingSignals::deliverable`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L261)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L261)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::deliverable() const
@@ -5647,7 +5509,7 @@
 <a id="process-interrupting-2093b0e2a"></a>
 #### `xv::process::PendingSignals::interrupting`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L266)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L266)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::interrupting() const
@@ -5657,7 +5519,7 @@
 <a id="process-caught-signal-13c560e36"></a>
 #### `xv::process::PendingSignals::caught_signal`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L271)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L271)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::caught_signal() const
@@ -5667,7 +5529,7 @@
 <a id="process-continuing-d5d3c22e5"></a>
 #### `xv::process::PendingSignals::continuing`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L280)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L280)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::continuing() const
@@ -5677,7 +5539,7 @@
 <a id="process-consume-cfc6c9356"></a>
 #### `xv::process::PendingSignals::consume`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L286)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L286)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::consume(int signal)
@@ -5687,7 +5549,7 @@
 <a id="process-action-428d0d7de"></a>
 #### `xv::process::PendingSignals::action`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L293)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L293)
 
 ```doxygen
 @fn inline Action xv::process::PendingSignals::action(int signal, unsigned long *generation = nullptr) const
@@ -5697,7 +5559,7 @@
 <a id="process-set-action-9e423b329"></a>
 #### `xv::process::PendingSignals::set_action`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L304)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L304)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::set_action(int signal, Action value)
@@ -5707,7 +5569,7 @@
 <a id="process-set-action-if-6cc5e4813"></a>
 #### `xv::process::PendingSignals::set_action_if`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L310)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L310)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::set_action_if(int signal, Action value, unsigned long generation)
@@ -5717,7 +5579,7 @@
 <a id="process-take-handler-869b6f7c2"></a>
 #### `xv::process::PendingSignals::take_handler`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L322)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L322)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::take_handler(int &signal, Action &action)
@@ -5727,7 +5589,7 @@
 <a id="process-on-exec-34fb7bba7"></a>
 #### `xv::process::PendingSignals::on_exec`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L343)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L343)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::on_exec()
@@ -5737,7 +5599,7 @@
 <a id="process-terminating-signal-1bb8ba436"></a>
 #### `xv::process::PendingSignals::terminating_signal`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L357)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L357)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::terminating_signal() const
@@ -5747,7 +5609,7 @@
 <a id="process-stopmask-19c57f020"></a>
 #### `StopMask`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L402)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L402)
 
 ```doxygen
 @brief 参与作业控制停止协议的信号集合。
@@ -5756,7 +5618,7 @@
 <a id="process-stopping-signal-c63f06a8a"></a>
 #### `xv::process::PendingSignals::stopping_signal`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L405)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L405)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::stopping_signal() const
@@ -5766,7 +5628,7 @@
 <a id="process-consume-continue-f50c332af"></a>
 #### `xv::process::PendingSignals::consume_continue`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L430)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L430)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::consume_continue()
@@ -5776,7 +5638,7 @@
 <a id="process-take-stop-b8ca66284"></a>
 #### `xv::process::PendingSignals::take_stop`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L436)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L436)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::take_stop()
@@ -5786,9 +5648,431 @@
 <a id="process-reset-4c52dda8d"></a>
 #### `xv::process::PendingSignals::reset`
 
-[源码](../../../kernel/services/process/modules/signals/internal/pending.cppm#L467)
+[源码](../../../kernel/services/process/modules/signals/pending.cppm#L467)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::reset()
 @brief 拆除共享动作表链接并清空本地信号状态。仅在发布前或退役后调用；动作表所有者须等到其他成员离开。
+```
+
+## 任务记录操作接口
+
+<a id="process-manager-process-id-9c3920097"></a>
+#### `xv::process::internal::process_id`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L31)
+
+```doxygen
+@fn int xv::process::internal::process_id(const Process &process)
+@brief 返回线程组 PID。组尚未建立时使用有效的线程 ID。
+```
+
+<a id="process-manager-group-leader-f0b6ecf25"></a>
+#### `xv::process::internal::group_leader`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L32)
+
+```doxygen
+@fn Process & xv::process::internal::group_leader(Process &process)
+@brief 借用当前线程组组长。组尚未建立时返回调用者任务。
+```
+
+<a id="process-manager-threaded-group-cedc85a7e"></a>
+#### `xv::process::internal::threaded_group`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L33)
+
+```doxygen
+@fn bool xv::process::internal::threaded_group(const Process &process)
+@brief 以 acquire 语义读取线程组是否已进入多线程模式。
+```
+
+<a id="process-manager-group-exit-requested-072335b9d"></a>
+#### `xv::process::internal::group_exit_requested`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L34)
+
+```doxygen
+@fn bool xv::process::internal::group_exit_requested(const Process &process)
+@brief 以 acquire 语义检查是否已经发布整组退出请求。
+```
+
+<a id="process-manager-exec-stopped-a5be22c78"></a>
+#### `xv::process::internal::exec_stopped`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L35)
+
+```doxygen
+@fn bool xv::process::internal::exec_stopped(const Process &process)
+@brief 检查另一个线程是否已独占该组的 exec 操作。
+```
+
+<a id="process-manager-request-group-exit-3b1f02465"></a>
+#### `xv::process::internal::request_group_exit`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L36)
+
+```doxygen
+@fn void xv::process::internal::request_group_exit(Process &process, int status, int signal)
+@brief 发布多线程组的退出状态和信号。最先发布的请求生效。
+```
+
+<a id="process-manager-user-address-space-d3da3b820"></a>
+#### `xv::process::internal::user_address_space`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L39)
+
+```doxygen
+@fn xv::memory::AddressSpace * xv::process::internal::user_address_space(const Process &process)
+@brief 借用进程的用户地址空间。资源未建立时返回空。
+```
+
+<a id="process-manager-credential-snapshot-05fb55fe3"></a>
+#### `xv::process::internal::credential_snapshot`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L40)
+
+```doxygen
+@fn xv::process_abi::CredentialState xv::process::internal::credential_snapshot(const Process &process)
+@brief 读取凭据值快照。进程资源未建立时返回默认值。
+```
+
+<a id="process-manager-file-context-2278f7771"></a>
+#### `xv::process::internal::file_context`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L47)
+
+```doxygen
+@fn xv::fs::ProcessFiles & xv::process::internal::file_context(Process &process)
+@brief 借用已初始化进程由 FS 持有的文件上下文。
+```
+
+<a id="process-manager-mark-filesystem-worker-b8f7cd473"></a>
+#### `xv::process::internal::mark_filesystem_worker`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L50)
+
+```doxygen
+@fn void xv::process::internal::mark_filesystem_worker(Process &process)
+@brief 将任务标记为文件系统工作任务。
+```
+
+<a id="process-manager-filesystem-worker-dae22dc9d"></a>
+#### `xv::process::internal::filesystem_worker`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L51)
+
+```doxygen
+@fn bool xv::process::internal::filesystem_worker(const Process &process)
+@brief 查询文件系统工作任务标记。
+```
+
+<a id="process-manager-scheduling-task-0c138db3f"></a>
+#### `xv::process::internal::scheduling_task`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L53)
+
+```doxygen
+@fn xv::scheduling::Task * xv::process::internal::scheduling_task(const Process &process)
+@brief 借用进程对应的调度器任务。调用者保护任务生命周期。
+```
+
+<a id="process-manager-kernel-stack-cf3a05a36"></a>
+#### `xv::process::internal::kernel_stack`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L54)
+
+```doxygen
+@fn unsigned long xv::process::internal::kernel_stack(const Process &process)
+@brief 返回任务的内核栈起始虚拟地址。
+```
+
+<a id="process-manager-trap-frame-address-294198110"></a>
+#### `xv::process::internal::trap_frame_address`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L55)
+
+```doxygen
+@fn unsigned long xv::process::internal::trap_frame_address(const Process &process)
+@brief 根据当前线程槽位返回用户映射中的陷阱帧地址。
+```
+
+<a id="process-manager-registers-5bb49da24"></a>
+#### `xv::process::internal::registers`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L56)
+
+```doxygen
+@fn TrapFrame * xv::process::internal::registers(Process &process)
+@brief 借用任务的陷阱帧。寄存器修改遵循执行侧的锁约定。
+```
+
+<a id="process-manager-switch-context-2581914e1"></a>
+#### `xv::process::internal::switch_context`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L57)
+
+```doxygen
+@fn Context & xv::process::internal::switch_context(Process &process)
+@brief 借用用于切换的内核上下文。调用者持有参与切换的任务锁。
+```
+
+<a id="process-manager-begin-cpu-accounting-b1048dc56"></a>
+#### `xv::process::internal::begin_cpu_accounting`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L58)
+
+```doxygen
+@fn void xv::process::internal::begin_cpu_accounting(Process &process, unsigned long ticks)
+@brief 在调度派发开始时记录计时起点。调用者持有任务锁。
+```
+
+<a id="process-manager-end-cpu-accounting-7de4a0f4c"></a>
+#### `xv::process::internal::end_cpu_accounting`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L59)
+
+```doxygen
+@fn void xv::process::internal::end_cpu_accounting(Process &process, unsigned long ticks)
+@brief 累加本次派发的运行时间，并清除计时起点。
+```
+
+<a id="process-manager-create-process-image-247ff370a"></a>
+#### `xv::process::internal::create_process_image`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L60)
+
+```doxygen
+@fn bool xv::process::internal::create_process_image(Process &process, xv::memory::AddressSpace &image, bool describe)
+@brief 通过内存服务为当前线程的陷阱帧和用户信息页建立新地址空间。
+```
+
+<a id="process-manager-reset-exec-signals-217bcd6b4"></a>
+#### `xv::process::internal::reset_exec_signals`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L61)
+
+```doxygen
+@fn void xv::process::internal::reset_exec_signals(Process &process)
+@brief 提交新映像时重置信号处置及旧的用户信号帧状态。
+```
+
+<a id="process-manager-save-exec-snapshot-e18ebe484"></a>
+#### `xv::process::internal::save_exec_snapshot`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L62)
+
+```doxygen
+@fn void xv::process::internal::save_exec_snapshot(Process &process, ExecSnapshot &snapshot)
+@brief 交换当前任务的 exec 快照。调用者持有任务锁。
+```
+
+<a id="process-manager-is-killed-328d5142e"></a>
+#### `xv::process::internal::SignalOperations::is_killed`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L67)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::is_killed(const Process &process)
+@brief 在任务锁下检查终止、exec 停止和信号中断。遇到可捕获信号时标记系统调用中断。
+```
+
+<a id="process-manager-request-kill-4707470af"></a>
+#### `xv::process::internal::SignalOperations::request_kill`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L68)
+
+```doxygen
+@fn void xv::process::internal::SignalOperations::request_kill(Process &process)
+@brief 在持有任务锁时设置终止标记。
+```
+
+<a id="process-manager-termination-status-527578a97"></a>
+#### `xv::process::internal::SignalOperations::termination_status`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L69)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::termination_status(const Process &process, int *signal)
+@brief 根据整组退出或待处理终止信号得出状态，按需返回信号编号。
+```
+
+<a id="process-manager-stop-requested-d72e399f2"></a>
+#### `xv::process::internal::SignalOperations::stop_requested`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L70)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::stop_requested(const Process &process)
+@brief 检查是否存在要求停止当前任务的信号。
+```
+
+<a id="process-manager-action-9198ae537"></a>
+#### `xv::process::internal::SignalOperations::action`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L71)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::action(Process &process, int signal, unsigned long address, unsigned long old, unsigned long restorer)
+@brief 读取或修改信号处置。用户地址按调用任务的地址空间解释。
+```
+
+<a id="process-manager-mask-090d90c4a"></a>
+#### `xv::process::internal::SignalOperations::mask`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L73)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::mask(Process &process, int how, unsigned long address, unsigned long old)
+@brief 读取或调整线程的信号屏蔽字。
+```
+
+<a id="process-manager-pending-7c4175663"></a>
+#### `xv::process::internal::SignalOperations::pending`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L74)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::pending(Process &process, unsigned long address)
+@brief 向用户空间复制已屏蔽的待处理信号集合。
+```
+
+<a id="process-manager-suspend-011dc3a3c"></a>
+#### `xv::process::internal::SignalOperations::suspend`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L75)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::suspend(Process &process, unsigned long address)
+@brief 暂时更改屏蔽字并等待可捕获的信号。
+```
+
+<a id="process-manager-enter-handler-bf25578da"></a>
+#### `xv::process::internal::SignalOperations::enter_handler`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L76)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::enter_handler(Process &process)
+@brief 按待处理信号构造用户信号帧。没有可执行的处理器时正常返回。
+```
+
+<a id="process-manager-return-from-handler-24c31250b"></a>
+#### `xv::process::internal::SignalOperations::return_from_handler`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L77)
+
+```doxygen
+@fn unsigned long xv::process::internal::SignalOperations::return_from_handler(Process &process)
+@brief 验证并恢复最近的用户信号帧。无有效帧时返回错误。
+```
+
+<a id="process-manager-begin-system-call-36f402660"></a>
+#### `xv::process::internal::SignalOperations::begin_system_call`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L78)
+
+```doxygen
+@fn void xv::process::internal::SignalOperations::begin_system_call(Process &process)
+@brief 清空本次系统调用的信号中断标记。
+```
+
+<a id="process-manager-finish-system-call-01d900cb5"></a>
+#### `xv::process::internal::SignalOperations::finish_system_call`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L79)
+
+```doxygen
+@fn long xv::process::internal::SignalOperations::finish_system_call(Process &process, unsigned flags, unsigned long argument, long result)
+@brief 清理文件引用并根据信号状态决定保留结果、返回中断或重启系统调用。
+```
+
+<a id="process-manager-address-space-c59390bb7"></a>
+#### `xv::process::internal::address_space`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L38)
+
+```doxygen
+@fn xv::memory::AddressSpace &xv::process::internal::address_space(const Process &process)
+@brief 借用已初始化任务的用户地址空间，用于发送内存服务请求。
+```
+
+<a id="process-manager-inherit-credentials-825a068b4"></a>
+#### `xv::process::internal::inherit_credentials`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L41)
+
+```doxygen
+@fn void xv::process::internal::inherit_credentials(Process &child, const Process &parent)
+@brief 复制父任务的凭据快照给新任务。调用者在任务发布前执行。
+```
+
+<a id="process-manager-apply-exec-credentials-33ad43e20"></a>
+#### `xv::process::internal::apply_exec_credentials`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L42)
+
+```doxygen
+@fn void xv::process::internal::apply_exec_credentials(Process &process, unsigned uid, unsigned gid, unsigned mode)
+@brief 按已提交执行映像的属主、属组和模式更新有效及保存的身份。
+```
+
+<a id="process-manager-set-credential-uid-ca8f7d937"></a>
+#### `xv::process::internal::set_credential_uid`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L43)
+
+```doxygen
+@fn int xv::process::internal::set_credential_uid(Process &process, unsigned value, bool effective_only)
+@brief 按凭据规则设置用户 ID，可只修改有效 UID。
+```
+
+<a id="process-manager-set-credential-gid-a9278395e"></a>
+#### `xv::process::internal::set_credential_gid`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L44)
+
+```doxygen
+@fn int xv::process::internal::set_credential_gid(Process &process, unsigned value, bool effective_only)
+@brief 按凭据规则设置组 ID，可只修改有效 GID。
+```
+
+<a id="process-manager-set-credential-groups-d1c15251c"></a>
+#### `xv::process::internal::set_credential_groups`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L45)
+
+```doxygen
+@fn int xv::process::internal::set_credential_groups(Process &process, const unsigned *groups, unsigned count)
+@brief 按凭据规则替换附加组列表。
+```
+
+<a id="process-manager-set-creation-mask-a97e8733e"></a>
+#### `xv::process::internal::set_creation_mask`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L46)
+
+```doxygen
+@fn unsigned xv::process::internal::set_creation_mask(Process &process, unsigned mask)
+@brief 更新文件创建掩码，返回原掩码。
+```
+
+<a id="process-manager-pin-file-1823b581f"></a>
+#### `xv::process::internal::pin_file`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L48)
+
+```doxygen
+@fn xv::fs::File *xv::process::internal::pin_file(Process &process, int descriptor)
+@brief 借用当前系统调用的文件引用。另一个线程关闭 fd 后引用仍然有效。
+```
+
+<a id="process-manager-clear-file-pins-101367341"></a>
+#### `xv::process::internal::clear_file_pins`
+
+[源码](../../../kernel/services/process/modules/manager/internal/api.cppm#L49)
+
+```doxygen
+@fn void xv::process::internal::clear_file_pins(Process &process)
+@brief 归还任务在本次操作期间固定的文件引用。
 ```

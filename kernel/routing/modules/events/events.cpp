@@ -3,9 +3,11 @@ module;
 #include <cstdlib>
 #endif
 #include "kernel/routing/modules/events/journal.h"
+#include "kernel/io/characters.h"
 module xv.events;
 
 import xv.sync;
+import xv.routes;
 import xv.runtime;
 #if !__STDC_HOSTED__
 import xv.memory_routes;
@@ -23,7 +25,7 @@ struct Message
 
 struct Stream
 {
-  char name[32]{};
+  xv::characters::Handle name = nullptr;
   unsigned version = 0, size = 0, retention = 0;
   Journal<Message, 128> messages;
 };
@@ -58,7 +60,7 @@ Stream *find_name(const char *name, Stream *&available)
       if (!available)
         available = &stream;
     }
-    else if (!xv::runtime::compare_text(stream.name, name, sizeof(stream.name)))
+    else if (!xv::runtime::compare_text(xv::routes::characters_view.send(stream.name, 0).data, name, 32))
       return &stream;
   }
   return nullptr;
@@ -104,6 +106,13 @@ declare(const char *name, unsigned version, unsigned record_size, unsigned reten
   if (!pending.initialize(retention, allocate_storage, release_storage))
     return 0;
 
+  xv::characters::Handle label;
+  if (xv::routes::characters_copy_bytes.send(name, 32, label) != xv::characters::Status::Ok)
+  {
+    pending.clear(release_storage);
+    return 0;
+  }
+
   Topic result = 0;
   {
     xv::sync::ScopedLock guard(lock);
@@ -112,7 +121,8 @@ declare(const char *name, unsigned version, unsigned record_size, unsigned reten
       result = match(*existing, version, record_size, retention);
     else if (available)
     {
-      xv::runtime::copy_fixed(available->name, name, sizeof(available->name));
+      available->name = label;
+      label = nullptr;
       available->version = version;
       available->size = record_size;
       available->retention = retention;
@@ -121,6 +131,7 @@ declare(const char *name, unsigned version, unsigned record_size, unsigned reten
     }
   }
   pending.clear(release_storage);
+  xv::routes::characters_release.send(label);
   return result;
 }
 

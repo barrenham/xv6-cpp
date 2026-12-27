@@ -2,12 +2,10 @@ module;
 #include "kernel/io/filesystem_types.h"
 export module xv.fs;
 export import :cache;
-export import :inode;
-export import :filesystem;
-export import :mapping;
+export import :inode_api;
 export import :vfs;
 export import :file;
-export import :process_files;
+export import :descriptors_api;
 
 export namespace xv::fs
 {

@@ -11,7 +11,7 @@ from fs_elf_plugins import Guest
 
 
 def check_boot_syscalls(guest):
-    sources = Path(__file__).resolve().parents[1] / 'kernel/lower/syscalls/modules/handlers/'
+    sources = Path(__file__).resolve().parents[1] / 'kernel/syscalls/modules/handlers/'
     declarations = [name for path in sources.glob('*.cpp')
                     for name in re.findall(r'^XV_BOOT_SYSCALL\((\w+)', path.read_text(), re.M)]
     assert declarations and len(declarations) == len(set(declarations)), declarations

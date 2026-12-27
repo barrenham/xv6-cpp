@@ -89,7 +89,7 @@ python tests/clangd_modules.py --clangd "$CONDA_PREFIX/bin/clangd"
 
 新增应用在 `user/CMakeLists.txt` 的 `programs` 中登记。内核接口与实现在各自子系统中维护。
 
-模块设计：[启动](../kernel/boot/README.md)、[内存](../kernel/core/memory/README.md)、[进程](../kernel/services/process/README.md)、[文件系统](../kernel/services/filesystem/README.md)、[驱动](../kernel/lower/drivers/README.md)、[同步](../kernel/core/sync/README.md)、[陷阱](../kernel/lower/traps/README.md)、[网络](network.md)。
+模块设计：[启动](../kernel/boot/README.md)、[内存](../kernel/core/memory/README.md)、[进程](../kernel/services/process/README.md)、[文件系统](../kernel/services/filesystem/README.md)、[驱动](../kernel/drivers/README.md)、[同步](../kernel/core/sync/README.md)、[陷阱](../kernel/traps/README.md)、[网络](network.md)。
 
 ## 登录与测试镜像
 

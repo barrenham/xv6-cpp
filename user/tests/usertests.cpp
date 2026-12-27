@@ -5,7 +5,7 @@
 #include "user/runtime/user.h"
 #include "user/fs/backends/xv6/format.h"
 #include "kernel/services/filesystem/boundary/abi/fcntl.h"
-#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/syscalls/boundary/syscall.h"
 #include "kernel/core/memory/layout/memlayout.h"
 #include "kernel/core/arch/riscv/riscv.h"
 
@@ -1033,9 +1033,7 @@ forkforkfork(char *s)
   }
   if (pid == 0) {
     while (1) {
-      // This is a stop condition, not an open-file stress test. The dynamic
-      // process registry can outgrow NFILE; a failed open must not hide an
-      // existing stop file and keep the fork storm alive indefinitely.
+      // Checking the stop file does not need an open-file allocation.
       if (access("stopforking", F_OK) == 0) {
         exit(0);
       }

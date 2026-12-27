@@ -56,7 +56,7 @@ if(NOT XV_FILESYSTEM MATCHES "^(ext3|xv6)$")
   message(FATAL_ERROR "XV_FILESYSTEM must be ext3 or xv6")
 endif()
 set(XV_FS_DIRECTORIES "")
-foreach(directory /bin /sbin /usr /usr/tests /usr/lib /usr/lib/fsplugins /usr/lib/drivers /usr/share /usr/share/doc /usr/share/doc/xv6 /dev /proc /etc /etc/fsplugins /home /data)
+foreach(directory /bin /sbin /usr /usr/tests /usr/lib /usr/lib/fsplugins /usr/lib/drivers /usr/share /usr/share/doc /usr/share/doc/xv6 /dev /proc /kpaths /etc /etc/fsplugins /home /data)
   string(APPEND XV_FS_DIRECTORIES "dir\t0755\t${directory}\n")
 endforeach()
 string(APPEND XV_FS_DIRECTORIES "dir\t01777\t/tmp\ndir\t0700\t/root\n")
@@ -78,6 +78,8 @@ add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/fs-test.img"
 add_custom_target(test-image ALL DEPENDS "${PROJECT_BINARY_DIR}/fs-test.img")
 # Runtime boundary and live-install tests inspect the optional ELF too.
 add_dependencies(test-image user_ext4_plugin)
+add_test(NAME characters_contract COMMAND "${PROJECT_BINARY_DIR}/fs_contract" --characters)
+set_tests_properties(characters_contract PROPERTIES TIMEOUT 10 LABELS characters)
 add_test(NAME kernel_route_boundary COMMAND "${Python3_EXECUTABLE}"
   "${PROJECT_SOURCE_DIR}/tests/kernel_route_boundary.py"
   --build "${PROJECT_BINARY_DIR}" --nm "${CMAKE_NM}")
@@ -473,8 +475,8 @@ endforeach()
 
 # Rebuild the provider and caller privately for VM diagnostics.
 set_source_files_properties(
-  "${PROJECT_SOURCE_DIR}/kernel/lower/traps/modules/arch/riscv/kernel_platform.cpp"
-  "${PROJECT_SOURCE_DIR}/kernel/services/memory/internal/route_bindings.cpp"
+  "${PROJECT_SOURCE_DIR}/kernel/traps/modules/arch/riscv/kernel_platform.cpp"
+  "${PROJECT_SOURCE_DIR}/kernel/services/memory/internal/assembly.cpp"
   TARGET_DIRECTORY kernel PROPERTIES COMPILE_DEFINITIONS XV_VM_SELF_TEST=0)
 add_test(NAME vm_stack_contract COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/vm_kernel.py"
   --ninja "${XV_NINJA}" --qemu "${XV_QEMU}" --kernel $<TARGET_FILE:kernel> --image "${PROJECT_BINARY_DIR}/fs-test.img")

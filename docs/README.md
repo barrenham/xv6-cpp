@@ -31,7 +31,7 @@
 - [进程睡眠详解](functions/kernel/services/process/sleep.md)。
 - [生命周期详解](functions/kernel/services/process/lifecycle.md)。
 - [公开进程服务详解](functions/kernel/services/process/service.md)。
-- [时钟等待详解](functions/kernel/lower/traps/tick-clock.md)。
+- [时钟等待详解](functions/kernel/traps/tick-clock.md)。
 
 - [分层 IPv4、TCP/UDP 与 socket 开发说明](network.md)。
 

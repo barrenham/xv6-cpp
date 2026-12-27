@@ -46,10 +46,10 @@ class MembershipManager final
     : public TaskRecordManager<ProcessMembership, TaskRecordSlot::Membership>
 {
 public:
-  static Token bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
+  static void bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
   {
     membership.owner_ = &process;
-    return attach(bindings, membership);
+    attach(bindings, membership);
   }
 };
 } // namespace xv::process

@@ -1,5 +1,5 @@
 module;
-#include "kernel/lower/hardware/boundary/pci.h"
+#include "kernel/hardware/boundary/pci.h"
 
 #include <cstdio>
 #include "kernel/io/framebuffer.h"
@@ -29,7 +29,7 @@ import :rtc;
 import :entropy;
 import :gpu;
 import :keyboard;
-import :plic;
+import xv.interrupts;
 import :protocol;
 import :e1000;
 
@@ -37,6 +37,9 @@ namespace xv::drivers
 {
 namespace test
 {
+using xv::interrupts::InterruptController;
+using xv::interrupts::InterruptRouter;
+using xv::interrupts::Plic;
 static_assert(std::is_abstract_v<Device>);
 static_assert(std::is_abstract_v<SerialPort>);
 static_assert(std::is_abstract_v<BlockDevice>);

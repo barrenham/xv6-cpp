@@ -7,6 +7,7 @@ import xv.address_space;
 import xv.memory_routes;
 import xv.routes;
 import :internal_routes;
+import :objects;
 
 namespace xv::memory::service
 {

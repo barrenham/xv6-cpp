@@ -9,7 +9,7 @@
 <a id="process-initialize-21785abef"></a>
 #### `xv::process::initialize`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L13)
+[Source](../../../kernel/services/process/boundary/api.cppm#L12)
 
 ```doxygen
 @fn void xv::process::initialize()
@@ -20,7 +20,7 @@ once during boot.
 <a id="process-create-initial-process-432cacb12"></a>
 #### `xv::process::create_initial_process`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L14)
+[Source](../../../kernel/services/process/boundary/api.cppm#L13)
 
 ```doxygen
 @fn void xv::process::create_initial_process()
@@ -31,7 +31,7 @@ and its route handlers.
 <a id="process-fork-process-a3bd38bcb"></a>
 #### `xv::process::fork_process`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L15)
+[Source](../../../kernel/services/process/boundary/api.cppm#L14)
 
 ```doxygen
 @fn int xv::process::fork_process()
@@ -42,7 +42,7 @@ to the parent or a negative value on failure. The child resumes with zero.
 <a id="process-current-address-space-c75aae849"></a>
 #### `xv::process::current_address_space`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L16)
+[Source](../../../kernel/services/process/boundary/api.cppm#L15)
 
 ```doxygen
 @fn AddressSpace &xv::process::current_address_space()
@@ -53,7 +53,7 @@ space.
 <a id="process-current-address-space-if-running-19150d79e"></a>
 #### `xv::process::current_address_space_if_running`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L17)
+[Source](../../../kernel/services/process/boundary/api.cppm#L16)
 
 ```doxygen
 @fn AddressSpace *xv::process::current_address_space_if_running()
@@ -64,7 +64,7 @@ kernel-only task.
 <a id="process-has-current-task-27425abd3"></a>
 #### `xv::process::has_current_task`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L18)
+[Source](../../../kernel/services/process/boundary/api.cppm#L17)
 
 ```doxygen
 @fn bool xv::process::has_current_task()
@@ -74,7 +74,7 @@ kernel-only task.
 <a id="process-running-thread-id-1939257b1"></a>
 #### `xv::process::running_thread_id`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L19)
+[Source](../../../kernel/services/process/boundary/api.cppm#L18)
 
 ```doxygen
 @fn int xv::process::running_thread_id()
@@ -85,7 +85,7 @@ identifiers.
 <a id="process-current-filesystem-worker-1767151dd"></a>
 #### `xv::process::current_filesystem_worker`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L20)
+[Source](../../../kernel/services/process/boundary/api.cppm#L19)
 
 ```doxygen
 @fn bool xv::process::current_filesystem_worker()
@@ -96,7 +96,7 @@ false.
 <a id="process-current-kernel-stack-3205536bf"></a>
 #### `xv::process::current_kernel_stack`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L21)
+[Source](../../../kernel/services/process/boundary/api.cppm#L20)
 
 ```doxygen
 @fn unsigned long xv::process::current_kernel_stack()
@@ -106,7 +106,7 @@ false.
 <a id="process-current-cpu-lock-depth-260600125"></a>
 #### `xv::process::current_cpu_lock_depth`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L22)
+[Source](../../../kernel/services/process/boundary/api.cppm#L21)
 
 ```doxygen
 @fn unsigned xv::process::current_cpu_lock_depth()
@@ -116,7 +116,7 @@ false.
 <a id="process-current-cpu-identity-d129fc534"></a>
 #### `xv::process::current_cpu_identity`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L23)
+[Source](../../../kernel/services/process/boundary/api.cppm#L22)
 
 ```doxygen
 @fn void *xv::process::current_cpu_identity()
@@ -126,7 +126,7 @@ false.
 <a id="process-load-current-executable-38d5c2d54"></a>
 #### `xv::process::load_current_executable`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L24)
+[Source](../../../kernel/services/process/boundary/api.cppm#L23)
 
 ```doxygen
 @fn int xv::process::load_current_executable(const void *, unsigned long, const char *, char *const *, char *const *)
@@ -135,20 +135,10 @@ diagnostics. Argument and environment vectors are null-terminated. Returns the n
 count or a negative error.
 ```
 
-<a id="process-current-credentials-a89a422a8"></a>
-#### `xv::process::current_credentials`
-
-[Source](../../../kernel/services/process/boundary/api.cppm#L26)
-
-```doxygen
-@fn Credentials &xv::process::current_credentials()
-@brief Borrow the current user's thread-group credentials. Requires a running user task.
-```
-
 <a id="process-file-context-f884f06c5"></a>
 #### `xv::process::file_context`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L27)
+[Source](../../../kernel/services/process/boundary/api.cppm#L25)
 
 ```doxygen
 @fn xv::fs::ProcessFiles &xv::process::file_context()
@@ -159,7 +149,7 @@ task.
 <a id="process-pin-current-file-6549ffb3b"></a>
 #### `xv::process::pin_current_file`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L28)
+[Source](../../../kernel/services/process/boundary/api.cppm#L26)
 
 ```doxygen
 @fn xv::fs::File *xv::process::pin_current_file(int descriptor)
@@ -170,7 +160,7 @@ pin survives concurrent close or descriptor reuse.
 <a id="process-create-thread-09e6fa270"></a>
 #### `xv::process::create_thread`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L29)
+[Source](../../../kernel/services/process/boundary/api.cppm#L27)
 
 ```doxygen
 @fn long xv::process::create_thread(unsigned long entry, unsigned long argument, unsigned long stack, unsigned long tls)
@@ -185,7 +175,7 @@ negative errno value.
 <a id="process-join-thread-173ca43ce"></a>
 #### `xv::process::join_thread`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L31)
+[Source](../../../kernel/services/process/boundary/api.cppm#L29)
 
 ```doxygen
 @fn int xv::process::join_thread(int tid, unsigned long result)
@@ -196,7 +186,7 @@ a negative errno value. A failed copy leaves the target joinable.
 <a id="process-signal-thread-92b9cee94"></a>
 #### `xv::process::signal_thread`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L32)
+[Source](../../../kernel/services/process/boundary/api.cppm#L30)
 
 ```doxygen
 @fn int xv::process::signal_thread(int tid, int signal)
@@ -207,7 +197,7 @@ negative errno value.
 <a id="process-wait-word-737f77e01"></a>
 #### `xv::process::wait_word`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L33)
+[Source](../../../kernel/services/process/boundary/api.cppm#L31)
 
 ```doxygen
 @fn int xv::process::wait_word(unsigned long address, unsigned expected, unsigned long deadline = 0)
@@ -224,7 +214,7 @@ The deadline is absolute monotonic milliseconds, with zero meaning no timeout.
 <a id="process-wake-word-84b394d11"></a>
 #### `xv::process::wake_word`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L34)
+[Source](../../../kernel/services/process/boundary/api.cppm#L32)
 
 ```doxygen
 @fn int xv::process::wake_word(unsigned long address, unsigned count)
@@ -235,7 +225,7 @@ group. Returns the number woken or a negative errno value.
 <a id="process-exit-thread-aa28774d6"></a>
 #### `xv::process::exit_thread`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L36)
+[Source](../../../kernel/services/process/boundary/api.cppm#L34)
 
 ```doxygen
 @fn void xv::process::exit_thread(unsigned long result)
@@ -246,7 +236,7 @@ exit.
 <a id="process-exit-process-bcb758a76"></a>
 #### `xv::process::exit_process`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L37)
+[Source](../../../kernel/services/process/boundary/api.cppm#L35)
 
 ```doxygen
 @fn void xv::process::exit_process(int status)
@@ -256,7 +246,7 @@ exit.
 <a id="process-wait-da6e5275b"></a>
 #### `xv::process::wait`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L38)
+[Source](../../../kernel/services/process/boundary/api.cppm#L36)
 
 ```doxygen
 @fn int xv::process::wait(unsigned long status_address)
@@ -267,7 +257,7 @@ the child PID or -1.
 <a id="process-wait-for-child-4dc9c1471"></a>
 #### `xv::process::wait_for_child`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L39)
+[Source](../../../kernel/services/process/boundary/api.cppm#L37)
 
 ```doxygen
 @fn int xv::process::wait_for_child(int pid, unsigned long status_address, int options)
@@ -281,7 +271,7 @@ the PID, zero for a nonblocking wait without an event, or -1.
 <a id="process-kill-27d312fa3"></a>
 #### `xv::process::kill`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L40)
+[Source](../../../kernel/services/process/boundary/api.cppm#L38)
 
 ```doxygen
 @fn int xv::process::kill(int pid)
@@ -292,7 +282,7 @@ Returns zero on success or -1 if no target can be killed.
 <a id="process-send-signal-598c33bcd"></a>
 #### `xv::process::send_signal`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L41)
+[Source](../../../kernel/services/process/boundary/api.cppm#L39)
 
 ```doxygen
 @fn int xv::process::send_signal(int target, int signal)
@@ -306,7 +296,7 @@ permission without delivering a signal.
 <a id="process-deliver-signals-0c1583f18"></a>
 #### `xv::process::deliver_signals`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L42)
+[Source](../../../kernel/services/process/boundary/api.cppm#L40)
 
 ```doxygen
 @fn void xv::process::deliver_signals()
@@ -317,7 +307,7 @@ before it returns to user mode.
 <a id="process-set-signal-disposition-d4e16694f"></a>
 #### `xv::process::set_signal_disposition`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L43)
+[Source](../../../kernel/services/process/boundary/api.cppm#L41)
 
 ```doxygen
 @fn int xv::process::set_signal_disposition(int signal, int action)
@@ -328,7 +318,7 @@ disposition or -1.
 <a id="process-post-terminal-interrupt-ca0e41eb8"></a>
 #### `xv::process::post_terminal_interrupt`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L44)
+[Source](../../../kernel/services/process/boundary/api.cppm#L42)
 
 ```doxygen
 @fn void xv::process::post_terminal_interrupt(void *terminal, int signal)
@@ -338,7 +328,7 @@ disposition or -1.
 <a id="process-service-signal-notifications-ec55475b3"></a>
 #### `xv::process::service_signal_notifications`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L45)
+[Source](../../../kernel/services/process/boundary/api.cppm#L43)
 
 ```doxygen
 @fn void xv::process::service_signal_notifications()
@@ -349,7 +339,7 @@ taken.
 <a id="process-pin-controlling-terminal-aaf675d0d"></a>
 #### `xv::process::pin_controlling_terminal`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L46)
+[Source](../../../kernel/services/process/boundary/api.cppm#L44)
 
 ```doxygen
 @fn void *xv::process::pin_controlling_terminal()
@@ -360,7 +350,7 @@ terminal or when it cannot be pinned. Release a successful pin through the devic
 <a id="process-claim-terminal-863047b30"></a>
 #### `xv::process::claim_terminal`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L47)
+[Source](../../../kernel/services/process/boundary/api.cppm#L45)
 
 ```doxygen
 @fn int xv::process::claim_terminal(void *terminal)
@@ -371,7 +361,7 @@ negative error.
 <a id="process-detach-terminal-21105d05c"></a>
 #### `xv::process::detach_terminal`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L48)
+[Source](../../../kernel/services/process/boundary/api.cppm#L46)
 
 ```doxygen
 @fn void xv::process::detach_terminal(void *terminal)
@@ -381,7 +371,7 @@ negative error.
 <a id="process-terminal-foreground-8cb74b1db"></a>
 #### `xv::process::terminal_foreground`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L49)
+[Source](../../../kernel/services/process/boundary/api.cppm#L47)
 
 ```doxygen
 @fn int xv::process::terminal_foreground(void *terminal)
@@ -392,7 +382,7 @@ error.
 <a id="process-set-terminal-foreground-cdef4ddee"></a>
 #### `xv::process::set_terminal_foreground`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L50)
+[Source](../../../kernel/services/process/boundary/api.cppm#L48)
 
 ```doxygen
 @fn int xv::process::set_terminal_foreground(void *terminal, int group)
@@ -403,7 +393,7 @@ or a negative error.
 <a id="process-may-read-terminal-8ab9bbb7d"></a>
 #### `xv::process::may_read_terminal`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L51)
+[Source](../../../kernel/services/process/boundary/api.cppm#L49)
 
 ```doxygen
 @fn bool xv::process::may_read_terminal(void *terminal)
@@ -414,7 +404,7 @@ rules.
 <a id="process-get-process-group-e235a26be"></a>
 #### `xv::process::get_process_group`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L52)
+[Source](../../../kernel/services/process/boundary/api.cppm#L50)
 
 ```doxygen
 @fn int xv::process::get_process_group()
@@ -424,7 +414,7 @@ rules.
 <a id="process-set-process-group-d386ec86c"></a>
 #### `xv::process::set_process_group`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L53)
+[Source](../../../kernel/services/process/boundary/api.cppm#L51)
 
 ```doxygen
 @fn int xv::process::set_process_group(int pid, int group)
@@ -435,7 +425,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-get-session-0af9387a2"></a>
 #### `xv::process::get_session`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L54)
+[Source](../../../kernel/services/process/boundary/api.cppm#L52)
 
 ```doxygen
 @fn int xv::process::get_session(int pid)
@@ -445,7 +435,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-create-session-11d26efee"></a>
 #### `xv::process::create_session`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L55)
+[Source](../../../kernel/services/process/boundary/api.cppm#L53)
 
 ```doxygen
 @fn int xv::process::create_session()
@@ -455,7 +445,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-reclaim-inactive-mappings-8c04edfca"></a>
 #### `xv::process::reclaim_inactive_mappings`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L56)
+[Source](../../../kernel/services/process/boundary/api.cppm#L54)
 
 ```doxygen
 @fn unsigned xv::process::reclaim_inactive_mappings()
@@ -466,7 +456,7 @@ the accumulated number of pages reclaimed.
 <a id="process-prepare-sleep-00116841e"></a>
 #### `xv::process::prepare_sleep`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L57)
+[Source](../../../kernel/services/process/boundary/api.cppm#L55)
 
 ```doxygen
 @fn void xv::process::prepare_sleep(void *channel)
@@ -477,7 +467,7 @@ Release that lock before calling sleep().
 <a id="process-prepare-interruptible-sleep-38d8e3976"></a>
 #### `xv::process::prepare_interruptible_sleep`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L58)
+[Source](../../../kernel/services/process/boundary/api.cppm#L56)
 
 ```doxygen
 @fn void xv::process::prepare_interruptible_sleep(void *channel)
@@ -488,7 +478,7 @@ calling sleep().
 <a id="process-sleep-705362d5e"></a>
 #### `xv::process::sleep`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L59)
+[Source](../../../kernel/services/process/boundary/api.cppm#L57)
 
 ```doxygen
 @fn void xv::process::sleep()
@@ -499,7 +489,7 @@ cancels it.
 <a id="process-wakeup-2a15c8d5a"></a>
 #### `xv::process::wakeup`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L60)
+[Source](../../../kernel/services/process/boundary/api.cppm#L58)
 
 ```doxygen
 @fn void xv::process::wakeup(void *channel)
@@ -509,7 +499,7 @@ cancels it.
 <a id="process-wakeup-one-2eb706af6"></a>
 #### `xv::process::wakeup_one`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L61)
+[Source](../../../kernel/services/process/boundary/api.cppm#L59)
 
 ```doxygen
 @fn void xv::process::wakeup_one(void *channel)
@@ -519,7 +509,7 @@ cancels it.
 <a id="process-make-poll-wait-3cf3acff6"></a>
 #### `xv::process::make_poll_wait`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L62)
+[Source](../../../kernel/services/process/boundary/api.cppm#L60)
 
 ```doxygen
 @fn PollWait xv::process::make_poll_wait()
@@ -530,7 +520,7 @@ and deadline.
 <a id="process-wire-poll-routes-0d2110aa0"></a>
 #### `xv::process::wire_poll_routes`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L63)
+[Source](../../../kernel/services/process/boundary/api.cppm#L61)
 
 ```doxygen
 @fn void xv::process::wire_poll_routes()
@@ -541,7 +531,7 @@ service wiring.
 <a id="process-wait-locked-until-e6f3be585"></a>
 #### `xv::process::wait_locked_until`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L64)
+[Source](../../../kernel/services/process/boundary/api.cppm#L62)
 
 ```doxygen
 @fn void xv::process::wait_locked_until(void *channel, xv::sync::SpinLock &lock, unsigned long deadline)
@@ -553,7 +543,7 @@ on return.
 <a id="process-wait-for-generation-be6ddc3dc"></a>
 #### `xv::process::wait_for_generation`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L65)
+[Source](../../../kernel/services/process/boundary/api.cppm#L63)
 
 ```doxygen
 @fn void xv::process::wait_for_generation(unsigned long &generation, unsigned long observed, unsigned long deadline)
@@ -564,7 +554,7 @@ monotonic millisecond deadline or ~0UL for no deadline. Recheck the generation o
 <a id="process-poll-timer-tick-a23f4752c"></a>
 #### `xv::process::poll_timer_tick`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L66)
+[Source](../../../kernel/services/process/boundary/api.cppm#L64)
 
 ```doxygen
 @fn void xv::process::poll_timer_tick(unsigned long milliseconds)
@@ -574,7 +564,7 @@ monotonic millisecond deadline or ~0UL for no deadline. Recheck the generation o
 <a id="process-next-timer-deadline-04ead5ec0"></a>
 #### `xv::process::next_timer_deadline`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L67)
+[Source](../../../kernel/services/process/boundary/api.cppm#L65)
 
 ```doxygen
 @fn unsigned long xv::process::next_timer_deadline()
@@ -584,7 +574,7 @@ monotonic millisecond deadline or ~0UL for no deadline. Recheck the generation o
 <a id="process-create-kernel-task-e845f1a28"></a>
 #### `xv::process::create_kernel_task`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L69)
+[Source](../../../kernel/services/process/boundary/api.cppm#L67)
 
 ```doxygen
 @fn void xv::process::create_kernel_task(const char *name, xv::routes::KernelWork work)
@@ -595,7 +585,7 @@ mode or accepts user signals.
 <a id="process-dump-578e9bec9"></a>
 #### `xv::process::dump`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L70)
+[Source](../../../kernel/services/process/boundary/api.cppm#L68)
 
 ```doxygen
 @fn void xv::process::dump()
@@ -605,7 +595,7 @@ mode or accepts user signals.
 <a id="process-snapshot-after-f3a2d3161"></a>
 #### `xv::process::snapshot_after`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L71)
+[Source](../../../kernel/services/process/boundary/api.cppm#L69)
 
 ```doxygen
 @fn bool xv::process::snapshot_after(int after, ProcessInfo &result)
@@ -616,7 +606,7 @@ of the scan.
 <a id="process-snapshot-thread-after-85cb064ec"></a>
 #### `xv::process::snapshot_thread_after`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L72)
+[Source](../../../kernel/services/process/boundary/api.cppm#L70)
 
 ```doxygen
 @fn bool xv::process::snapshot_thread_after(int after, int pid, ThreadInfo &result)
@@ -627,13 +617,13 @@ false at the end of the scan.
 <a id="process-inspect-files-8d1f5ee7d"></a>
 #### `xv::process::inspect_files`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L73)
+[Source](../../../kernel/services/process/boundary/api.cppm#L71)
 
 ```doxygen
-@fn int xv::process::inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector = ~0U)
-@brief Copy open-file summaries for the target PID, subject to inspector permissions.
-@pre The output array must have at least NOFILE entries.
-@return The number copied or a negative error.
+@fn int xv::process::inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector = ~0U)
+@brief Visit open-file summaries for the target PID, subject to inspector permissions. A null visitor counts entries.
+@pre The visitor runs with the descriptor table locked and must not sleep or allocate.
+@return The number of descriptors visited or a negative error.
 @param inspector Effective UID to check. Only root can supply an explicit UID. ~0U uses the
 current effective UID.
 ```
@@ -641,7 +631,7 @@ current effective UID.
 <a id="process-inspect-exec-5ea3b3f3d"></a>
 #### `xv::process::inspect_exec`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L74)
+[Source](../../../kernel/services/process/boundary/api.cppm#L72)
 
 ```doxygen
 @fn bool xv::process::inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result, unsigned inspector = ~0U)
@@ -654,7 +644,7 @@ current effective UID.
 <a id="process-copy-in-60ed3dedb"></a>
 #### `xv::process::copy_in`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L75)
+[Source](../../../kernel/services/process/boundary/api.cppm#L73)
 
 ```doxygen
 @fn int xv::process::copy_in(void *destination, bool user, unsigned long source, unsigned long count)
@@ -665,7 +655,7 @@ address. Returns zero on success or a negative error.
 <a id="process-copy-out-d69ac1cbd"></a>
 #### `xv::process::copy_out`
 
-[Source](../../../kernel/services/process/boundary/api.cppm#L76)
+[Source](../../../kernel/services/process/boundary/api.cppm#L74)
 
 ```doxygen
 @fn int xv::process::copy_out(bool user, unsigned long destination, const void *source, unsigned long count)
@@ -1227,8 +1217,8 @@ permissions. Returns whether the snapshot was copied.
 
 ```doxygen
 @var xv::routes::process_inspect_files
-@brief Copy up to capacity open-file summaries for the target PID, subject to inspector
-permissions. Returns the number copied or a negative error.
+@brief Visit open-file summaries for the target PID, subject to inspector permissions.
+Returns the descriptor count or a negative error. A null visitor only counts entries.
 ```
 
 <a id="process-process-join-thread-f13bff275"></a>
@@ -2553,12 +2543,12 @@ process lock as its only spin lock with interrupts disabled.
 @pre The caller has transitioned the task out of the running state.
 ```
 
-### `modules/arch/internal/cpu.cppm`
+### `modules/arch/cpu.cppm`
 
 <a id="process-cpustate-626bbeb3f"></a>
 #### `CpuState`
 
-[Source](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L12)
+[Source](../../../kernel/services/process/modules/arch/cpu.cppm#L12)
 
 ```doxygen
 @brief Per-hart scheduler context and current-task slot. Access local state with interrupts
@@ -2568,7 +2558,7 @@ disabled.
 <a id="process-current-cpu-f1ae1cc86"></a>
 #### `xv::process::current_cpu`
 
-[Source](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L18)
+[Source](../../../kernel/services/process/modules/arch/cpu.cppm#L18)
 
 ```doxygen
 @fn CpuState *xv::process::current_cpu()
@@ -2579,7 +2569,7 @@ the borrow.
 <a id="process-cpu-at-69aceec33"></a>
 #### `xv::process::cpu_at`
 
-[Source](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L19)
+[Source](../../../kernel/services/process/modules/arch/cpu.cppm#L19)
 
 ```doxygen
 @fn CpuState *xv::process::cpu_at(int index)
@@ -2590,19 +2580,19 @@ required for remote-hart access.
 <a id="process-pin-scheduling-task-932689249"></a>
 #### `xv::process::detail::pin_scheduling_task`
 
-[Source](../../../kernel/services/process/modules/arch/internal/cpu.cppm#L24)
+[Source](../../../kernel/services/process/modules/arch/cpu.cppm#L24)
 
 ```doxygen
 @fn void xv::process::detail::pin_scheduling_task(xv::scheduling::Task &task, int hart)
 @brief Request scheduler affinity for a registered task using a validated hart index.
 ```
 
-### `modules/arch/internal/registers.cppm`
+### `modules/arch/registers.cppm`
 
 <a id="process-context-77f0e8754"></a>
 #### `Context`
 
-[Source](../../../kernel/services/process/modules/arch/internal/registers.cppm#L5)
+[Source](../../../kernel/services/process/modules/arch/registers.cppm#L5)
 
 ```doxygen
 @brief Callee-saved RISC-V context shared with swtch.S. Field order and offsets form an assembly
@@ -2612,7 +2602,7 @@ ABI.
 <a id="process-trapframe-0032b80e8"></a>
 #### `TrapFrame`
 
-[Source](../../../kernel/services/process/modules/arch/internal/registers.cppm#L25)
+[Source](../../../kernel/services/process/modules/arch/registers.cppm#L25)
 
 ```doxygen
 @brief Full user register image and trampoline return metadata. The trap entry and return
@@ -2622,7 +2612,7 @@ assembly depend on the exact layout.
 <a id="process-swtch-f48d6855f"></a>
 #### `xv::process::swtch`
 
-[Source](../../../kernel/services/process/modules/arch/internal/registers.cppm#L72)
+[Source](../../../kernel/services/process/modules/arch/registers.cppm#L72)
 
 ```doxygen
 @fn void xv::process::swtch(Context *old_context, Context *new_context)
@@ -2632,12 +2622,12 @@ remain live across the switch.
 
 ## Credentials
 
-### `modules/credentials/internal/policy.cppm`
+### `modules/credentials/policy.cppm`
 
 <a id="process-credentials-f12214e5b"></a>
 #### `Credentials`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L10)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L10)
 
 ```doxygen
 @brief Thread-group credentials shared by all user execution contexts.
@@ -2648,7 +2638,7 @@ and may be used without holding the credentials lock.
 <a id="process-snapshot-91605e3a2"></a>
 #### `xv::process::Credentials::snapshot`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L14)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L14)
 
 ```doxygen
 @fn CredentialState xv::process::Credentials::snapshot() const
@@ -2659,7 +2649,7 @@ credential lock.
 <a id="process-inherit-e461a6eea"></a>
 #### `xv::process::Credentials::inherit`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L16)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L16)
 
 ```doxygen
 @fn void xv::process::Credentials::inherit(const Credentials &parent)
@@ -2670,7 +2660,7 @@ at separate times.
 <a id="process-set-uid-7129ca194"></a>
 #### `xv::process::Credentials::set_uid`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L18)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L18)
 
 ```doxygen
 @fn int xv::process::Credentials::set_uid(unsigned value, bool effective_only = false)
@@ -2682,7 +2672,7 @@ is false.
 <a id="process-set-gid-6de91f06a"></a>
 #### `xv::process::Credentials::set_gid`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L26)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L26)
 
 ```doxygen
 @fn int xv::process::Credentials::set_gid(unsigned value, bool effective_only = false)
@@ -2694,7 +2684,7 @@ is false.
 <a id="process-set-groups-e407d355e"></a>
 #### `xv::process::Credentials::set_groups`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L34)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L34)
 
 ```doxygen
 @fn int xv::process::Credentials::set_groups(const unsigned *groups, unsigned count)
@@ -2706,7 +2696,7 @@ zero and at most sixteen valid IDs.
 <a id="process-apply-exec-a7a299148"></a>
 #### `xv::process::Credentials::apply_exec`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L44)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L44)
 
 ```doxygen
 @fn void xv::process::Credentials::apply_exec(unsigned uid, unsigned gid, unsigned mode)
@@ -2717,7 +2707,7 @@ saved IDs.
 <a id="process-set-mask-7c8ea4484"></a>
 #### `xv::process::Credentials::set_mask`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L51)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L51)
 
 ```doxygen
 @fn unsigned xv::process::Credentials::set_mask(unsigned mask)
@@ -2728,7 +2718,7 @@ mask.
 <a id="process-may-signal-0b673283d"></a>
 #### `xv::process::Credentials::may_signal`
 
-[Source](../../../kernel/services/process/modules/credentials/internal/policy.cppm#L53)
+[Source](../../../kernel/services/process/modules/credentials/policy.cppm#L53)
 
 ```doxygen
 @fn static bool xv::process::Credentials::may_signal(const CredentialState &sender, const CredentialState &target)
@@ -2813,12 +2803,12 @@ preserved.
 argument count or a negative error.
 ```
 
-### `modules/exec/internal/elf_format.cppm`
+### `modules/exec/elf_format.cppm`
 
 <a id="process-elfhdr-ff5a2a8bf"></a>
 #### `elfhdr`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_format.cppm#L10)
+[Source](../../../kernel/services/process/modules/exec/elf_format.cppm#L10)
 
 ```doxygen
 @brief On-disk ELF64 file header fields used when validating a candidate executable image.
@@ -2827,18 +2817,18 @@ argument count or a negative error.
 <a id="process-proghdr-144912d6e"></a>
 #### `proghdr`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_format.cppm#L30)
+[Source](../../../kernel/services/process/modules/exec/elf_format.cppm#L30)
 
 ```doxygen
 @brief On-disk ELF64 program header describing a file segment and its virtual mapping.
 ```
 
-### `modules/exec/internal/elf_loader.cppm`
+### `modules/exec/elf_loader.cppm`
 
 <a id="process-elfloader-9e4d3b2d0"></a>
 #### `ElfLoader`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L7)
+[Source](../../../kernel/services/process/modules/exec/elf_loader.cppm#L7)
 
 ```doxygen
 @brief ELF64 implementation of ExecutableLoader for filesystem and boot images.
@@ -2847,7 +2837,7 @@ argument count or a negative error.
 <a id="process-name-359e516de"></a>
 #### `xv::process::ElfLoader::name`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L13)
+[Source](../../../kernel/services/process/modules/exec/elf_loader.cppm#L13)
 
 ```doxygen
 @fn const char *xv::process::ElfLoader::name() const override
@@ -2857,7 +2847,7 @@ argument count or a negative error.
 <a id="process-load-e6dbd6f4d"></a>
 #### `xv::process::ElfLoader::load`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L18)
+[Source](../../../kernel/services/process/modules/exec/elf_loader.cppm#L18)
 
 ```doxygen
 @fn int xv::process::ElfLoader::load(Process &process, const char *path, char *const *arguments, char *const *environment) override
@@ -2867,19 +2857,19 @@ argument count or a negative error.
 <a id="process-load-memory-84a204ae6"></a>
 #### `xv::process::ElfLoader::load_memory`
 
-[Source](../../../kernel/services/process/modules/exec/internal/elf_loader.cppm#L21)
+[Source](../../../kernel/services/process/modules/exec/elf_loader.cppm#L21)
 
 ```doxygen
 @fn int xv::process::ElfLoader::load_memory(Process &process, const void *bytes, unsigned long length, const char *path, char *const *arguments, char *const *environment) override
 @brief Implement the boot-buffer contract of ExecutableLoader::load_memory().
 ```
 
-### `modules/exec/internal/snapshot.cppm`
+### `modules/exec/snapshot.cppm`
 
 <a id="process-snapshot-4aff10298"></a>
 #### `Snapshot`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L10)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L12)
 
 ```doxygen
 @brief Reference-counted copy of executable metadata.
@@ -2887,28 +2877,10 @@ argument count or a negative error.
 kernel-owned pages. Copies share the immutable pages until the last owner releases them.
 ```
 
-<a id="process-allocate-f9223b138"></a>
-#### `Allocate`
-
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L14)
-
-```doxygen
-@brief Callback that returns storage for one suitably aligned page, or nullptr.
-```
-
-<a id="process-free-184a68801"></a>
-#### `Free`
-
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L15)
-
-```doxygen
-@brief Callback that releases a page allocated for this snapshot.
-```
-
 <a id="process-sink-b4d86f1ad"></a>
 #### `Sink`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L16)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L16)
 
 ```doxygen
 @brief Callback that consumes a byte span. False stops the copy and reports failure.
@@ -2917,7 +2889,7 @@ kernel-owned pages. Copies share the immutable pages until the last owner releas
 <a id="process-swap-0ad9f0c7c"></a>
 #### `xv::exec::Snapshot::swap`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L21)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L23)
 
 ```doxygen
 @fn void xv::exec::Snapshot::swap(Snapshot &other)
@@ -2927,18 +2899,18 @@ kernel-owned pages. Copies share the immutable pages until the last owner releas
 <a id="process-inherit-1ffaf96b2"></a>
 #### `xv::exec::Snapshot::inherit`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L22)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L30)
 
 ```doxygen
 @fn void xv::exec::Snapshot::inherit(const Snapshot &source)
-@brief Share all pages with source. The caller must keep the source stable while taking the
+@brief Share the managed character string with the source. The caller must keep the source stable while taking the
 reference.
 ```
 
 <a id="process-reset-c8596197c"></a>
 #### `xv::exec::Snapshot::reset`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L27)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L42)
 
 ```doxygen
 @fn void xv::exec::Snapshot::reset()
@@ -2948,18 +2920,14 @@ reference.
 <a id="process-prepare-92c5bbf0b"></a>
 #### `xv::exec::Snapshot::prepare`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L34)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L49)
 
 ```doxygen
-@fn bool xv::exec::Snapshot::prepare(const char *path,char *const *arguments,char *const *environment, Allocate allocate,Free release,unsigned max_arguments=32,unsigned max_environment=32)
+@fn bool xv::exec::Snapshot::prepare(const char *path, char *const *arguments, char *const *environment)
 @brief Build an immutable snapshot and publish it only after completing every copy.
 @param path NUL-terminated kernel path.
 @param arguments Null-terminated argument list, or nullptr.
 @param environment Null-terminated environment list, or nullptr.
-@param allocate Callback to obtain each backing page.
-@param release Callback to free backing pages on failure or final release.
-@param max_arguments Maximum number of argument entries allowed.
-@param max_environment Maximum number of environment entries allowed.
 @return True if the new metadata replaced the old snapshot. False leaves the prior value
 intact.
 ```
@@ -2967,7 +2935,7 @@ intact.
 <a id="process-copy-a502b8946"></a>
 #### `xv::exec::Snapshot::copy`
 
-[Source](../../../kernel/services/process/modules/exec/internal/snapshot.cppm#L48)
+[Source](../../../kernel/services/process/modules/exec/snapshot.cppm#L72)
 
 ```doxygen
 @fn bool xv::exec::Snapshot::copy(Field field,void *context,Sink sink) const
@@ -2981,12 +2949,12 @@ retain their entry delimiters.
 
 ## Process and thread lifecycle
 
-### `modules/lifecycle/internal/descriptor.cppm`
+### `modules/lifecycle/descriptor.cppm`
 
 <a id="process-processstate-53f39fecb"></a>
 #### `ProcessState`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L23)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L20)
 
 ```doxygen
 @brief Lifecycle states shared by the process manager, wait channels and execution code.
@@ -2995,10 +2963,10 @@ retain their entry delimiters.
 <a id="process-process-ee75e56a1"></a>
 #### `Process`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L37)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L32)
 
 ```doxygen
-@brief Schedulable descriptor holding identity, state, its lock and a binding to subsystem-owned records. Borrow records only while the descriptor is pinned.
+@brief Schedulable descriptor containing task identity, its lock, and lifecycle state. The manager resolves records and resources.
 @details ProcessStore owns its lifetime and the process lock protects scheduling state. Address
 spaces, credentials and file contexts can be shared by a thread group. Borrowed pointers and
 references require the descriptor or its resources to remain live.
@@ -3007,7 +2975,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-id-0050d7f68"></a>
 #### `xv::process::Process::id`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L47)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L41)
 
 ```doxygen
 @fn int xv::process::Process::id() const
@@ -3017,7 +2985,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-group-leader-6d8868cc0"></a>
 #### `xv::process::Process::group_leader`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L53)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L42)
 
 ```doxygen
 @fn Process & xv::process::Process::group_leader()
@@ -3027,7 +2995,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-threaded-group-b360de572"></a>
 #### `xv::process::Process::threaded_group`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L59)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L43)
 
 ```doxygen
 @fn bool xv::process::Process::threaded_group() const
@@ -3037,7 +3005,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-group-exit-requested-1e983a9d0"></a>
 #### `xv::process::Process::group_exit_requested`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L65)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L44)
 
 ```doxygen
 @fn bool xv::process::Process::group_exit_requested() const
@@ -3047,7 +3015,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-exec-stopped-85153a671"></a>
 #### `xv::process::Process::exec_stopped`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L71)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L45)
 
 ```doxygen
 @fn bool xv::process::Process::exec_stopped() const
@@ -3057,7 +3025,7 @@ references require the descriptor or its resources to remain live.
 <a id="process-prepare-exec-1498ecff0"></a>
 #### `xv::process::Process::prepare_exec`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L78)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L47)
 
 ```doxygen
 @fn bool xv::process::Process::prepare_exec()
@@ -3068,7 +3036,7 @@ another exec or group exit wins. A successful caller must pair this with finish_
 <a id="process-finish-exec-2c23847bc"></a>
 #### `xv::process::Process::finish_exec`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L79)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L48)
 
 ```doxygen
 @fn void xv::process::Process::finish_exec()
@@ -3078,7 +3046,7 @@ another exec or group exit wins. A successful caller must pair this with finish_
 <a id="process-request-group-exit-a311ad8f9"></a>
 #### `xv::process::Process::request_group_exit`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L80)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L49)
 
 ```doxygen
 @fn void xv::process::Process::request_group_exit(int status, int signal)
@@ -3089,7 +3057,7 @@ preserve the first result.
 <a id="process-thread-id-42aa7519d"></a>
 #### `xv::process::Process::thread_id`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L82)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L52)
 
 ```doxygen
 @fn int xv::process::Process::thread_id() const
@@ -3100,7 +3068,7 @@ positive TIDs and kernel tasks use negative IDs.
 <a id="process-debug-name-7182d2a33"></a>
 #### `xv::process::Process::debug_name`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L87)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L56)
 
 ```doxygen
 @fn const char *xv::process::Process::debug_name() const
@@ -3108,20 +3076,10 @@ positive TIDs and kernel tasks use negative IDs.
 lifetime.
 ```
 
-<a id="process-set-name-525fbaf71"></a>
-#### `xv::process::Process::set_name`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L92)
-
-```doxygen
-@fn void xv::process::Process::set_name(const char *label)
-@brief Copy a label into the bounded debug name, truncating it to fit.
-```
-
 <a id="process-mark-filesystem-worker-709696944"></a>
 #### `xv::process::Process::mark_filesystem_worker`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L94)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L63)
 
 ```doxygen
 @fn void xv::process::Process::mark_filesystem_worker()
@@ -3131,7 +3089,7 @@ lifetime.
 <a id="process-filesystem-worker-d3da524dd"></a>
 #### `xv::process::Process::filesystem_worker`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L99)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L64)
 
 ```doxygen
 @fn bool xv::process::Process::filesystem_worker() const
@@ -3141,7 +3099,7 @@ lifetime.
 <a id="process-is-killed-3b8915ed5"></a>
 #### `xv::process::Process::is_killed`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L103)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L65)
 
 ```doxygen
 @fn bool xv::process::Process::is_killed() const
@@ -3153,7 +3111,7 @@ signal marks the current syscall as interrupted.
 <a id="process-request-kill-ac77dc804"></a>
 #### `xv::process::Process::request_kill`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L104)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L66)
 
 ```doxygen
 @fn void xv::process::Process::request_kill()
@@ -3163,7 +3121,7 @@ signal marks the current syscall as interrupted.
 <a id="process-termination-status-6857f8985"></a>
 #### `xv::process::Process::termination_status`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L105)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L67)
 
 ```doxygen
 @fn int xv::process::Process::termination_status(int *signal = nullptr) const
@@ -3174,7 +3132,7 @@ the kernel output pointer.
 <a id="process-signal-action-66bf14a8e"></a>
 #### `xv::process::Process::signal_action`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L106)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L68)
 
 ```doxygen
 @fn int xv::process::Process::signal_action(int signal, unsigned long action, unsigned long old, unsigned long restorer)
@@ -3185,7 +3143,7 @@ return trampoline address. Returns zero or -1.
 <a id="process-signal-mask-4b9e299c4"></a>
 #### `xv::process::Process::signal_mask`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L108)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L70)
 
 ```doxygen
 @fn int xv::process::Process::signal_mask(int how, unsigned long set, unsigned long old)
@@ -3196,7 +3154,7 @@ address zero suppresses its associated transfer.
 <a id="process-signal-pending-f6a71234b"></a>
 #### `xv::process::Process::signal_pending`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L109)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L71)
 
 ```doxygen
 @fn int xv::process::Process::signal_pending(unsigned long set)
@@ -3206,7 +3164,7 @@ address zero suppresses its associated transfer.
 <a id="process-signal-suspend-d4a26e279"></a>
 #### `xv::process::Process::signal_suspend`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L110)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L72)
 
 ```doxygen
 @fn int xv::process::Process::signal_suspend(unsigned long set)
@@ -3217,7 +3175,7 @@ when a caught signal interrupted the wait, or -1 otherwise.
 <a id="process-signal-return-3b36e25ee"></a>
 #### `xv::process::Process::signal_return`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L111)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L73)
 
 ```doxygen
 @fn unsigned long xv::process::Process::signal_return()
@@ -3228,7 +3186,7 @@ value or an error value on an invalid frame.
 <a id="process-begin-system-call-52e12fc51"></a>
 #### `xv::process::Process::begin_system_call`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L112)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L74)
 
 ```doxygen
 @fn void xv::process::Process::begin_system_call()
@@ -3238,7 +3196,7 @@ value or an error value on an invalid frame.
 <a id="process-finish-system-call-b6f9c4901"></a>
 #### `xv::process::Process::finish_system_call`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L113)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L75)
 
 ```doxygen
 @fn long xv::process::Process::finish_system_call(unsigned flags, unsigned long argument, long result)
@@ -3252,7 +3210,7 @@ value or an error value on an invalid frame.
 <a id="process-stop-requested-f4c8619fc"></a>
 #### `xv::process::Process::stop_requested`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L115)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L77)
 
 ```doxygen
 @fn inline bool xv::process::Process::stop_requested() const
@@ -3263,7 +3221,7 @@ a pending group-directed signal.
 <a id="process-pin-cpu-eed94daaf"></a>
 #### `xv::process::Process::pin_cpu`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L120)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L79)
 
 ```doxygen
 @fn int xv::process::Process::pin_cpu(int index)
@@ -3274,7 +3232,7 @@ index.
 <a id="process-scheduling-task-e6a4d8fb4"></a>
 #### `xv::process::Process::scheduling_task`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L121)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L80)
 
 ```doxygen
 @fn xv::scheduling::Task *xv::process::Process::scheduling_task() const
@@ -3284,7 +3242,7 @@ index.
 <a id="process-kernel-stack-516cc1258"></a>
 #### `xv::process::Process::kernel_stack`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L123)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L81)
 
 ```doxygen
 @fn unsigned long xv::process::Process::kernel_stack() const
@@ -3294,7 +3252,7 @@ index.
 <a id="process-trap-frame-address-0d9d0f525"></a>
 #### `xv::process::Process::trap_frame_address`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L128)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L82)
 
 ```doxygen
 @fn unsigned long xv::process::Process::trap_frame_address() const
@@ -3304,110 +3262,17 @@ index.
 <a id="process-registers-210b8425c"></a>
 #### `xv::process::Process::registers`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L130)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L83)
 
 ```doxygen
 @fn TrapFrame *xv::process::Process::registers()
 @brief Borrow the saved register frame. Kernel-only tasks may have no user frame.
 ```
 
-<a id="process-memory-b38eacdb5"></a>
-#### `xv::process::Process::memory`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L135)
-
-```doxygen
-@fn AddressSpace &xv::process::Process::memory()
-@brief Borrow the user address space. Requires the descriptor to own or share a user image.
-```
-
-<a id="process-user-address-space-ae7e0d708"></a>
-#### `xv::process::Process::user_address_space`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L140)
-
-```doxygen
-@fn AddressSpace *xv::process::Process::user_address_space() const
-@brief Return a borrowed address-space pointer, or nullptr for a task without a user image.
-```
-
-<a id="process-memory-2bb4aef3e"></a>
-#### `xv::process::Process::memory`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L146)
-
-```doxygen
-@fn const AddressSpace &xv::process::Process::memory() const
-@brief Read-only borrow of the current user address space. Requires an initialized user image.
-```
-
-<a id="process-credentials-49caab07f"></a>
-#### `xv::process::Process::credentials`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L151)
-
-```doxygen
-@fn Credentials &xv::process::Process::credentials()
-@brief Borrow group credentials. Requires the descriptor to have user process resources.
-```
-
-<a id="process-credentials-96836ea87"></a>
-#### `xv::process::Process::credentials`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L156)
-
-```doxygen
-@fn const Credentials &xv::process::Process::credentials() const
-@brief Read-only borrow of credentials shared by the user thread group.
-```
-
-<a id="process-credential-snapshot-2f7f60ced"></a>
-#### `xv::process::Process::credential_snapshot`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L161)
-
-```doxygen
-@fn CredentialState xv::process::Process::credential_snapshot() const
-@brief Copy the group's normalized credentials under their lock. A task without process
-resources returns default credentials.
-```
-
-<a id="process-file-context-6bac678c3"></a>
-#### `xv::process::Process::file_context`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L166)
-
-```doxygen
-@fn xv::fs::ProcessFiles &xv::process::Process::file_context()
-@brief Borrow the shared filesystem context. Requires a descriptor with initialized user file
-resources.
-```
-
-<a id="process-pin-file-cb6cb56f3"></a>
-#### `xv::process::Process::pin_file`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L172)
-
-```doxygen
-@fn xv::fs::File *xv::process::Process::pin_file(int descriptor)
-@brief Borrow the open file behind a descriptor for the remainder of the syscall. The
-reference survives concurrent close or reuse of the descriptor.
-```
-
-<a id="process-clear-file-pins-1dce8beb4"></a>
-#### `xv::process::Process::clear_file_pins`
-
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L173)
-
-```doxygen
-@fn void xv::process::Process::clear_file_pins()
-@brief Release filesystem references borrowed by this thread during the syscall.
-```
-
 <a id="process-create-image-5d42c2a7a"></a>
 #### `xv::process::Process::create_image`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L175)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L85)
 
 ```doxygen
 @fn bool xv::process::Process::create_image(AddressSpace &image, bool describe = true)
@@ -3418,7 +3283,7 @@ if memory setup fails.
 <a id="process-commit-image-f32eb0aea"></a>
 #### `xv::process::Process::commit_image`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L176)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L86)
 
 ```doxygen
 @fn void xv::process::Process::commit_image(AddressSpace &image, unsigned long entry, unsigned long stack, unsigned long arguments, const char *path, unsigned long environment = 0, ExecSnapshot *snapshot = nullptr)
@@ -3436,7 +3301,7 @@ Call with the thread group reserved for exec and sibling execution drained.
 <a id="process-task_token-d76961b75"></a>
 #### `xv::process::Process::task_token`
 
-[Source](../../../kernel/services/process/modules/lifecycle/internal/descriptor.cppm#L45)
+[Source](../../../kernel/services/process/modules/lifecycle/descriptor.cppm#L40)
 
 ```doxygen
 @fn ProcessToken xv::process::Process::task_token() const
@@ -4049,7 +3914,7 @@ completed group removal first.
 [Source](../../../kernel/services/process/modules/manager/groups/process_membership.cppm#L49)
 
 ```doxygen
-@fn static Token xv::process::MembershipManager::bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
+@fn static void xv::process::MembershipManager::bind(TaskRecordBindings &bindings, ProcessMembership &membership, Process &process)
 @brief Bind a detached group membership record to a new descriptor before publication.
 ```
 
@@ -4058,7 +3923,7 @@ completed group removal first.
 <a id="process-xv-process-route-4e40b53fe"></a>
 #### `XV_PROCESS_ROUTE`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L38)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L27)
 
 ```doxygen
 @brief Define the typed, synchronous requests offered to other process submodules.
@@ -4069,7 +3934,7 @@ boot. Call send() only after binding has completed.
 <a id="process-prepare-wait-29a7c909e"></a>
 #### `xv::process::internal::prepare_wait`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L42)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L89)
 
 ```doxygen
 @fn void xv::process::internal::prepare_wait(void *channel, bool interruptible)
@@ -4080,7 +3945,7 @@ interruptible to allow pending signals to end the wait.
 <a id="process-sleep-current-95a232855"></a>
 #### `xv::process::internal::sleep_current`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L43)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L90)
 
 ```doxygen
 @fn void xv::process::internal::sleep_current()
@@ -4090,7 +3955,7 @@ interruptible to allow pending signals to end the wait.
 <a id="process-wire-poll-routes-91c06e436"></a>
 #### `xv::process::internal::wire_poll_routes`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L44)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L91)
 
 ```doxygen
 @fn void xv::process::internal::wire_poll_routes()
@@ -4101,7 +3966,7 @@ assembly.
 <a id="process-wake-one-d3b86576e"></a>
 #### `xv::process::internal::wake_one`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L46)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L93)
 
 ```doxygen
 @var xv::process::internal::wake_one
@@ -4111,7 +3976,7 @@ assembly.
 <a id="process-create-poll-wait-fd05ec17f"></a>
 #### `xv::process::internal::create_poll_wait`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L47)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L94)
 
 ```doxygen
 @var xv::process::internal::create_poll_wait
@@ -4121,7 +3986,7 @@ assembly.
 <a id="process-expire-timers-81df2114c"></a>
 #### `xv::process::internal::expire_timers`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L48)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L95)
 
 ```doxygen
 @var xv::process::internal::expire_timers
@@ -4131,19 +3996,19 @@ assembly.
 <a id="process-next-timer-e3ab83522"></a>
 #### `xv::process::internal::next_timer`
 
-[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L49)
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L96)
 
 ```doxygen
 @var xv::process::internal::next_timer
 @brief Query the next absolute deadline in milliseconds. The result is ~0UL if none is armed.
 ```
 
-### `modules/manager/internal/lifecycle_routes.inc`
+### `modules/manager/internal/routes.inc`
 
 <a id="process-create-initial-process-935c5e4d4"></a>
 #### `xv::process::internal::create_initial_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L1)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L1)
 
 ```doxygen
 @var xv::process::internal::create_initial_process
@@ -4154,7 +4019,7 @@ initialize().
 <a id="process-reclaim-inactive-mappings-6e51bc429"></a>
 #### `xv::process::internal::reclaim_inactive_mappings`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L2)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L2)
 
 ```doxygen
 @var xv::process::internal::reclaim_inactive_mappings
@@ -4165,7 +4030,7 @@ the accumulated number of pages reclaimed.
 <a id="process-fork-process-065b10cf8"></a>
 #### `xv::process::internal::fork_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L3)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L3)
 
 ```doxygen
 @var xv::process::internal::fork_process
@@ -4176,7 +4041,7 @@ to the parent or a negative value on failure. The child resumes with zero.
 <a id="process-create-thread-d9d89a8ff"></a>
 #### `xv::process::internal::create_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L4)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L4)
 
 ```doxygen
 @var xv::process::internal::create_thread
@@ -4187,7 +4052,7 @@ negative errno value.
 <a id="process-join-thread-71f8fd873"></a>
 #### `xv::process::internal::join_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L5)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L5)
 
 ```doxygen
 @var xv::process::internal::join_thread
@@ -4198,7 +4063,7 @@ a negative errno value. A failed copy leaves the target joinable.
 <a id="process-wait-word-ea88c37e9"></a>
 #### `xv::process::internal::wait_word`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L6)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L6)
 
 ```doxygen
 @var xv::process::internal::wait_word
@@ -4209,7 +4074,7 @@ The deadline is absolute monotonic milliseconds, with zero meaning no timeout.
 <a id="process-signal-thread-69858135c"></a>
 #### `xv::process::internal::signal_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L7)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L7)
 
 ```doxygen
 @var xv::process::internal::signal_thread
@@ -4220,7 +4085,7 @@ negative errno value.
 <a id="process-wake-word-7aa107090"></a>
 #### `xv::process::internal::wake_word`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L8)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L8)
 
 ```doxygen
 @var xv::process::internal::wake_word
@@ -4231,7 +4096,7 @@ group. Returns the number woken or a negative errno value.
 <a id="process-exit-thread-322dc96a9"></a>
 #### `xv::process::internal::exit_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L9)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L9)
 
 ```doxygen
 @var xv::process::internal::exit_thread
@@ -4242,7 +4107,7 @@ exit.
 <a id="process-exit-process-acfe00da6"></a>
 #### `xv::process::internal::exit_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L10)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L10)
 
 ```doxygen
 @var xv::process::internal::exit_process
@@ -4253,7 +4118,7 @@ This operation never returns.
 <a id="process-wait-4b51160f6"></a>
 #### `xv::process::internal::wait`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L11)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L11)
 
 ```doxygen
 @var xv::process::internal::wait
@@ -4264,7 +4129,7 @@ the child PID or -1.
 <a id="process-waitpid-cfcd1b0df"></a>
 #### `xv::process::internal::waitpid`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L12)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L12)
 
 ```doxygen
 @var xv::process::internal::waitpid
@@ -4275,7 +4140,7 @@ WUNTRACED and WCONTINUED.
 <a id="process-kill-92e9a5e16"></a>
 #### `xv::process::internal::kill`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L13)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L13)
 
 ```doxygen
 @var xv::process::internal::kill
@@ -4286,7 +4151,7 @@ Returns zero on success or -1 if no target can be killed.
 <a id="process-send-signal-f31344381"></a>
 #### `xv::process::internal::send_signal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L14)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L14)
 
 ```doxygen
 @var xv::process::internal::send_signal
@@ -4297,7 +4162,7 @@ permission without delivering a signal.
 <a id="process-deliver-signals-5b4378940"></a>
 #### `xv::process::internal::deliver_signals`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L15)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L15)
 
 ```doxygen
 @var xv::process::internal::deliver_signals
@@ -4308,7 +4173,7 @@ before it returns to user mode.
 <a id="process-set-signal-disposition-128a7ca62"></a>
 #### `xv::process::internal::set_signal_disposition`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L16)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L16)
 
 ```doxygen
 @var xv::process::internal::set_signal_disposition
@@ -4319,7 +4184,7 @@ disposition or -1.
 <a id="process-post-terminal-interrupt-942b33015"></a>
 #### `xv::process::internal::post_terminal_interrupt`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L17)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L17)
 
 ```doxygen
 @var xv::process::internal::post_terminal_interrupt
@@ -4329,7 +4194,7 @@ disposition or -1.
 <a id="process-service-signal-notifications-8c766fa97"></a>
 #### `xv::process::internal::service_signal_notifications`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L18)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L18)
 
 ```doxygen
 @var xv::process::internal::service_signal_notifications
@@ -4340,7 +4205,7 @@ taken.
 <a id="process-detach-terminal-2159dde15"></a>
 #### `xv::process::internal::detach_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L19)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L19)
 
 ```doxygen
 @var xv::process::internal::detach_terminal
@@ -4350,7 +4215,7 @@ taken.
 <a id="process-pin-controlling-terminal-251da4119"></a>
 #### `xv::process::internal::pin_controlling_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L20)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L20)
 
 ```doxygen
 @var xv::process::internal::pin_controlling_terminal
@@ -4361,7 +4226,7 @@ terminal or when it cannot be pinned. Release a successful pin through the devic
 <a id="process-claim-terminal-0a528c025"></a>
 #### `xv::process::internal::claim_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L21)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L21)
 
 ```doxygen
 @var xv::process::internal::claim_terminal
@@ -4372,7 +4237,7 @@ negative error.
 <a id="process-terminal-foreground-fa500ab4a"></a>
 #### `xv::process::internal::terminal_foreground`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L22)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L22)
 
 ```doxygen
 @var xv::process::internal::terminal_foreground
@@ -4383,7 +4248,7 @@ error.
 <a id="process-set-terminal-foreground-7404cdce3"></a>
 #### `xv::process::internal::set_terminal_foreground`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L23)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L23)
 
 ```doxygen
 @var xv::process::internal::set_terminal_foreground
@@ -4394,7 +4259,7 @@ or a negative error.
 <a id="process-may-read-terminal-015c21b34"></a>
 #### `xv::process::internal::may_read_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L24)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L24)
 
 ```doxygen
 @var xv::process::internal::may_read_terminal
@@ -4405,7 +4270,7 @@ rules.
 <a id="process-get-process-group-2380cf40b"></a>
 #### `xv::process::internal::get_process_group`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L25)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L25)
 
 ```doxygen
 @var xv::process::internal::get_process_group
@@ -4415,7 +4280,7 @@ rules.
 <a id="process-set-process-group-d1ae9d254"></a>
 #### `xv::process::internal::set_process_group`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L26)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L26)
 
 ```doxygen
 @var xv::process::internal::set_process_group
@@ -4426,7 +4291,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-get-session-4d18decd5"></a>
 #### `xv::process::internal::get_session`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L27)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L27)
 
 ```doxygen
 @var xv::process::internal::get_session
@@ -4436,7 +4301,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-create-session-46f6c01ec"></a>
 #### `xv::process::internal::create_session`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L28)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L28)
 
 ```doxygen
 @var xv::process::internal::create_session
@@ -4446,7 +4311,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-wakeup-ff4cdd2e1"></a>
 #### `xv::process::internal::wakeup`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L29)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L29)
 
 ```doxygen
 @var xv::process::internal::wakeup
@@ -4456,7 +4321,7 @@ PID selects self and zero group selects the target PID.
 <a id="process-create-kernel-task-db246cec9"></a>
 #### `xv::process::internal::create_kernel_task`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L30)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L30)
 
 ```doxygen
 @var xv::process::internal::create_kernel_task
@@ -4467,7 +4332,7 @@ mode or accepts user signals.
 <a id="process-dump-794bb82be"></a>
 #### `xv::process::internal::dump`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L31)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L31)
 
 ```doxygen
 @var xv::process::internal::dump
@@ -4477,7 +4342,7 @@ mode or accepts user signals.
 <a id="process-snapshot-thread-after-6845c0469"></a>
 #### `xv::process::internal::snapshot_thread_after`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L32)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L32)
 
 ```doxygen
 @var xv::process::internal::snapshot_thread_after
@@ -4488,7 +4353,7 @@ Returns false at the end of the scan.
 <a id="process-snapshot-after-6297d336c"></a>
 #### `xv::process::internal::snapshot_after`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L33)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L33)
 
 ```doxygen
 @var xv::process::internal::snapshot_after
@@ -4499,7 +4364,7 @@ of the scan.
 <a id="process-inspect-exec-0a4c87895"></a>
 #### `xv::process::internal::inspect_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L34)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L34)
 
 ```doxygen
 @var xv::process::internal::inspect_exec
@@ -4510,18 +4375,18 @@ permissions. Returns whether the snapshot was copied.
 <a id="process-inspect-files-9263e8918"></a>
 #### `xv::process::internal::inspect_files`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L35)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L35)
 
 ```doxygen
 @var xv::process::internal::inspect_files
-@brief Copy up to capacity open-file summaries for the target PID, subject to inspector
-permissions. Returns the number copied or a negative error.
+@brief Visit open-file summaries for the target PID, subject to inspector permissions.
+Returns the descriptor count or a negative error. A null visitor only counts entries.
 ```
 
 <a id="process-prepare-exec-dc5975c08"></a>
 #### `xv::process::internal::prepare_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L36)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L36)
 
 ```doxygen
 @var xv::process::internal::prepare_exec
@@ -4532,7 +4397,7 @@ requires a matching finish_exec().
 <a id="process-finish-exec-dae2567c7"></a>
 #### `xv::process::internal::finish_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L37)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L37)
 
 ```doxygen
 @var xv::process::internal::finish_exec
@@ -4543,7 +4408,7 @@ worker performed exec.
 <a id="process-did-exec-053157f97"></a>
 #### `xv::process::internal::did_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/lifecycle_routes.inc#L38)
+[Source](../../../kernel/services/process/modules/manager/internal/routes.inc#L38)
 
 ```doxygen
 @var xv::process::internal::did_exec
@@ -4551,12 +4416,12 @@ worker performed exec.
 exec.
 ```
 
-### `modules/manager/internal/process_manager.cppm`
+### `modules/manager/process_manager.cppm`
 
 <a id="process-processmanager-baac89911"></a>
 #### `ProcessManager`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L18)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L18)
 
 ```doxygen
 @brief Coordinate descriptor lifetimes, thread groups, child waits and signal delivery.
@@ -4567,7 +4432,7 @@ through the manager partition, and assembly binds the requests to these methods.
 <a id="process-processmanager-a439b4c91"></a>
 #### `xv::process::ProcessManager::ProcessManager`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L22)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L22)
 
 ```doxygen
 @fn constexpr xv::process::ProcessManager::ProcessManager(ProcessStore &store, SchedulerRequests scheduler, WaitChannels &waits, ProcessGroups &groups)
@@ -4578,7 +4443,7 @@ channels and groups must outlive it.
 <a id="process-initialize-a979f4b6f"></a>
 #### `xv::process::ProcessManager::initialize`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L28)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L28)
 
 ```doxygen
 @fn void xv::process::ProcessManager::initialize()
@@ -4589,7 +4454,7 @@ the referenced services before calling this.
 <a id="process-create-initial-process-ccd123ba1"></a>
 #### `xv::process::ProcessManager::create_initial_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L29)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L29)
 
 ```doxygen
 @fn void xv::process::ProcessManager::create_initial_process()
@@ -4600,7 +4465,7 @@ initialize().
 <a id="process-create-kernel-task-1a38e57b6"></a>
 #### `xv::process::ProcessManager::create_kernel_task`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L30)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L30)
 
 ```doxygen
 @fn void xv::process::ProcessManager::create_kernel_task(const char *name, xv::routes::KernelWork work)
@@ -4612,7 +4477,7 @@ mode or accepts user signals.
 <a id="process-kernel-task-return-515405cb0"></a>
 #### `xv::process::ProcessManager::kernel_task_return`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L31)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L31)
 
 ```doxygen
 @fn static void xv::process::ProcessManager::kernel_task_return()
@@ -4622,7 +4487,7 @@ mode or accepts user signals.
 <a id="process-fork-process-704e1f146"></a>
 #### `xv::process::ProcessManager::fork_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L32)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L32)
 
 ```doxygen
 @fn int xv::process::ProcessManager::fork_process()
@@ -4634,7 +4499,7 @@ PID to the parent or a negative value on failure. The child resumes with zero.
 <a id="process-create-thread-a9be622e9"></a>
 #### `xv::process::ProcessManager::create_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L33)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L33)
 
 ```doxygen
 @fn long xv::process::ProcessManager::create_thread(unsigned long entry, unsigned long argument, unsigned long stack, unsigned long tls)
@@ -4646,7 +4511,7 @@ negative errno value.
 <a id="process-join-thread-0017f5477"></a>
 #### `xv::process::ProcessManager::join_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L35)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L35)
 
 ```doxygen
 @fn int xv::process::ProcessManager::join_thread(int tid, unsigned long result)
@@ -4658,7 +4523,7 @@ or a negative errno value. A failed copy leaves the target joinable.
 <a id="process-signal-thread-195bb0fc5"></a>
 #### `xv::process::ProcessManager::signal_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L36)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L36)
 
 ```doxygen
 @fn int xv::process::ProcessManager::signal_thread(int tid, int signal)
@@ -4670,7 +4535,7 @@ negative errno value.
 <a id="process-prepare-exec-fb9357fe8"></a>
 #### `xv::process::ProcessManager::prepare_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L37)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L37)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::prepare_exec()
@@ -4681,7 +4546,7 @@ requires a matching finish_exec().
 <a id="process-finish-exec-20a720e87"></a>
 #### `xv::process::ProcessManager::finish_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L38)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L38)
 
 ```doxygen
 @fn void xv::process::ProcessManager::finish_exec()
@@ -4692,7 +4557,7 @@ a worker performed exec.
 <a id="process-wait-word-d9848cd56"></a>
 #### `xv::process::ProcessManager::wait_word`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L39)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L39)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wait_word(unsigned long address, unsigned expected, unsigned long deadline = 0)
@@ -4704,7 +4569,7 @@ The deadline is absolute monotonic milliseconds, with zero meaning no timeout.
 <a id="process-wake-word-a4356860f"></a>
 #### `xv::process::ProcessManager::wake_word`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L40)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L40)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wake_word(unsigned long address, unsigned count)
@@ -4716,7 +4581,7 @@ thread group. Returns the number woken or a negative errno value.
 <a id="process-exit-thread-9393bcc89"></a>
 #### `xv::process::ProcessManager::exit_thread`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L41)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L41)
 
 ```doxygen
 @fn [[noreturn]] void xv::process::ProcessManager::exit_thread(unsigned long result)
@@ -4728,7 +4593,7 @@ exit.
 <a id="process-exit-process-05021a047"></a>
 #### `xv::process::ProcessManager::exit_process`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L43)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L43)
 
 ```doxygen
 @fn [[noreturn]] void xv::process::ProcessManager::exit_process(int status, int signal = 0)
@@ -4739,7 +4604,7 @@ This operation never returns.
 <a id="process-wait-73ee36950"></a>
 #### `xv::process::ProcessManager::wait`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L44)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L44)
 
 ```doxygen
 @fn int xv::process::ProcessManager::wait(unsigned long status_address)
@@ -4751,7 +4616,7 @@ Returns the child PID or -1.
 <a id="process-waitpid-312be1ad3"></a>
 #### `xv::process::ProcessManager::waitpid`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L45)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L45)
 
 ```doxygen
 @fn int xv::process::ProcessManager::waitpid(int pid, unsigned long address, int options)
@@ -4762,7 +4627,7 @@ WUNTRACED and WCONTINUED.
 <a id="process-kill-218e49f39"></a>
 #### `xv::process::ProcessManager::kill`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L46)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L46)
 
 ```doxygen
 @fn int xv::process::ProcessManager::kill(int pid)
@@ -4774,7 +4639,7 @@ Returns zero on success or -1 if no target can be killed.
 <a id="process-send-signal-c29ed4fb4"></a>
 #### `xv::process::ProcessManager::send_signal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L47)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L47)
 
 ```doxygen
 @fn int xv::process::ProcessManager::send_signal(int target, int signal)
@@ -4786,7 +4651,7 @@ and permission without delivering a signal.
 <a id="process-deliver-signals-5cd2ba7ef"></a>
 #### `xv::process::ProcessManager::deliver_signals`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L48)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L48)
 
 ```doxygen
 @fn void xv::process::ProcessManager::deliver_signals()
@@ -4798,7 +4663,7 @@ before it returns to user mode.
 <a id="process-set-signal-disposition-be2ead208"></a>
 #### `xv::process::ProcessManager::set_signal_disposition`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L49)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L49)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_signal_disposition(int signal, int action)
@@ -4810,7 +4675,7 @@ disposition or -1.
 <a id="process-post-terminal-interrupt-dd5f0e327"></a>
 #### `xv::process::ProcessManager::post_terminal_interrupt`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L50)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L50)
 
 ```doxygen
 @fn void xv::process::ProcessManager::post_terminal_interrupt(void *terminal, int signal)
@@ -4821,7 +4686,7 @@ disposition or -1.
 <a id="process-service-signal-notifications-879a39711"></a>
 #### `xv::process::ProcessManager::service_signal_notifications`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L51)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L51)
 
 ```doxygen
 @fn void xv::process::ProcessManager::service_signal_notifications()
@@ -4833,7 +4698,7 @@ taken.
 <a id="process-pin-controlling-terminal-9535f8267"></a>
 #### `xv::process::ProcessManager::pin_controlling_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L52)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L52)
 
 ```doxygen
 @fn void *xv::process::ProcessManager::pin_controlling_terminal()
@@ -4845,7 +4710,7 @@ terminal or when it cannot be pinned. Release a successful pin through the devic
 <a id="process-claim-terminal-51e4e61ed"></a>
 #### `xv::process::ProcessManager::claim_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L53)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L53)
 
 ```doxygen
 @fn int xv::process::ProcessManager::claim_terminal(void *terminal)
@@ -4857,7 +4722,7 @@ negative error.
 <a id="process-detach-terminal-c0ec69c83"></a>
 #### `xv::process::ProcessManager::detach_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L54)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L54)
 
 ```doxygen
 @fn void xv::process::ProcessManager::detach_terminal(void *terminal)
@@ -4868,7 +4733,7 @@ negative error.
 <a id="process-terminal-foreground-20ad3329d"></a>
 #### `xv::process::ProcessManager::terminal_foreground`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L55)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L55)
 
 ```doxygen
 @fn int xv::process::ProcessManager::terminal_foreground(void *terminal)
@@ -4880,7 +4745,7 @@ negative error.
 <a id="process-set-terminal-foreground-97bdd8185"></a>
 #### `xv::process::ProcessManager::set_terminal_foreground`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L56)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L56)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_terminal_foreground(void *terminal, int group)
@@ -4892,7 +4757,7 @@ zero or a negative error.
 <a id="process-may-read-terminal-c025e0be6"></a>
 #### `xv::process::ProcessManager::may_read_terminal`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L57)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L57)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::may_read_terminal(void *terminal)
@@ -4904,7 +4769,7 @@ rules.
 <a id="process-wakeup-d79dd0f31"></a>
 #### `xv::process::ProcessManager::wakeup`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L58)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L58)
 
 ```doxygen
 @fn void xv::process::ProcessManager::wakeup(void *channel)
@@ -4915,7 +4780,7 @@ rules.
 <a id="process-dump-d06dafabc"></a>
 #### `xv::process::ProcessManager::dump`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L59)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L59)
 
 ```doxygen
 @fn void xv::process::ProcessManager::dump()
@@ -4926,7 +4791,7 @@ rules.
 <a id="process-snapshot-after-a7d0637b3"></a>
 #### `xv::process::ProcessManager::snapshot_after`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L60)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L60)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::snapshot_after(int after, ProcessInfo &result)
@@ -4938,7 +4803,7 @@ end of the scan.
 <a id="process-snapshot-thread-after-891e81651"></a>
 #### `xv::process::ProcessManager::snapshot_thread_after`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L61)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L61)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::snapshot_thread_after(int after, int pid, ThreadInfo &result)
@@ -4950,7 +4815,7 @@ Returns false at the end of the scan.
 <a id="process-reclaim-inactive-mappings-389b0ff86"></a>
 #### `xv::process::ProcessManager::reclaim_inactive_mappings`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L62)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L62)
 
 ```doxygen
 @fn unsigned xv::process::ProcessManager::reclaim_inactive_mappings()
@@ -4962,10 +4827,10 @@ the accumulated number of pages reclaimed.
 <a id="process-inspect-files-8d647fbfd"></a>
 #### `xv::process::ProcessManager::inspect_files`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L63)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L63)
 
 ```doxygen
-@fn int xv::process::ProcessManager::inspect_files(int pid, xv::fs::FileInfo *entries, unsigned capacity, unsigned inspector = ~0U)
+@fn int xv::process::ProcessManager::inspect_files(int pid, xv::fs::DescriptorVisitor visitor, void *output, unsigned inspector = ~0U)
 @brief Copy up to capacity open-file summaries for the target PID, subject to inspector
 permissions. Returns the number copied or a negative error.
 @see xv::process::inspect_files()
@@ -4974,7 +4839,7 @@ permissions. Returns the number copied or a negative error.
 <a id="process-inspect-exec-c930b7eb3"></a>
 #### `xv::process::ProcessManager::inspect_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L64)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L64)
 
 ```doxygen
 @fn bool xv::process::ProcessManager::inspect_exec(int pid, ExecSnapshot::Field field, xv::fs::PageBuffer &result, unsigned inspector = ~0U)
@@ -4986,7 +4851,7 @@ permissions. Returns whether the snapshot was copied.
 <a id="process-get-process-group-3363ba3ab"></a>
 #### `xv::process::ProcessManager::get_process_group`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L65)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L65)
 
 ```doxygen
 @fn int xv::process::ProcessManager::get_process_group()
@@ -4997,7 +4862,7 @@ permissions. Returns whether the snapshot was copied.
 <a id="process-set-process-group-15fcec6f8"></a>
 #### `xv::process::ProcessManager::set_process_group`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L66)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L66)
 
 ```doxygen
 @fn int xv::process::ProcessManager::set_process_group(int pid, int group)
@@ -5009,7 +4874,7 @@ Zero PID selects self and zero group selects the target PID.
 <a id="process-get-session-0a06d401e"></a>
 #### `xv::process::ProcessManager::get_session`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L67)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L67)
 
 ```doxygen
 @fn int xv::process::ProcessManager::get_session(int pid)
@@ -5020,7 +4885,7 @@ Zero PID selects self and zero group selects the target PID.
 <a id="process-create-session-bfa1cda5f"></a>
 #### `xv::process::ProcessManager::create_session`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L68)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L68)
 
 ```doxygen
 @fn int xv::process::ProcessManager::create_session()
@@ -5032,7 +4897,7 @@ Zero PID selects self and zero group selects the target PID.
 <a id="process-did-exec-5a8c4f45d"></a>
 #### `xv::process::ProcessManager::did_exec`
 
-[Source](../../../kernel/services/process/modules/manager/internal/process_manager.cppm#L69)
+[Source](../../../kernel/services/process/modules/manager/process_manager.cppm#L69)
 
 ```doxygen
 @fn void xv::process::ProcessManager::did_exec(Process &process)
@@ -5045,7 +4910,7 @@ exec.
 <a id="process-token-71d90b4b1"></a>
 #### `xv::process::TaskRecordManager::token`
 
-[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L40)
+[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L37)
 
 ```doxygen
 @fn static Token xv::process::TaskRecordManager::token(const ProcessType &process)
@@ -5055,7 +4920,7 @@ exec.
 <a id="process-borrow-23384df10"></a>
 #### `xv::process::TaskRecordManager::borrow`
 
-[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L46)
+[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L43)
 
 ```doxygen
 @fn static Record *xv::process::TaskRecordManager::borrow(const ProcessType &process, Token wanted)
@@ -5065,7 +4930,7 @@ exec.
 <a id="process-of-89c0de5e6"></a>
 #### `xv::process::TaskRecordManager::of`
 
-[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L55)
+[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L51)
 
 ```doxygen
 @fn static Record &xv::process::TaskRecordManager::of(const ProcessType &process)
@@ -5075,11 +4940,11 @@ exec.
 <a id="process-attach-895ca7ae9"></a>
 #### `xv::process::TaskRecordManager::attach`
 
-[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L33)
+[Source](../../../kernel/services/process/modules/manager/records/bindings.cppm#L31)
 
 ```doxygen
-@fn static Token xv::process::TaskRecordManager::attach(TaskRecordBindings &bindings, Record &record)
-@brief Bind the manager record to an unpublished descriptor and issue its typed token. The record must outlive descriptor access.
+@fn static void xv::process::TaskRecordManager::attach(TaskRecordBindings &bindings, Record &record)
+@brief Bind a record in manager-owned storage before publishing the task. The record must outlive task access.
 ```
 
 ### `modules/manager/storage/paged_process_store.cppm`
@@ -5087,7 +4952,7 @@ exec.
 <a id="process-pagedprocessstore-8ee4f9be1"></a>
 #### `PagedProcessStore`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L21)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L26)
 
 ```doxygen
 @brief Slab-backed ProcessStore with a positive-ID index and stable nodes holding descriptors,
@@ -5097,7 +4962,7 @@ family records and reserved poll waits.
 <a id="process-pagedprocessstore-36d7dccfe"></a>
 #### `xv::process::PagedProcessStore::PagedProcessStore`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L25)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L30)
 
 ```doxygen
 @fn constexpr xv::process::PagedProcessStore::PagedProcessStore() = default
@@ -5107,7 +4972,7 @@ family records and reserved poll waits.
 <a id="process-name-e0c84c233"></a>
 #### `xv::process::PagedProcessStore::name`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L27)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L32)
 
 ```doxygen
 @fn const char *xv::process::PagedProcessStore::name() const override
@@ -5117,7 +4982,7 @@ family records and reserved poll waits.
 <a id="process-initialize-c6e57bdb3"></a>
 #### `xv::process::PagedProcessStore::initialize`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L32)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L37)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::initialize() override
@@ -5127,7 +4992,7 @@ family records and reserved poll waits.
 <a id="process-allocate-2089abdd7"></a>
 #### `xv::process::PagedProcessStore::allocate`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L33)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L38)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::allocate(int pid = 0) override
@@ -5138,7 +5003,7 @@ with its process lock held.
 <a id="process-allocate-kernel-execution-552705f57"></a>
 #### `xv::process::PagedProcessStore::allocate_kernel_execution`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L34)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L39)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::allocate_kernel_execution(int task_id) override
@@ -5149,7 +5014,7 @@ descriptor with its process lock held.
 <a id="process-release-567a0d992"></a>
 #### `xv::process::PagedProcessStore::release`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L35)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L40)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::release(Process *process) override
@@ -5160,7 +5025,7 @@ Consumes the caller-held process lock and invalidates the pointer.
 <a id="process-find-9ba4ab416"></a>
 #### `xv::process::PagedProcessStore::find`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L36)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L41)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find(ProcessPredicate &predicate) override
@@ -5171,7 +5036,7 @@ nullptr. The caller releases the returned lock.
 <a id="process-find-pid-6dab1bac2"></a>
 #### `xv::process::PagedProcessStore::find_pid`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L37)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L42)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find_pid(int pid) override
@@ -5182,7 +5047,7 @@ lock held or nullptr.
 <a id="process-visit-ad9f10df4"></a>
 #### `xv::process::PagedProcessStore::visit`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L39)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L44)
 
 ```doxygen
 @fn void xv::process::PagedProcessStore::visit(ProcessVisitor &visitor) override
@@ -5193,7 +5058,7 @@ descriptor locks held. The visitor may not sleep or reenter storage.
 <a id="process-family-record-e13dd12b1"></a>
 #### `xv::process::PagedProcessStore::family_record`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L40)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L45)
 
 ```doxygen
 @fn FamilyRecord &xv::process::PagedProcessStore::family_record(Process &process) override
@@ -5204,7 +5069,7 @@ manager's locking rules.
 <a id="process-count-2a13dc253"></a>
 #### `xv::process::PagedProcessStore::count`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L41)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L46)
 
 ```doxygen
 @fn unsigned long xv::process::PagedProcessStore::count() const override
@@ -5214,7 +5079,7 @@ manager's locking rules.
 <a id="process-find_token-57a41bc4e"></a>
 #### `xv::process::PagedProcessStore::find_token`
 
-[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L38)
+[Source](../../../kernel/services/process/modules/manager/storage/paged_process_store.cppm#L43)
 
 ```doxygen
 @fn Process *xv::process::PagedProcessStore::find_token(ProcessToken token) override
@@ -5516,29 +5381,19 @@ manager's locking rules.
 ```
 
 <a id="process-construct-4c5b85380"></a>
-#### `xv::process::ProcessStore::construct`
+#### `xv::process::ProcessStore::prepare`
 
 [Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L57)
 
 ```doxygen
-@fn static Process *xv::process::ProcessStore::construct(void *storage, int pid, TaskRecordBindings &records)
-@brief Construct a descriptor in aligned storage using its already prepared record bindings.
-```
-
-<a id="process-storage-node-523816f83"></a>
-#### `xv::process::ProcessStore::storage_node`
-
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L58)
-
-```doxygen
-@fn static void *xv::process::ProcessStore::storage_node(const Process &process)
-@brief Return the opaque backing-node pointer for a live descriptor.
+@fn static void xv::process::ProcessStore::prepare(Process &process, ProcessToken token)
+@brief Initialize task identity and initial lifecycle state, and leave the process lock held.
 ```
 
 <a id="process-has-pid-8bc24c83f"></a>
 #### `xv::process::ProcessStore::has_pid`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L59)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L58)
 
 ```doxygen
 @fn static bool xv::process::ProcessStore::has_pid(const Process &process, int pid)
@@ -5546,20 +5401,19 @@ manager's locking rules.
 ```
 
 <a id="process-destroy-abc54eb99"></a>
-#### `xv::process::ProcessStore::destroy`
+#### `xv::process::ProcessStore::destroy_scheduling_task`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L60)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L59)
 
 ```doxygen
-@fn static void xv::process::ProcessStore::destroy(Process &process)
-@brief Destroy the scheduler task and descriptor after retirement. The storage implementation
-releases the backing memory.
+@fn static void xv::process::ProcessStore::destroy_scheduling_task(Process &process)
+@brief Destroy the scheduler task after retirement. Process storage destroys the descriptor and records.
 ```
 
 <a id="process-lock-585196951"></a>
 #### `xv::process::ProcessStore::lock`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L61)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L60)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::lock(Process &process)
@@ -5569,7 +5423,7 @@ releases the backing memory.
 <a id="process-unlock-334f22830"></a>
 #### `xv::process::ProcessStore::unlock`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L62)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L61)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::unlock(Process &process)
@@ -5579,7 +5433,7 @@ releases the backing memory.
 <a id="process-retire-b77d31037"></a>
 #### `xv::process::ProcessStore::retire`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L63)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L62)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::retire(Process &process, const FamilyRecord &family)
@@ -5590,7 +5444,7 @@ Mark the descriptor unused and release the process lock.
 <a id="process-registered-6b8178849"></a>
 #### `xv::process::ProcessStore::registered`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L64)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L63)
 
 ```doxygen
 @fn static bool xv::process::ProcessStore::registered(const Process &process)
@@ -5600,7 +5454,7 @@ Mark the descriptor unused and release the process lock.
 <a id="process-set-stack-48e2d8e1b"></a>
 #### `xv::process::ProcessStore::set_stack`
 
-[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L65)
+[Source](../../../kernel/services/process/modules/manager/storage/process_store.cppm#L64)
 
 ```doxygen
 @fn static void xv::process::ProcessStore::set_stack(Process &process, unsigned long address)
@@ -5780,12 +5634,12 @@ timestamp.
 
 ## Signals
 
-### `modules/signals/internal/pending.cppm`
+### `modules/signals/pending.cppm`
 
 <a id="process-supported-signal-d5bd4c0fd"></a>
 #### `xv::process::supported_signal`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L9)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L9)
 
 ```doxygen
 @fn inline constexpr bool xv::process::supported_signal(int signal)
@@ -5795,7 +5649,7 @@ timestamp.
 <a id="process-pendingsignals-c884d0f7d"></a>
 #### `PendingSignals`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L20)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L20)
 
 ```doxygen
 @brief Per-thread pending state and optionally shared group dispositions.
@@ -5806,7 +5660,7 @@ table lock, and atomic access publishes status to wakeup probes.
 <a id="process-supportedmask-2066e0776"></a>
 #### `SupportedMask`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L24)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L24)
 
 ```doxygen
 @brief Mask of standard signals supported by this kernel.
@@ -5815,7 +5669,7 @@ table lock, and atomic access publishes status to wakeup probes.
 <a id="process-unmaskable-6e8690962"></a>
 #### `Unmaskable`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L29)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L29)
 
 ```doxygen
 @brief Signals that remain deliverable through any blocked mask.
@@ -5824,7 +5678,7 @@ table lock, and atomic access publishes status to wakeup probes.
 <a id="process-action-931cc7ed2"></a>
 #### `Action`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L31)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L31)
 
 ```doxygen
 @brief User handler address, mask, behavior flags and return trampoline for one signal.
@@ -5833,7 +5687,7 @@ table lock, and atomic access publishes status to wakeup probes.
 <a id="process-dispositions-bf00bc941"></a>
 #### `Dispositions`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L39)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L39)
 
 ```doxygen
 @brief Shared group action table, pending group bits and active thread membership protected by
@@ -5843,7 +5697,7 @@ its lock.
 <a id="process-pendingsignals-3cdf34316"></a>
 #### `xv::process::PendingSignals::PendingSignals`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L49)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L49)
 
 ```doxygen
 @fn constexpr xv::process::PendingSignals::PendingSignals() = default
@@ -5853,7 +5707,7 @@ its lock.
 <a id="process-post-3839882af"></a>
 #### `xv::process::PendingSignals::post`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L53)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L53)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::post(int signal)
@@ -5864,7 +5718,7 @@ coalesce, and stop and continue postings discard conflicting pending bits.
 <a id="process-pending-1c5d2e0bc"></a>
 #### `xv::process::PendingSignals::pending`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L84)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L84)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::pending() const
@@ -5875,7 +5729,7 @@ includes blocked pending bits.
 <a id="process-post-process-8d1e74f3f"></a>
 #### `xv::process::PendingSignals::post_process`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L90)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L90)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::post_process(int signal, bool queue = true)
@@ -5886,7 +5740,7 @@ pending signal bit while still applying job-control effects.
 <a id="process-process-pending-ff41764a5"></a>
 #### `xv::process::PendingSignals::process_pending`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L141)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L141)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::process_pending() const
@@ -5896,7 +5750,7 @@ pending signal bit while still applying job-control effects.
 <a id="process-group-stop-signal-4c7cbd80a"></a>
 #### `xv::process::PendingSignals::group_stop_signal`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L146)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L146)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::group_stop_signal() const
@@ -5906,7 +5760,7 @@ pending signal bit while still applying job-control effects.
 <a id="process-request-group-stop-a7691f4b0"></a>
 #### `xv::process::PendingSignals::request_group_stop`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L151)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L151)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::request_group_stop(int signal)
@@ -5917,7 +5771,7 @@ already pending.
 <a id="process-deactivate-df782928e"></a>
 #### `xv::process::PendingSignals::deactivate`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L167)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L167)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::deactivate()
@@ -5928,7 +5782,7 @@ undelivered process signals. Returns whether any were requeued.
 <a id="process-clear-resume-0b0285a19"></a>
 #### `xv::process::PendingSignals::clear_resume`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L181)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L181)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::clear_resume()
@@ -5938,7 +5792,7 @@ undelivered process signals. Returns whether any were requeued.
 <a id="process-disposition-c751b18ad"></a>
 #### `xv::process::PendingSignals::disposition`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L187)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L187)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::disposition(int signal, int action)
@@ -5949,7 +5803,7 @@ undelivered process signals. Returns whether any were requeued.
 <a id="process-inherit-dispositions-4b1108956"></a>
 #### `xv::process::PendingSignals::inherit_dispositions`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L201)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L201)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::inherit_dispositions(const PendingSignals &parent)
@@ -5960,7 +5814,7 @@ Pending signals are not inherited.
 <a id="process-share-dispositions-c11af2c34"></a>
 #### `xv::process::PendingSignals::share_dispositions`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L224)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L224)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::share_dispositions(PendingSignals &parent)
@@ -5971,7 +5825,7 @@ table owner must remain live until shared members detach.
 <a id="process-mask-bca6682ea"></a>
 #### `xv::process::PendingSignals::mask`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L246)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L246)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::mask() const
@@ -5981,7 +5835,7 @@ table owner must remain live until shared members detach.
 <a id="process-handled-7f27e7644"></a>
 #### `xv::process::PendingSignals::handled`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L251)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L251)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::handled() const
@@ -5991,7 +5845,7 @@ table owner must remain live until shared members detach.
 <a id="process-set-mask-87934800e"></a>
 #### `xv::process::PendingSignals::set_mask`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L256)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L256)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::set_mask(unsigned value)
@@ -6001,7 +5855,7 @@ table owner must remain live until shared members detach.
 <a id="process-deliverable-70624b4a7"></a>
 #### `xv::process::PendingSignals::deliverable`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L261)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L261)
 
 ```doxygen
 @fn inline unsigned xv::process::PendingSignals::deliverable() const
@@ -6011,7 +5865,7 @@ table owner must remain live until shared members detach.
 <a id="process-interrupting-2093b0e2a"></a>
 #### `xv::process::PendingSignals::interrupting`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L266)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L266)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::interrupting() const
@@ -6022,7 +5876,7 @@ The check can claim eligible group bits.
 <a id="process-caught-signal-13c560e36"></a>
 #### `xv::process::PendingSignals::caught_signal`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L271)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L271)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::caught_signal() const
@@ -6033,7 +5887,7 @@ eligible group bits without consuming delivery.
 <a id="process-continuing-d5d3c22e5"></a>
 #### `xv::process::PendingSignals::continuing`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L280)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L280)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::continuing() const
@@ -6044,7 +5898,7 @@ resume.
 <a id="process-consume-cfc6c9356"></a>
 #### `xv::process::PendingSignals::consume`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L286)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L286)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::consume(int signal)
@@ -6054,7 +5908,7 @@ resume.
 <a id="process-action-428d0d7de"></a>
 #### `xv::process::PendingSignals::action`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L293)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L293)
 
 ```doxygen
 @fn inline Action xv::process::PendingSignals::action(int signal, unsigned long *generation = nullptr) const
@@ -6065,7 +5919,7 @@ generation for conditional updates.
 <a id="process-set-action-9e423b329"></a>
 #### `xv::process::PendingSignals::set_action`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L304)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L304)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::set_action(int signal, Action value)
@@ -6076,7 +5930,7 @@ restrictions before using this operation.
 <a id="process-set-action-if-6cc5e4813"></a>
 #### `xv::process::PendingSignals::set_action_if`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L310)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L310)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::set_action_if(int signal, Action value, unsigned long generation)
@@ -6087,7 +5941,7 @@ Returns false on a conflicting update.
 <a id="process-take-handler-869b6f7c2"></a>
 #### `xv::process::PendingSignals::take_handler`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L322)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L322)
 
 ```doxygen
 @fn inline bool xv::process::PendingSignals::take_handler(int &signal, Action &action)
@@ -6098,7 +5952,7 @@ available. A one-shot action is reset under the same lock.
 <a id="process-on-exec-34fb7bba7"></a>
 #### `xv::process::PendingSignals::on_exec`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L343)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L343)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::on_exec()
@@ -6109,7 +5963,7 @@ dispositions remain in effect.
 <a id="process-terminating-signal-1bb8ba436"></a>
 #### `xv::process::PendingSignals::terminating_signal`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L357)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L357)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::terminating_signal() const
@@ -6120,7 +5974,7 @@ bits.
 <a id="process-stopmask-19c57f020"></a>
 #### `StopMask`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L402)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L402)
 
 ```doxygen
 @brief Signal numbers participating in the job-control stop protocol.
@@ -6129,7 +5983,7 @@ bits.
 <a id="process-stopping-signal-c63f06a8a"></a>
 #### `xv::process::PendingSignals::stopping_signal`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L405)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L405)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::stopping_signal() const
@@ -6140,7 +5994,7 @@ can claim eligible group bits.
 <a id="process-consume-continue-f50c332af"></a>
 #### `xv::process::PendingSignals::consume_continue`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L430)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L430)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::consume_continue()
@@ -6150,7 +6004,7 @@ can claim eligible group bits.
 <a id="process-take-stop-b8ca66284"></a>
 #### `xv::process::PendingSignals::take_stop`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L436)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L436)
 
 ```doxygen
 @fn inline int xv::process::PendingSignals::take_stop()
@@ -6161,10 +6015,432 @@ when neither exists.
 <a id="process-reset-4c52dda8d"></a>
 #### `xv::process::PendingSignals::reset`
 
-[Source](../../../kernel/services/process/modules/signals/internal/pending.cppm#L467)
+[Source](../../../kernel/services/process/modules/signals/pending.cppm#L467)
 
 ```doxygen
 @fn inline void xv::process::PendingSignals::reset()
 @brief Detach from shared dispositions and clear local signal state before publication or
 after retirement. Shared-table owners may reset only after their members have detached.
+```
+
+## Task record operations
+
+<a id="process-manager-process-id-9c3920097"></a>
+#### `xv::process::internal::process_id`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L31)
+
+```doxygen
+@fn int xv::process::internal::process_id(const Process &process)
+@brief Return the thread-group PID, falling back to a valid thread ID before group setup.
+```
+
+<a id="process-manager-group-leader-f0b6ecf25"></a>
+#### `xv::process::internal::group_leader`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L32)
+
+```doxygen
+@fn Process & xv::process::internal::group_leader(Process &process)
+@brief Borrow the current thread-group leader, or the task itself before group setup.
+```
+
+<a id="process-manager-threaded-group-cedc85a7e"></a>
+#### `xv::process::internal::threaded_group`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L33)
+
+```doxygen
+@fn bool xv::process::internal::threaded_group(const Process &process)
+@brief Read whether the group entered threaded mode with acquire ordering.
+```
+
+<a id="process-manager-group-exit-requested-072335b9d"></a>
+#### `xv::process::internal::group_exit_requested`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L34)
+
+```doxygen
+@fn bool xv::process::internal::group_exit_requested(const Process &process)
+@brief Check whether a group exit request has been published with acquire ordering.
+```
+
+<a id="process-manager-exec-stopped-a5be22c78"></a>
+#### `xv::process::internal::exec_stopped`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L35)
+
+```doxygen
+@fn bool xv::process::internal::exec_stopped(const Process &process)
+@brief Check whether another thread owns the thread-group exec operation.
+```
+
+<a id="process-manager-request-group-exit-3b1f02465"></a>
+#### `xv::process::internal::request_group_exit`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L36)
+
+```doxygen
+@fn void xv::process::internal::request_group_exit(Process &process, int status, int signal)
+@brief Publish the threaded group exit status and signal. The first request wins.
+```
+
+<a id="process-manager-user-address-space-d3da3b820"></a>
+#### `xv::process::internal::user_address_space`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L39)
+
+```doxygen
+@fn xv::memory::AddressSpace * xv::process::internal::user_address_space(const Process &process)
+@brief Borrow the user address space, returning null before the resources exist.
+```
+
+<a id="process-manager-credential-snapshot-05fb55fe3"></a>
+#### `xv::process::internal::credential_snapshot`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L40)
+
+```doxygen
+@fn xv::process_abi::CredentialState xv::process::internal::credential_snapshot(const Process &process)
+@brief Read a value snapshot of the credentials, defaulting before the resources exist.
+```
+
+<a id="process-manager-file-context-2278f7771"></a>
+#### `xv::process::internal::file_context`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L47)
+
+```doxygen
+@fn xv::fs::ProcessFiles & xv::process::internal::file_context(Process &process)
+@brief Borrow the filesystem-owned file context of an initialized process.
+```
+
+<a id="process-manager-mark-filesystem-worker-b8f7cd473"></a>
+#### `xv::process::internal::mark_filesystem_worker`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L50)
+
+```doxygen
+@fn void xv::process::internal::mark_filesystem_worker(Process &process)
+@brief Mark the task as performing filesystem work.
+```
+
+<a id="process-manager-filesystem-worker-dae22dc9d"></a>
+#### `xv::process::internal::filesystem_worker`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L51)
+
+```doxygen
+@fn bool xv::process::internal::filesystem_worker(const Process &process)
+@brief Read the filesystem-work marker for the task.
+```
+
+<a id="process-manager-scheduling-task-0c138db3f"></a>
+#### `xv::process::internal::scheduling_task`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L53)
+
+```doxygen
+@fn xv::scheduling::Task * xv::process::internal::scheduling_task(const Process &process)
+@brief Borrow the scheduler task while the caller protects its lifetime.
+```
+
+<a id="process-manager-kernel-stack-cf3a05a36"></a>
+#### `xv::process::internal::kernel_stack`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L54)
+
+```doxygen
+@fn unsigned long xv::process::internal::kernel_stack(const Process &process)
+@brief Return the base virtual address of the task kernel stack.
+```
+
+<a id="process-manager-trap-frame-address-294198110"></a>
+#### `xv::process::internal::trap_frame_address`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L55)
+
+```doxygen
+@fn unsigned long xv::process::internal::trap_frame_address(const Process &process)
+@brief Return the user-mapped trap-frame address for the current thread slot.
+```
+
+<a id="process-manager-registers-5bb49da24"></a>
+#### `xv::process::internal::registers`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L56)
+
+```doxygen
+@fn TrapFrame * xv::process::internal::registers(Process &process)
+@brief Borrow the trap frame. Register updates follow execution locking rules.
+```
+
+<a id="process-manager-switch-context-2581914e1"></a>
+#### `xv::process::internal::switch_context`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L57)
+
+```doxygen
+@fn Context & xv::process::internal::switch_context(Process &process)
+@brief Borrow the saved kernel context for switching while holding the task lock.
+```
+
+<a id="process-manager-begin-cpu-accounting-b1048dc56"></a>
+#### `xv::process::internal::begin_cpu_accounting`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L58)
+
+```doxygen
+@fn void xv::process::internal::begin_cpu_accounting(Process &process, unsigned long ticks)
+@brief Record dispatch start ticks while the caller holds the task lock.
+```
+
+<a id="process-manager-end-cpu-accounting-7de4a0f4c"></a>
+#### `xv::process::internal::end_cpu_accounting`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L59)
+
+```doxygen
+@fn void xv::process::internal::end_cpu_accounting(Process &process, unsigned long ticks)
+@brief Accumulate elapsed dispatch ticks and clear the recorded start.
+```
+
+<a id="process-manager-create-process-image-247ff370a"></a>
+#### `xv::process::internal::create_process_image`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L60)
+
+```doxygen
+@fn bool xv::process::internal::create_process_image(Process &process, xv::memory::AddressSpace &image, bool describe)
+@brief Ask the memory service to build an image for the thread trap frame and user-info page.
+```
+
+<a id="process-manager-reset-exec-signals-217bcd6b4"></a>
+#### `xv::process::internal::reset_exec_signals`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L61)
+
+```doxygen
+@fn void xv::process::internal::reset_exec_signals(Process &process)
+@brief Reset signal dispositions and obsolete signal-frame state at exec commit.
+```
+
+<a id="process-manager-save-exec-snapshot-e18ebe484"></a>
+#### `xv::process::internal::save_exec_snapshot`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L62)
+
+```doxygen
+@fn void xv::process::internal::save_exec_snapshot(Process &process, ExecSnapshot &snapshot)
+@brief Exchange the exec snapshot while the caller holds the task lock.
+```
+
+<a id="process-manager-is-killed-328d5142e"></a>
+#### `xv::process::internal::SignalOperations::is_killed`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L67)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::is_killed(const Process &process)
+@brief Check termination, exec stop and signal interruption under the task lock. Record caught syscall interruptions.
+```
+
+<a id="process-manager-request-kill-4707470af"></a>
+#### `xv::process::internal::SignalOperations::request_kill`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L68)
+
+```doxygen
+@fn void xv::process::internal::SignalOperations::request_kill(Process &process)
+@brief Set the kill marker while holding the task lock.
+```
+
+<a id="process-manager-termination-status-527578a97"></a>
+#### `xv::process::internal::SignalOperations::termination_status`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L69)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::termination_status(const Process &process, int *signal)
+@brief Derive the termination status from the group exit request or pending fatal signal and optionally report its number.
+```
+
+<a id="process-manager-stop-requested-d72e399f2"></a>
+#### `xv::process::internal::SignalOperations::stop_requested`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L70)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::stop_requested(const Process &process)
+@brief Check for a pending signal that stops the task.
+```
+
+<a id="process-manager-action-9198ae537"></a>
+#### `xv::process::internal::SignalOperations::action`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L71)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::action(Process &process, int signal, unsigned long address, unsigned long old, unsigned long restorer)
+@brief Read or update a signal disposition. Interpret user addresses in the caller address space.
+```
+
+<a id="process-manager-mask-090d90c4a"></a>
+#### `xv::process::internal::SignalOperations::mask`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L73)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::mask(Process &process, int how, unsigned long address, unsigned long old)
+@brief Read or update the thread signal mask.
+```
+
+<a id="process-manager-pending-7c4175663"></a>
+#### `xv::process::internal::SignalOperations::pending`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L74)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::pending(Process &process, unsigned long address)
+@brief Copy the masked set of pending signals to user space.
+```
+
+<a id="process-manager-suspend-011dc3a3c"></a>
+#### `xv::process::internal::SignalOperations::suspend`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L75)
+
+```doxygen
+@fn int xv::process::internal::SignalOperations::suspend(Process &process, unsigned long address)
+@brief Temporarily replace the mask and wait for a catchable signal.
+```
+
+<a id="process-manager-enter-handler-bf25578da"></a>
+#### `xv::process::internal::SignalOperations::enter_handler`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L76)
+
+```doxygen
+@fn bool xv::process::internal::SignalOperations::enter_handler(Process &process)
+@brief Build a user signal frame for pending delivery. Return normally if there is no handler to enter.
+```
+
+<a id="process-manager-return-from-handler-24c31250b"></a>
+#### `xv::process::internal::SignalOperations::return_from_handler`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L77)
+
+```doxygen
+@fn unsigned long xv::process::internal::SignalOperations::return_from_handler(Process &process)
+@brief Validate and restore the most recent user signal frame, or return an error if it is invalid.
+```
+
+<a id="process-manager-begin-system-call-36f402660"></a>
+#### `xv::process::internal::SignalOperations::begin_system_call`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L78)
+
+```doxygen
+@fn void xv::process::internal::SignalOperations::begin_system_call(Process &process)
+@brief Clear the signal interruption marker for the new system call.
+```
+
+<a id="process-manager-finish-system-call-01d900cb5"></a>
+#### `xv::process::internal::SignalOperations::finish_system_call`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L79)
+
+```doxygen
+@fn long xv::process::internal::SignalOperations::finish_system_call(Process &process, unsigned flags, unsigned long argument, long result)
+@brief Release file pins and resolve the syscall result, interruption, or restart.
+```
+
+<a id="process-manager-address-space-c59390bb7"></a>
+#### `xv::process::internal::address_space`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L38)
+
+```doxygen
+@fn xv::memory::AddressSpace &xv::process::internal::address_space(const Process &process)
+@brief Borrow the user address space of an initialized task for memory service requests.
+```
+
+<a id="process-manager-inherit-credentials-825a068b4"></a>
+#### `xv::process::internal::inherit_credentials`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L41)
+
+```doxygen
+@fn void xv::process::internal::inherit_credentials(Process &child, const Process &parent)
+@brief Copy the parent credential snapshot to the new task before publication.
+```
+
+<a id="process-manager-apply-exec-credentials-33ad43e20"></a>
+#### `xv::process::internal::apply_exec_credentials`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L42)
+
+```doxygen
+@fn void xv::process::internal::apply_exec_credentials(Process &process, unsigned uid, unsigned gid, unsigned mode)
+@brief Update effective and saved IDs from the committed executable owner, group and mode.
+```
+
+<a id="process-manager-set-credential-uid-ca8f7d937"></a>
+#### `xv::process::internal::set_credential_uid`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L43)
+
+```doxygen
+@fn int xv::process::internal::set_credential_uid(Process &process, unsigned value, bool effective_only)
+@brief Set the user ID under credential policy, optionally changing only the effective UID.
+```
+
+<a id="process-manager-set-credential-gid-a9278395e"></a>
+#### `xv::process::internal::set_credential_gid`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L44)
+
+```doxygen
+@fn int xv::process::internal::set_credential_gid(Process &process, unsigned value, bool effective_only)
+@brief Set the group ID under credential policy, optionally changing only the effective GID.
+```
+
+<a id="process-manager-set-credential-groups-d1c15251c"></a>
+#### `xv::process::internal::set_credential_groups`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L45)
+
+```doxygen
+@fn int xv::process::internal::set_credential_groups(Process &process, const unsigned *groups, unsigned count)
+@brief Replace the supplementary group list under credential policy.
+```
+
+<a id="process-manager-set-creation-mask-a97e8733e"></a>
+#### `xv::process::internal::set_creation_mask`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L46)
+
+```doxygen
+@fn unsigned xv::process::internal::set_creation_mask(Process &process, unsigned mask)
+@brief Change the file creation mask and return the prior mask.
+```
+
+<a id="process-manager-pin-file-1823b581f"></a>
+#### `xv::process::internal::pin_file`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L48)
+
+```doxygen
+@fn xv::fs::File *xv::process::internal::pin_file(Process &process, int descriptor)
+@brief Borrow a file for the system call, keeping it live if another thread closes the descriptor.
+```
+
+<a id="process-manager-clear-file-pins-101367341"></a>
+#### `xv::process::internal::clear_file_pins`
+
+[Source](../../../kernel/services/process/modules/manager/internal/api.cppm#L49)
+
+```doxygen
+@fn void xv::process::internal::clear_file_pins(Process &process)
+@brief Release the file references pinned for the task operation.
 ```

@@ -1,5 +1,5 @@
 function(xv_add_trap_modules target)
-  set(module_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/lower/traps")
+  set(module_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/traps")
   target_sources(${target} PRIVATE
     FILE_SET trap_modules TYPE CXX_MODULES
     BASE_DIRS "${module_root}"

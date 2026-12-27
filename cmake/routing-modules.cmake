@@ -10,14 +10,17 @@ function(xv_add_message_router target)
 endfunction()
 
 function(xv_add_bus_interfaces target)
+  get_property(added TARGET ${target} PROPERTY XV_BUS_INTERFACES)
+  if(added)
+    return()
+  endif()
+  set_property(TARGET ${target} PROPERTY XV_BUS_INTERFACES ON)
   xv_add_message_router(${target})
   set(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/routing")
   target_sources(${target} PRIVATE FILE_SET route_interfaces TYPE CXX_MODULES
     BASE_DIRS "${root}"
     FILES
-      "${root}/boundary/upper/routes.cppm"
-      "${root}/boundary/lower/lower_messages.cppm"
-      "${root}/modules/bridge/layer_bridge.cppm")
+      "${root}/boundary/routes.cppm")
 endfunction()
 
 function(xv_add_route_interfaces target)

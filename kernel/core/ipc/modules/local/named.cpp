@@ -2,6 +2,7 @@ module;
 #include "kernel/io/filesystem_types.h"
 #include "kernel/services/network/boundary/abi/socket.h"
 #include "kernel/io/posix_errno.h"
+#include "kernel/io/characters.h"
 #include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "kernel/core/support/placement_new.hpp"
@@ -47,6 +48,12 @@ public:
     operation_.init_single_waiter("Unix socket setup");
   }
 
+  ~NamedSocket()
+  {
+    xv::routes::characters_release.send(local_path_);
+    xv::routes::characters_release.send(peer_path_);
+  }
+
   xv::io::Capability *
   capability(xv::io::CapabilityId id) override {
     return id == LocalSocket::Id ? static_cast<LocalSocket *>(this) : nullptr;
@@ -78,7 +85,7 @@ public:
     {
       return -ENOTCONN;
     }
-    xv::runtime::copy_fixed(path, peer ? peer_path_ : local_path_, PathBytes);
+    xv::runtime::copy_fixed(path, xv::routes::characters_view.send(peer ? peer_path_ : local_path_, 0).data, PathBytes);
     return 0;
   }
 
@@ -183,7 +190,7 @@ private:
   unsigned head_ = 0, count_ = 0, backlog_ = 1;
   bool listening_ = false, closed_ = false;
   const int type_;
-  char local_path_[PathBytes]{}, peer_path_[PathBytes]{};
+  xv::characters::Handle local_path_ = nullptr, peer_path_ = nullptr;
 };
 
 static_assert(sizeof(NamedSocket) <= 4096);
@@ -196,7 +203,7 @@ NamedSocket::wait_locked() {
   }
   bool failed;
   {
-    xv::routes::ScopedPollWait<> waiter;
+    xv::routes::ScopedPollWait waiter;
     waiter.watch(this);
     failed = waiter.failed();
     state_.release();
@@ -246,9 +253,13 @@ NamedSocket::bind_path(const char *path) {
   {
     return -EACCES;
   }
+  xv::characters::Handle label;
+  if (xv::routes::characters_copy_bytes.send(path, PathBytes, label) != xv::characters::Status::Ok)
+    return -ENOMEM;
   auto *node = xv::routes::fs_vfs_create.send(const_cast<char *>(path), T_SOCKET, 0, 0, false);
   if (!node)
   {
+    xv::routes::characters_release.send(label);
     // A competing bind may have won while the backend serialized creation.
     existing = xv::routes::fs_vfs_lookup_checked.send(path, error, false);
     if (existing)
@@ -262,7 +273,7 @@ NamedSocket::bind_path(const char *path) {
   names_lock.acquire();
   state_.acquire();
   bound_ = node;
-  xv::runtime::copy_fixed(local_path_, path, sizeof(local_path_));
+  local_path_ = label;
   next_ = names;
   names = this;
   state_.release();
@@ -359,7 +370,7 @@ NamedSocket::enqueue(NamedSocket *child, bool nonblocking) {
   }
   if (!error)
   {
-    xv::runtime::copy_fixed(child->local_path_, local_path_, PathBytes);
+    child->local_path_ = xv::routes::characters_retain.send(local_path_);
     pending_[(head_ + count_) % Backlog] = child;
     ++count_;
     xv::routes::process_wakeup.send(this);
@@ -417,7 +428,7 @@ NamedSocket::connect_path(const char *path, bool nonblocking) {
     return -ENOMEM;
   }
   child->inner_ = endpoints[1];
-  xv::runtime::copy_fixed(child->peer_path_, local_path_, PathBytes);
+  child->peer_path_ = xv::routes::characters_retain.send(local_path_);
   // Pending transports are reachable through the listener File. The existing
   // SCM_RIGHTS collector follows that edge, including across other listeners;
   // a pending connection is not an unconditional GC root.
@@ -428,7 +439,7 @@ NamedSocket::connect_path(const char *path, bool nonblocking) {
   if (!error)
   {
     state_.acquire();
-    xv::runtime::copy_fixed(peer_path_, listener->local_path_, PathBytes);
+    peer_path_ = xv::routes::characters_retain.send(listener->local_path_);
     __atomic_store_n(&inner_, endpoints[0], __ATOMIC_RELEASE);
     state_.release();
     xv::routes::process_wakeup.send(this);

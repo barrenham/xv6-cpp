@@ -10,7 +10,7 @@ int poll(struct pollfd *fds, int count, int timeout_ms);
 `events` 指定 POLLIN/POLLOUT；`revents` 返回就绪事件。POLLERR、POLLHUP、
 POLLNVAL 无需请求也会返回。返回值是 revents 非零的数组元素数量，同一 fd
 出现两次会分别计数。负 fd 被忽略且 revents 清零；未打开的非负 fd 返回
-POLLNVAL。未知请求位忽略。count 限制为 0..NOFILE，count=0 允许空指针。
+POLLNVAL。未知请求位忽略。count 为非负整数，count=0 允许空指针。较大的描述符数组按需分段分配存储。
 
 超时为 0 时只检查一次；负数无限等待；正数以毫秒计算绝对截止时间。
 计时来自 QEMU virt 的 10MHz timebase，等待由现有时钟唤醒，所以超时向后
@@ -87,7 +87,7 @@ sys_poll 显式保留被查询的 File 引用，防止端点和通道在等待�
 PollWait 的析构先于文件引用释放，避免对象已销毁而等待项仍引用其通道。
 
 线程共享 FD 表，但每个 poll 调用在表锁内保留进入时捕获的文件对象，
-并发 close/复用不会改变本次查询的对象。仍保留 count<=NOFILE 的限制，不提供 epoll 或持久订阅接口。
+并发 close/复用不会改变本次查询的对象。
 
 ## 使用与验证
 

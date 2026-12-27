@@ -10,6 +10,24 @@ namespace
 using xv::net::filter::Engine;
 using xv::net::filter::Metadata;
 using BuiltinChain = Engine::BuiltinChain;
+void release_label(xv::characters::Handle label)
+{
+  std::free(const_cast<xv::characters::String *>(label));
+}
+
+int execute(Engine &engine, unsigned operation, firewall_request &request)
+{
+  Engine::Label label;
+  if (operation == FW_NEW_CHAIN && xv::net::filter::name_valid(request.chain))
+  {
+    label.data = strdup(request.chain);
+    label.handle = reinterpret_cast<xv::characters::Handle>(label.data);
+  }
+  const int result = engine.execute(operation, request, label);
+  release_label(label.handle);
+  return result;
+}
+
 struct TestEngine
 {
   Engine engine;
@@ -18,14 +36,14 @@ struct TestEngine
     if (!engine.initialize([] { return std::malloc(4096); }, std::free))
       std::abort();
   }
-  ~TestEngine() { engine.clear(std::free); }
+  ~TestEngine() { engine.clear(std::free, release_label); }
 };
 void check(bool okay,const char *why)
 { if (!okay) { std::fprintf(stderr,"firewall FAIL: %s\n",why); std::exit(1); } }
 firewall_request request(const char *name="INPUT")
 { firewall_request r{}; r.version=FW_VERSION; r.size=sizeof(r); std::strcpy(r.chain,name); return r; }
 int append(Engine &engine,const char *chain,unsigned action,const char *target="")
-{ auto r=request(chain); r.rule.action=action; std::strcpy(r.rule.target,target); return engine.execute(FW_APPEND,r); }
+{ auto r=request(chain); r.rule.action=action; std::strcpy(r.rule.target,target); return execute(engine,FW_APPEND,r); }
 }
 extern "C" void run_firewall_contracts()
 {
@@ -33,44 +51,44 @@ extern "C" void run_firewall_contracts()
   auto &engine = engine_storage.engine;
   Metadata p{0x0a000202,0x0a00020f,17,9000,2000,2,0,33,true};
   check(engine.accept(BuiltinChain::Input,p),"initial accept policy");
-  auto r=request(); r.version=2; check(engine.execute(FW_FLUSH,r)==-22,"version validation");
-  r=request(); r.size=0; check(engine.execute(FW_FLUSH,r)==-22,"size validation");
-  r=request(); r.reserved[1]=1; check(engine.execute(FW_FLUSH,r)==-22,"reserved ABI validation");
-  r=request(); r.policy=FW_DROP; check(!engine.execute(FW_POLICY,r) && !engine.accept(BuiltinChain::Input,p),"drop policy");
-  r=request("SERVICES"); check(!engine.execute(FW_NEW_CHAIN,r),"create user chain");
-  r=request("UDP"); check(!engine.execute(FW_NEW_CHAIN,r),"create nested chain");
+  auto r=request(); r.version=2; check(execute(engine,FW_FLUSH,r)==-22,"version validation");
+  r=request(); r.size=0; check(execute(engine,FW_FLUSH,r)==-22,"size validation");
+  r=request(); r.reserved[1]=1; check(execute(engine,FW_FLUSH,r)==-22,"reserved ABI validation");
+  r=request(); r.policy=FW_DROP; check(!execute(engine,FW_POLICY,r) && !engine.accept(BuiltinChain::Input,p),"drop policy");
+  r=request("SERVICES"); check(!execute(engine,FW_NEW_CHAIN,r),"create user chain");
+  r=request("UDP"); check(!execute(engine,FW_NEW_CHAIN,r),"create nested chain");
   check(!append(engine,"INPUT",FW_JUMP,"SERVICES") && !append(engine,"SERVICES",FW_JUMP,"UDP"),"nested jumps");
   check(append(engine,"UDP",FW_JUMP,"SERVICES")==-22 && append(engine,"UDP",FW_JUMP,"UDP")==-22,"reject cycles");
   check(append(engine,"UDP",FW_JUMP,"OUTPUT")==-22 && append(engine,"UDP",FW_JUMP,"MISSING")==-22,"reject builtin or missing target");
   r=request("UDP"); r.rule={0x0a000200,0x0a00020f,24,32,17,8999,9001,2000,2000,2,0,FW_ACCEPT,{}};
-  check(!engine.execute(FW_APPEND,r) && engine.accept(BuiltinChain::Input,p),"CIDR protocol port range interface matching");
+  check(!execute(engine,FW_APPEND,r) && engine.accept(BuiltinChain::Input,p),"CIDR protocol port range interface matching");
   auto miss=p; miss.source_port=9002; check(!engine.accept(BuiltinChain::Input,miss),"port mismatch returns to policy");
   miss=p; miss.input_interface=3; check(!engine.accept(BuiltinChain::Input,miss),"interface mismatch");
   miss=p; miss.destination=0x0a000210; check(!engine.accept(BuiltinChain::Input,miss),"destination mismatch");
   miss=p; miss.source=0x0a000302; check(!engine.accept(BuiltinChain::Input,miss),"source mismatch");
   miss=p; miss.protocol=1; miss.has_ports=false; check(!engine.accept(BuiltinChain::Input,miss),"protocol mismatch");
-  r=request("UDP"); check(engine.execute(FW_RULE,r)==1 && r.packets==1 && r.bytes==33,"matching counters only");
-  r=request("SERVICES"); check(engine.execute(FW_DELETE_CHAIN,r)==-16,"referenced nonempty chain busy");
-  r=request("UDP"); check(!engine.execute(FW_FLUSH,r) && engine.execute(FW_DELETE_CHAIN,r)==-16,"referenced empty chain busy");
+  r=request("UDP"); check(execute(engine,FW_RULE,r)==1 && r.packets==1 && r.bytes==33,"matching counters only");
+  r=request("SERVICES"); check(execute(engine,FW_DELETE_CHAIN,r)==-16,"referenced nonempty chain busy");
+  r=request("UDP"); check(!execute(engine,FW_FLUSH,r) && execute(engine,FW_DELETE_CHAIN,r)==-16,"referenced empty chain busy");
   check(!append(engine,"UDP",FW_RETURN) && !append(engine,"SERVICES",FW_ACCEPT),"explicit return");
   check(engine.accept(BuiltinChain::Input,p),"return continues caller's next rule");
-  r=request(); r.rule.action=FW_DROP; check(!engine.execute(FW_INSERT,r) && !engine.accept(BuiltinChain::Input,p),"insert takes priority");
-  r=request(); check(!engine.execute(FW_DELETE,r) && engine.accept(BuiltinChain::Input,p),"delete restores order");
-  r=request(); check(!engine.execute(FW_FLUSH,r),"flush input");
+  r=request(); r.rule.action=FW_DROP; check(!execute(engine,FW_INSERT,r) && !engine.accept(BuiltinChain::Input,p),"insert takes priority");
+  r=request(); check(!execute(engine,FW_DELETE,r) && engine.accept(BuiltinChain::Input,p),"delete restores order");
+  r=request(); check(!execute(engine,FW_FLUSH,r),"flush input");
   check(!append(engine,"INPUT",FW_RETURN) && !engine.accept(BuiltinChain::Input,p),"builtin RETURN uses policy");
-  r=request(); check(!engine.execute(FW_ZERO,r),"zero counters");
-  check(engine.execute(FW_CHAIN,r)==1 && r.packets==0,"zero policy counters");
-  r=request("UDP"); r.policy=FW_DROP; check(engine.execute(FW_POLICY,r)==-22,"user chain has no policy");
-  r=request(); engine.execute(FW_FLUSH,r);
-  r=request(); r.rule.action=FW_DROP; r.rule.source_prefix=33; check(engine.execute(FW_APPEND,r)==-22,"reject CIDR overflow");
-  r=request(); r.rule.action=FW_DROP; r.rule.dport_high=80; check(engine.execute(FW_APPEND,r)==-22,"ports require TCP or UDP");
+  r=request(); check(!execute(engine,FW_ZERO,r),"zero counters");
+  check(execute(engine,FW_CHAIN,r)==1 && r.packets==0,"zero policy counters");
+  r=request("UDP"); r.policy=FW_DROP; check(execute(engine,FW_POLICY,r)==-22,"user chain has no policy");
+  r=request(); execute(engine,FW_FLUSH,r);
+  r=request(); r.rule.action=FW_DROP; r.rule.source_prefix=33; check(execute(engine,FW_APPEND,r)==-22,"reject CIDR overflow");
+  r=request(); r.rule.action=FW_DROP; r.rule.dport_high=80; check(execute(engine,FW_APPEND,r)==-22,"ports require TCP or UDP");
   for (unsigned i=0;i<FW_MAX_RULES;++i) check(!append(engine,"INPUT",FW_ACCEPT),"bounded rule fill");
   check(append(engine,"INPUT",FW_DROP)==-28 && engine.accept(BuiltinChain::Input,p),"capacity failure preserves rules");
-  r=request("SERVICES"); engine.execute(FW_FLUSH,r); r=request("UDP"); engine.execute(FW_FLUSH,r);
-  check(!engine.execute(FW_DELETE_CHAIN,r),"delete unreferenced empty chain");
+  r=request("SERVICES"); execute(engine,FW_FLUSH,r); r=request("UDP"); execute(engine,FW_FLUSH,r);
+  check(!execute(engine,FW_DELETE_CHAIN,r),"delete unreferenced empty chain");
   for (unsigned i=0;i<7;++i)
-  { r=request(); std::snprintf(r.chain,sizeof(r.chain),"C%u",i); check(!engine.execute(FW_NEW_CHAIN,r),"bounded chain fill"); }
-  r=request("EXCESS"); check(engine.execute(FW_NEW_CHAIN,r)==-28,"chain capacity");
+  { r=request(); std::snprintf(r.chain,sizeof(r.chain),"C%u",i); check(!execute(engine,FW_NEW_CHAIN,r),"bounded chain fill"); }
+  r=request("EXCESS"); check(execute(engine,FW_NEW_CHAIN,r)==-28,"chain capacity");
   unsigned char raw[48]{}; raw[0]=0x46; raw[2]=0; raw[3]=32; raw[9]=17; raw[24]=0x23; raw[25]=0x28; raw[26]=7; raw[27]=0xd0; raw[29]=8;
   Metadata decoded{};
   check(xv::net::filter::decode(raw,32,2,0,decoded) && decoded.source_port==9000 && decoded.destination_port==2000,"IPv4 options locate ports");
@@ -82,13 +100,13 @@ extern "C" void run_firewall_contracts()
   TestEngine directions_storage;
   auto &directions = directions_storage.engine;
   r=request(); r.policy=FW_DROP;
-  check(!directions.execute(FW_POLICY,r),"set input-only drop policy");
+  check(!execute(directions,FW_POLICY,r),"set input-only drop policy");
   check(!directions.accept(BuiltinChain::Input,p) && directions.accept(BuiltinChain::Output,p),"independent builtin entry points");
   r=request(); r.index=1;
-  check(directions.execute(FW_CHAIN,r)==1 && !std::strcmp(r.chain,"OUTPUT") && r.packets==1 && r.bytes==33,"output policy counters");
+  check(execute(directions,FW_CHAIN,r)==1 && !std::strcmp(r.chain,"OUTPUT") && r.packets==1 && r.bytes==33,"output policy counters");
   check(!directions.accept(static_cast<BuiltinChain>(99),p),"invalid builtin entry rejected");
   r=request(); r.index=1;
-  check(directions.execute(FW_CHAIN,r)==1 && r.packets==1,"invalid entry does not count");
+  check(execute(directions,FW_CHAIN,r)==1 && r.packets==1,"invalid entry does not count");
 
   // TCP options use the IPv4 IHL and the TCP data offset independently.
   unsigned char tcp[48]{};
@@ -107,8 +125,8 @@ extern "C" void run_firewall_contracts()
 
   TestEngine expensive_storage;
   auto &expensive = expensive_storage.engine;
-  r=request("A"); check(!expensive.execute(FW_NEW_CHAIN,r),"budget chain A");
-  r=request("B"); check(!expensive.execute(FW_NEW_CHAIN,r),"budget chain B");
+  r=request("A"); check(!execute(expensive,FW_NEW_CHAIN,r),"budget chain A");
+  r=request("B"); check(!execute(expensive,FW_NEW_CHAIN,r),"budget chain B");
   for (unsigned i=0;i<FW_MAX_RULES;++i)
     check(!append(expensive,"INPUT",FW_JUMP,"A") && !append(expensive,"A",FW_JUMP,"B"),"repeated acyclic jumps");
   check(!expensive.accept(BuiltinChain::Input,p),"work budget fails closed");

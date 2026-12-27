@@ -167,6 +167,27 @@ struct CacheOperation
   Inode &node_;
 };
 
+extern "C++"
+{
+struct FileMapping::Residents
+{
+  static constexpr unsigned Slots = 256;
+  Residents *next = nullptr;
+  unsigned base = 0;
+  void *entries[Slots]{};
+};
+
+// The inode cache lock protects resident blocks and the loan pointers.
+void **FileMapping::resident_slot(unsigned index) const
+{
+  const unsigned base = index / Residents::Slots * Residents::Slots;
+  for (auto *block = residents_; block; block = block->next)
+    if (block->base == base)
+      return &block->entries[index - base];
+  return nullptr;
+}
+}
+
 struct MappedPages
 {
   struct Entry
@@ -188,10 +209,11 @@ struct MappedPages
     unsigned count = 0;
     for (auto *mapping = node->file_mappings_; mapping; mapping = mapping->next_)
     {
-      unsigned first = mapping->offset_ / 4096;
+      const auto first = mapping->offset_ / 4096;
       if (entry->index >= first && entry->index - first < mapping->pages_)
       {
-        count += mapping->entries_[entry->index - first] == entry;
+        auto **slot = mapping->resident_slot(entry->index - first);
+        count += slot && *slot == entry;
       }
     }
     return count;
@@ -270,12 +292,11 @@ struct MappedPages
         detail::revoke_frame(entry.frame);
         for (auto *mapping = node->file_mappings_; mapping; mapping = mapping->next_)
         {
-          unsigned first = mapping->offset_ / 4096;
-          if (entry.index >= first && entry.index - first < mapping->pages_ &&
-              mapping->entries_[entry.index - first] == &entry)
+          const auto first = mapping->offset_ / 4096;
+          if (entry.index >= first && entry.index - first < mapping->pages_)
           {
-            __atomic_store_n(&mapping->entries_[entry.index - first],
-                             static_cast<void *>(nullptr), __ATOMIC_RELEASE);
+            if (auto **slot = mapping->resident_slot(entry.index - first); slot && *slot == &entry)
+              *slot = nullptr;
           }
         }
         release_cached(entry);
@@ -777,10 +798,10 @@ file_cache_info() {
 extern "C++"
 {
 FileMapping *
-FileMapping::create(Inode *node, unsigned offset, unsigned pages, int &error) {
+FileMapping::create(Inode *node, unsigned long offset, unsigned pages, int &error) {
   error = -EINVAL;
-  if (!node || node->kind() != T_FILE || !pages || pages > 256 || offset % 4096 ||
-      static_cast<unsigned long>(offset) + pages * 4096UL > (1UL << 32))
+  if (!node || node->kind() != T_FILE || !pages || offset % 4096 ||
+      offset > ~0UL - pages * 4096UL)
   {
     return nullptr;
   }
@@ -815,11 +836,6 @@ FileMapping::create(Inode *node, unsigned offset, unsigned pages, int &error) {
     {
       error = -EIO;
     }
-    for (unsigned i = 0; i < mapping->pages_; ++i)
-    {
-      MappedPages::drop(node, static_cast<MappedPages::Entry *>(mapping->entries_[i]),
-                        false);
-    }
     MappedPages::cleanup(node);
   }
   static_cast<FileMappingBacking *>(mapping->backing())->~FileMappingBacking();
@@ -853,13 +869,10 @@ FileMapping::enable_write() {
     return -EIO;
   }
   xv::sync::ScopedLock cache(node_->cache_state_);
-  for (unsigned i = 0; i < pages_; ++i)
-  {
-    if (entries_[i])
-    {
-      ++static_cast<MappedPages::Entry *>(entries_[i])->writers;
-    }
-  }
+  for (auto *block = residents_; block; block = block->next)
+    for (auto *entry : block->entries)
+      if (entry)
+        ++static_cast<MappedPages::Entry *>(entry)->writers;
   writing_ = true;
   return 0;
 }
@@ -900,13 +913,14 @@ FileMapping::release() {
     {
       detail::report("mmap: final writeback failed");
     }
-    for (unsigned i = 0; i < pages_; ++i)
+    while (auto *block = residents_)
     {
-      if (entries_[i])
-      {
-        MappedPages::drop(node, static_cast<MappedPages::Entry *>(entries_[i]),
-                          writing_);
-      }
+      residents_ = block->next;
+      for (auto *entry : block->entries)
+        if (entry)
+          MappedPages::drop(node, static_cast<MappedPages::Entry *>(entry), writing_);
+      block->~Residents();
+      detail::free_page(block);
     }
     MappedPages::cleanup(node);
   }
@@ -936,8 +950,8 @@ FileMapping::page_available(unsigned page) const {
 void *
 FileMapping::resident_page(unsigned index) const {
   xv::sync::ScopedLock cache(node_->cache_state_);
-  auto *entry =
-      index < pages_ ? __atomic_load_n(&entries_[index], __ATOMIC_ACQUIRE) : nullptr;
+  auto **slot = index < pages_ ? resident_slot(index) : nullptr;
+  auto *entry = slot ? *slot : nullptr;
   return entry ? static_cast<MappedPages::Entry *>(entry)->frame : nullptr;
 }
 
@@ -960,14 +974,15 @@ FileMapping::pin_page(unsigned index, int &error) {
 void *
 FileMapping::load_page_impl(unsigned index, int &error, bool pin) {
   error = 0;
-  if (index >= pages_)
+  if (index >= pages_ || offset_ / 4096 + index > ~0U / 4096)
   {
     error = -EINVAL;
     return nullptr;
   }
   {
     xv::sync::ScopedLock cache(node_->cache_state_);
-    if (auto *entry = static_cast<MappedPages::Entry *>(entries_[index]))
+    auto **slot = resident_slot(index);
+    if (auto *entry = slot ? static_cast<MappedPages::Entry *>(*slot) : nullptr)
     {
       if (pin)
       {
@@ -984,6 +999,34 @@ FileMapping::load_page_impl(unsigned index, int &error, bool pin) {
     return nullptr;
   }
   ReadLockedInode guard(node_->owner(), *node_);
+  node_->cache_state_.acquire();
+  auto **slot = resident_slot(index);
+  if (!slot)
+  {
+    node_->cache_state_.release();
+    static_assert(sizeof(Residents) <= 4096);
+    auto *storage = detail::allocate_page();
+    node_->cache_state_.acquire();
+    slot = resident_slot(index);
+    if (!slot && storage)
+    {
+      auto *block = new (storage) Residents{};
+      block->base = index / Residents::Slots * Residents::Slots;
+      block->next = residents_;
+      residents_ = block;
+      slot = &block->entries[index - block->base];
+      storage = nullptr;
+    }
+    if (storage)
+      detail::free_page(storage);
+  }
+  node_->cache_state_.release();
+  if (!slot)
+  {
+    error = -ENOMEM;
+    return nullptr;
+  }
+
   auto *loaded = MappedPages::acquire(node_, offset_ / 4096 + index, error);
   if (!loaded)
   {
@@ -991,7 +1034,7 @@ FileMapping::load_page_impl(unsigned index, int &error, bool pin) {
     return nullptr;
   }
   node_->cache_state_.acquire();
-  auto *published = static_cast<MappedPages::Entry *>(entries_[index]);
+  auto *published = static_cast<MappedPages::Entry *>(*slot);
   bool duplicate = published != nullptr;
   if (!published)
   {
@@ -1000,7 +1043,7 @@ FileMapping::load_page_impl(unsigned index, int &error, bool pin) {
       ++loaded->writers;
     }
     published = loaded;
-    __atomic_store_n(&entries_[index], static_cast<void *>(loaded), __ATOMIC_RELEASE);
+    *slot = loaded;
   }
   auto *frame = published->frame;
   if (pin)

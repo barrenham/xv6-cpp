@@ -13,31 +13,14 @@ namespace
 {
 bool
 descriptors(int source, bool system, int ready, int activation, int image) {
-  // Keep the five inputs above the final ABI slots before closing anything.
-  // NOFILE is 16; filling slots 0..9 leaves exactly 10..14 for these references.
+  // Keep the inputs out of the fixed plugin ABI slots while renumbering.
   int input[5] = {source, system ? 4 : -1, ready, activation, image};
   int kept[5];
-  int padding;
-  do
-  {
-    padding = dup(0);
-    if (padding < 0)
-    {
-      return false;
-    }
-  } while (padding < 10);
-  if (padding != 10)
-  {
-    return false;
-  }
-  close(padding);
   for (unsigned i = 0; i < 5; ++i)
   {
-    kept[i] = dup(input[i] >= 0 ? input[i] : 0);
-    if (kept[i] != int(10 + i))
-    {
+    kept[i] = fcntl(input[i] >= 0 ? input[i] : 0, F_DUPFD_CLOEXEC, 10);
+    if (kept[i] < 0)
       return false;
-    }
   }
   for (int fd = 3; fd < 10; ++fd)
   {
@@ -50,10 +33,11 @@ descriptors(int source, bool system, int ready, int activation, int image) {
       return false;
     }
   }
-  for (int fd = 10; fd < 16; ++fd)
-  {
+  for (int fd : kept)
     close(fd);
-  }
+  for (int fd : input)
+    if (fd >= 10)
+      close(fd);
   for (unsigned i = 0; i < 5; ++i)
   {
     if (input[i] < 0)

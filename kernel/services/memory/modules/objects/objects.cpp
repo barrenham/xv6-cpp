@@ -3,6 +3,7 @@ module;
 module xv.memory_service;
 
 import :internal_routes;
+import :objects;
 import xv.address_space;
 import xv.memory;
 import xv.print;

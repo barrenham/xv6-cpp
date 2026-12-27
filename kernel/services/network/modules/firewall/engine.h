@@ -1,6 +1,7 @@
 #pragma once
 #include "kernel/services/network/boundary/abi/firewall.h"
 #include "kernel/core/support/placement_new.hpp"
+#include "kernel/io/characters.h"
 #include "kernel/services/network/modules/firewall/metadata.h"
 
 // Pure, allocation-free policy engine. Its owner supplies serialization.
@@ -12,6 +13,7 @@ enum Error : int
   Missing = -2,
   Exists = -17,
   Full = -28,
+  NoMemory = -12,
   Busy = -16
 };
 
@@ -89,9 +91,16 @@ public:
   using ReleasePage = void (*)(void *);
 
   bool initialize(AllocatePage allocate, ReleasePage release);
-  void clear(ReleasePage release);
+  using ReleaseLabel = void (*)(xv::characters::Handle);
+  void clear(ReleasePage release, ReleaseLabel release_label = nullptr);
 
-  int execute(unsigned operation, firewall_request &request);
+  struct Label
+  {
+    xv::characters::Handle handle = nullptr;
+    const char *data = nullptr;
+  };
+
+  int execute(unsigned operation, firewall_request &request, Label &label);
 
   bool accept(BuiltinChain entry_chain, const Metadata &packet);
 
@@ -109,11 +118,12 @@ private:
   {
     firewall_rule rule{};
     Counter counter{};
+    int target = -1;
   };
 
   struct Chain
   {
-    char name[16]{};
+    Label name;
     unsigned count = 0, policy = FW_ACCEPT;
     Counter counter{};
     Entry entries[FW_MAX_RULES]{};
@@ -123,7 +133,7 @@ private:
   {
     for (unsigned i = 0; i < FW_MAX_CHAINS; ++i)
     {
-      if (chain_at(i).name[0] && equal(name, chain_at(i).name))
+      if (chain_at(i).name.data && equal(name, chain_at(i).name.data))
       {
         return i;
       }
@@ -137,14 +147,11 @@ private:
     for (const auto *entry : chains_)
     {
       const auto &chain = *entry;
-      if (!chain.name[0] || ordinal++ != request.index)
+      if (!chain.name.data || ordinal++ != request.index)
       {
         continue;
       }
-      for (unsigned i = 0; i < 16; ++i)
-      {
-        request.chain[i] = chain.name[i];
-      }
+      copy_label(request.chain, chain.name.data);
       request.policy = chain.policy;
       request.count = chain.count;
       request.packets = chain.counter.packets;
@@ -154,7 +161,16 @@ private:
     return 0;
   }
 
-  int create_chain(const char *name)
+  static void copy_label(char (&destination)[16], const char *source)
+  {
+    unsigned i = 0;
+    for (; i < sizeof(destination) && source[i]; ++i)
+      destination[i] = source[i];
+    for (; i < sizeof(destination); ++i)
+      destination[i] = 0;
+  }
+
+  int create_chain(const char *name, Label &label)
   {
     if (find(name) >= 0 || equal(name, "ACCEPT") || equal(name, "DROP") ||
         equal(name, "RETURN") || equal(name, "FORWARD"))
@@ -164,21 +180,21 @@ private:
     for (unsigned i = BuiltinChainCount; i < FW_MAX_CHAINS; ++i)
     {
       auto &chain = chain_at(i);
-      if (chain.name[0])
+      if (chain.name.data)
       {
         continue;
       }
-      for (unsigned n = 0; n < 16; ++n)
-      {
-        chain.name[n] = name[n];
-      }
+      if (!label.data)
+        return NoMemory;
+      chain.name = label;
+      label = {};
       chain.policy = FW_RETURN;
       return 0;
     }
     return Full;
   }
 
-  int remove_chain(unsigned owner)
+  int remove_chain(unsigned owner, Label &label)
   {
     auto &chain = chain_at(owner);
     if (owner < BuiltinChainCount || chain.count)
@@ -190,13 +206,13 @@ private:
       const auto &other = *entry;
       for (unsigned i = 0; i < other.count; ++i)
       {
-        if (other.entries[i].rule.action == FW_JUMP &&
-            equal(other.entries[i].rule.target, chain.name))
+        if (other.entries[i].target == static_cast<int>(owner))
         {
           return Busy;
         }
       }
     }
+    label = chain.name;
     chain = {};
     return 0;
   }
@@ -204,7 +220,8 @@ private:
   int insert_rule(unsigned owner, unsigned index, const firewall_rule &rule)
   {
     auto &chain = chain_at(owner);
-    if (index > chain.count || !valid(rule, owner))
+    int target = -1;
+    if (index > chain.count || !valid(rule, owner, target))
     {
       return Invalid;
     }
@@ -216,7 +233,8 @@ private:
     {
       chain.entries[i] = chain.entries[i - 1];
     }
-    chain.entries[index] = {rule, {}};
+    chain.entries[index] = {rule, {}, target};
+    copy_label(chain.entries[index].rule.target, "");
     ++chain.count;
     return 0;
   }
@@ -264,12 +282,7 @@ private:
       visited |= 1U << current;
       for (unsigned i = 0; i < chain_at(current).count; ++i)
       {
-        const auto &rule = chain_at(current).entries[i].rule;
-        if (rule.action != FW_JUMP)
-        {
-          continue;
-        }
-        int target = find(rule.target);
+        int target = chain_at(current).entries[i].target;
         if (target >= 0)
         {
           pending |= (1U << target) & ~visited;
@@ -279,7 +292,7 @@ private:
     return false;
   }
 
-  bool valid(const firewall_rule &rule, unsigned owner) const
+  bool valid(const firewall_rule &rule, unsigned owner, int &target) const
   {
     if ((owner == InputChain && rule.output) || (owner == OutputChain && rule.input))
     {
@@ -312,7 +325,7 @@ private:
     {
       return !rule.target[0];
     }
-    int target = find(rule.target);
+    target = find(rule.target);
     return target >= int(BuiltinChainCount) && !reaches(target, owner);
   }
 
@@ -353,16 +366,17 @@ inline bool Engine::initialize(AllocatePage allocate, ReleasePage release)
   }
   const char *names[] = {"INPUT", "OUTPUT"};
   for (unsigned chain = 0; chain < BuiltinChainCount; ++chain)
-    for (unsigned i = 0; names[chain][i]; ++i)
-      chain_at(chain).name[i] = names[chain][i];
+    chain_at(chain).name.data = names[chain];
   return true;
 }
 
-inline void Engine::clear(ReleasePage release)
+inline void Engine::clear(ReleasePage release, ReleaseLabel release_label)
 {
   for (auto &chain : chains_)
     if (chain)
     {
+      if (release_label && chain->name.handle)
+        release_label(chain->name.handle);
       chain->~Chain();
       release(chain);
       chain = nullptr;

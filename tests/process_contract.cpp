@@ -104,19 +104,26 @@ template <class Operation> void expect_panic(Operation operation)
         "invalid inheritance diagnosed");
 }
 
+static bool fail_descriptor_allocation = false;
+
+extern "C" bool test_descriptor_allocation_allowed()
+{
+  return !fail_descriptor_allocation;
+}
+
 static void descriptor_contract()
 {
   DescriptorTable parent, child;
   file first, second;
   check(parent.install(nullptr) == -1, "null reference rejected");
-  check(!parent.get(-1) && !parent.take(DescriptorTable::Capacity),
+  check(!parent.get(-1) && !parent.take(5000),
         "invalid descriptor bounds");
   check(parent.install(&first) == 0, "lowest available descriptor");
   check(parent.install(&second) == 1, "next descriptor");
   check(parent.duplicate(0) == 2 && references(&first) == 2, "dup adds a reference");
   check(parent.close(1) && references(&second) == 0, "close removes owned reference");
   check(!parent.close(1), "double close rejected");
-  child.inherit_from(parent);
+  check(child.inherit_from(parent), "inherit descriptors");
   check(child.get(0) == &first && !child.get(1) && child.get(2) == &first,
         "fork preserves descriptor numbers and holes");
   check(references(&first) == 4, "fork increments every descriptor reference");
@@ -134,23 +141,37 @@ static void descriptor_contract()
   check(references(&first) == 0, "all fork references balanced");
 
   file shared, rejected;
-  for (int i = 0; i < DescriptorTable::Capacity; ++i)
+  constexpr int DenseCount = 97;
+  for (int i = 0; i < DenseCount; ++i)
   {
-    if (i != 0)
-    {
+    if (i)
       test_retain_file(&shared);
-    }
-    check(parent.install(&shared) == i, "fill descriptor table");
+    check(parent.install(&shared) == i, "dense descriptor growth");
   }
-  const auto held_references = references(&shared);
-  check(parent.duplicate(0) == -1 && references(&shared) == held_references,
-        "dup on full table does not leak");
-  check(parent.install(&rejected) == -1 && references(&rejected) == 1,
-        "failed installation retains caller ownership");
-  check(parent.close(3) && parent.install(&rejected) == 3, "reuse the lowest hole");
+  fail_descriptor_allocation = true;
+  check(parent.install(&rejected, 0, 5000) == -1 && references(&rejected) == 1,
+        "failed growth preserves caller ownership");
+  check(!child.inherit_from(parent) && !child.get(0) && references(&shared) == DenseCount,
+        "failed fork leaves no inherited descriptors");
+  fail_descriptor_allocation = false;
+
+  unsigned long generation;
+  const int high = parent.install(&rejected, 1, 5000, &generation);
+  check(high == 5000 && parent.flags(high) == 1, "sparse descriptor and close-on-exec flag");
+  check(parent.close(3) && parent.duplicate(0) == 3, "reuse the lowest hole");
+  check(child.inherit_from(parent) && child.get(96) == &shared && child.flags(high) == 1,
+        "inherit expanded blocks without renumbering");
+  check(parent.close(high, generation) && child.get(high) == &rejected,
+        "close sparse descriptor before reuse");
+  test_retain_file(&rejected);
+  check(parent.install(&rejected, 0, high) == high && !parent.close(high, generation),
+        "stale generation cannot close a reused descriptor");
+  child.close_on_exec();
+  check(!child.get(high) && child.get(96) == &shared, "exec closes flagged sparse descriptor");
   parent.close_all();
+  child.close_all();
   check(references(&shared) == 0 && references(&rejected) == 0,
-        "capacity references balanced");
+        "expanded descriptor references balanced");
 }
 
 static void directory_contract()

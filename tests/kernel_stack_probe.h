@@ -13,12 +13,12 @@ __attribute__((noinline)) unsigned long stack_probe(unsigned depth)
 
 void run_vm_kernel_probe()
 {
-  auto base = xv::routes::process_task_kernel_stack.from_lower();
+  auto base = xv::routes::process_task_kernel_stack.send();
 #if XV_VM_SELF_TEST == 2
-  xv::routes::memory_stack_probe.from_lower(base);
+  xv::routes::memory_stack_probe.send(base);
   *reinterpret_cast<volatile char *>(base + KSTACK_BYTES - PGSIZE) = 0;
 #elif XV_VM_SELF_TEST >= 5
-  xv::routes::memory_stack_probe.from_lower(base);
+  xv::routes::memory_stack_probe.send(base);
 #elif XV_VM_SELF_TEST == 4
   *reinterpret_cast<volatile char *>(base - 8) = 0;
 #else
@@ -26,7 +26,7 @@ void run_vm_kernel_probe()
   xv::sync::SpinLock lock;
   lock.init("VM locked stack probe");
   lock.acquire();
-  auto &reserve = stack_reserves[xv::routes::process_cpu_id.from_lower()];
+  auto &reserve = stack_reserves[xv::routes::process_cpu_id.send()];
   auto before = __atomic_load_n(&reserve.count, __ATOMIC_ACQUIRE);
   auto checksum = stack_probe(XV_VM_SELF_TEST == 3 ? 200 : 48);
   auto after = __atomic_load_n(&reserve.count, __ATOMIC_ACQUIRE);

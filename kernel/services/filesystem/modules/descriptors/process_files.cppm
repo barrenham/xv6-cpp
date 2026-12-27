@@ -9,10 +9,10 @@ export namespace xv::fs
 
 ProcessFiles *create_process_files();
 void destroy_process_files(ProcessFiles *);
-void inherit_process_files(ProcessFiles &, const ProcessFiles &);
+bool inherit_process_files(ProcessFiles &, const ProcessFiles &);
 void close_process_files(ProcessFiles &);
 void close_exec_files(ProcessFiles &);
-int inspect_process_files(const ProcessFiles &, FileInfo *, unsigned);
+int inspect_process_files(const ProcessFiles &, DescriptorVisitor, void *);
 FilePins *create_fd_pins();
 void destroy_fd_pins(FilePins *);
 File *pin_fd(ProcessFiles &, FilePins &, int);

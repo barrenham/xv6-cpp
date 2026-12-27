@@ -1,6 +1,6 @@
 module;
 #include "kernel/io/scheduler_task.h"
-#include "kernel/routing/boundary/upper/kernel_work.h"
+#include "kernel/routing/boundary/kernel_work.h"
 
 module xv.process:manager.records.execution;
 

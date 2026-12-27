@@ -1,0 +1,10 @@
+XV_SERVICE_REQUIRES(net,
+  "/characters/copy_bytes", "/characters/release", "/characters/view",
+  "/drivers/ethernet_address", "/drivers/ethernet_carrier", "/drivers/ethernet_count",
+  "/drivers/ethernet_device", "/drivers/ethernet_online", "/drivers/ethernet_promiscuous",
+  "/drivers/ethernet_receiver", "/drivers/ethernet_transmit", "/memory/allocate_page",
+  "/memory/free_page", "/process/copy_in", "/process/copy_out",
+  "/process/create_kernel_task", "/process/interrupted", "/process/prepare_interruptible_sleep",
+  "/process/sleep", "/process/wait_for_generation", "/process/wait_locked_until",
+  "/process/wakeup", "/process/yield", "/trap/arm_local_timer_earlier",
+  "/trap/enable_local_interrupts", "/trap/monotonic_milliseconds")

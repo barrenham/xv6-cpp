@@ -1,0 +1,6 @@
+XV_ROUTE(timer, Request, timer_interrupt, bool())
+XV_ROUTE(timer, Request, timer_pause, int(int))
+XV_ROUTE(timer, Request, timer_uptime, unsigned())
+XV_ROUTE(timer, Request, timer_initialize, void())
+XV_ROUTE(timer, Request, timer_arm_hart, void())
+XV_ROUTE(timer, Request, timer_clock_ticks, unsigned long())

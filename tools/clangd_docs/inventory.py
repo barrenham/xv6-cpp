@@ -72,8 +72,8 @@ def scan_additional(clangd):
     (database / 'compile_commands.json').write_text(json.dumps(commands))
     extra = []
     with Client(clangd, ROOT, compilation_database=database) as client:
-        for source in ['kernel/core/support/stats.cpp', 'kernel/lower/syscalls/internal/registry.cppm',
-                       'kernel/lower/syscalls/modules/handlers/sysproc.cpp', str(include.relative_to(ROOT))]:
+        for source in ['kernel/core/support/stats.cpp', 'kernel/syscalls/internal/registry.cppm',
+                       'kernel/syscalls/modules/handlers/sysproc.cpp', str(include.relative_to(ROOT))]:
             records = scan(client, source, strict=False)
             for item in records:
                 item['configuration'] = 'include-context' if source.endswith('.inc') else 'LAB_LOCK/LAB_NET'

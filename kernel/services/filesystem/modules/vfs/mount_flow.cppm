@@ -1,10 +1,12 @@
 module;
 #include "kernel/core/support/flow.h"
 #include "kernel/io/legacy_dirent.h"
+#include "kernel/io/characters.h"
 #include "kernel/services/filesystem/boundary/abi/stat.h"
 module xv.fs:vfs_mount_flow;
 import :vfs;
 import :platform;
+import xv.routes;
 
 namespace xv::fs
 {
@@ -28,7 +30,7 @@ struct VirtualFileSystem::UnmountFlow
     // A crashed userspace ancestor must not prevent its children being removed.
     for (unsigned i = 0; i < c.owner.mount_count_; ++i)
     {
-      if (!detail::compare(c.path, c.owner.mounts_[i].path, 128))
+      if (!detail::compare(c.path, xv::routes::characters_view.send(c.owner.mounts_[i].path, 0).data, 128))
       {
         c.index = i;
         return;
@@ -79,6 +81,7 @@ struct VirtualFileSystem::UnmountFlow
 
   static void
   remove(Context &c) noexcept {
+    xv::routes::characters_release.send(c.owner.mounts_[c.index].path);
     c.owner.mounts_[c.index] = c.owner.mounts_[--c.owner.mount_count_];
     c.owner.mounts_[c.owner.mount_count_] = {};
   }

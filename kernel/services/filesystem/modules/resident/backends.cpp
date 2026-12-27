@@ -6,6 +6,8 @@ module;
 #include "user/fs/backends/ext3/volume.h"
 
 module xv.fs;
+import :resident;
+import :kpaths;
 import xv.memory_routes;
 import :platform;
 import :file;
@@ -197,6 +199,23 @@ int mount_builtin_backend(const char *type, const char *path,
     if (!memory) return -ENOMEM;
     auto &instance = *new (memory) Provider(storage, mode);
     if (!instance.backend.ready())
+    {
+      instance.~Provider();
+      storage.release(memory);
+      return -ENOMEM;
+    }
+    return publish(type, path, instance);
+  }
+  if (is(type, "kpaths"))
+  {
+    if (has_source || has_options)
+      return -EINVAL;
+    using Provider = Instance<RouteFilesystem>;
+    auto *memory = storage.allocate(sizeof(Provider));
+    if (!memory)
+      return -ENOMEM;
+    auto &instance = *new (memory) Provider;
+    if (!instance.backend.initialize())
     {
       instance.~Provider();
       storage.release(memory);

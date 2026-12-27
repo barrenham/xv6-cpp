@@ -1,5 +1,5 @@
 export module xv.net:lease;
-export import :address_configuration;
+export import :interfaces_api;
 export import :dhcp_message;
 
 export namespace xv::net

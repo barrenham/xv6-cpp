@@ -1,8 +1,6 @@
 module;
 #include "kernel/io/filesystem_types.h"
 
-#include "kernel/core/support/param.h"
-
 export module xv.fs:descriptor_table;
 
 export import :file;
@@ -14,7 +12,6 @@ class DescriptorTable final
 {
 public:
 
-  static constexpr int Capacity = NOFILE;
   constexpr DescriptorTable() = default;
   DescriptorTable(const DescriptorTable &) = delete;
   DescriptorTable &operator=(const DescriptorTable &) = delete;
@@ -32,20 +29,38 @@ public:
   bool close(int descriptor, unsigned long generation = 0);
   int duplicate(int descriptor);
   void close_all();
-  void inherit_from(const DescriptorTable &parent);
-  unsigned snapshot(xv::fs::File **references, unsigned capacity,
-                    unsigned *flags = nullptr) const;
-  unsigned inspect(xv::fs::FileInfo *entries, unsigned capacity) const;
+  bool inherit_from(const DescriptorTable &parent);
+  unsigned inspect(DescriptorVisitor visitor, void *context) const;
 
 private:
 
   struct DuplicateFlow;
 
+  static constexpr unsigned SlotsPerBlock = 16;
+  struct Entry
+  {
+    File *file = nullptr;
+    unsigned long generation = 0;
+    unsigned flags = 0;
+  };
+  struct Block
+  {
+    Block *next = nullptr;
+    unsigned base = 0;
+    Entry entries[SlotsPerBlock]{};
+    unsigned used = 0;
+  };
+
+  static Block *allocate_block();
+  static void free_block(Block *block);
+  static void release_entries(Block &block);
+  Block **find_block_link(unsigned base);
+  Entry *find_entry(int descriptor);
+  const Entry *find_entry(int descriptor) const;
+
   mutable xv::sync::SpinLock lock_;
-  xv::fs::File *entries_[Capacity]{};
-  static_assert(Capacity <= 32);
-  unsigned cloexec_ = 0;
-  unsigned long generations_[Capacity]{}, next_generation_ = 0;
+  Block first_;
+  unsigned long next_generation_ = 0;
 };
 
 class WorkingDirectory final

@@ -1,5 +1,6 @@
 module;
 #include "kernel/io/driver_types.h"
+#include "kernel/io/characters.h"
 #include "kernel/io/filesystem_types.h"
 #include "kernel/io/volume.h"
 #include "kernel/core/support/flow.h"
@@ -9,6 +10,7 @@ module;
 #include "kernel/core/support/placement_new.hpp"
 module xv.fs:file_flow;
 import xv.device_routes;
+import xv.routes;
 import :file;
 import :operations;
 import :platform;
@@ -252,7 +254,7 @@ struct DeviceRegistry::AttachFlow
     {
       if ((c.owner.entry(i).major == c.major &&
            c.owner.entry(i).minor == c.minor) ||
-          (c.length && detail::compare(c.owner.entry(i).name, c.name, 14) == 0))
+          (c.length && detail::compare(xv::routes::characters_view.send(c.owner.entry(i).name, 0).data, c.name, 14) == 0))
       {
         return false;
       }
@@ -274,7 +276,10 @@ struct DeviceRegistry::AttachFlow
       detail::fail("device registry: no memory");
     }
     auto &record = *slot;
-    detail::copy_fixed(record.name, c.name, 14);
+    if (c.length && xv::routes::characters_create.send(xv::characters::Encoding::Bytes,
+                                                       {c.name, c.length}, record.name)
+                    != xv::characters::Status::Ok)
+      detail::fail("device registry: name allocation failed");
     record.major = c.major;
     record.minor = c.minor;
     record.device = c.device;

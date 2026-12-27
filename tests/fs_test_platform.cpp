@@ -356,22 +356,26 @@ pipe_contract() {
           "pipe storage failure rolls back both file references");
     check(allocated_pages == baseline_pages, "pipe rollback returns the open-file page");
     page_budget = -1;
-    File *held[NFILE];
-    for (auto &file : held)
+    std::vector<File *> held;
+    for (int i = 0; i < 128; ++i)
     {
-      file = file_table.allocate();
-      check(file != nullptr, "failed pipe returned both file slots");
+      auto *file = file_table.allocate();
+      check(file != nullptr, "open-file table grows beyond its former limit");
+      held.push_back(file);
     }
-    file_table.release(held[NFILE - 1]);
+    page_budget = 0;
+    while (auto *file = file_table.allocate())
+      held.push_back(file);
+    file_table.release(held.back());
+    held.pop_back();
     check(!create_pipe(&reader, &writer) && !reader && !writer,
           "one available slot cannot publish half a pipe");
     auto *reclaimed = file_table.allocate();
     check(reclaimed != nullptr, "half-pipe rollback returns its file slot");
     file_table.release(reclaimed);
-    for (int i = 0; i < NFILE - 1; ++i)
-    {
-      file_table.release(held[i]);
-    }
+    page_budget = -1;
+    for (auto *file : held)
+      file_table.release(file);
     check(allocated_pages == baseline_pages, "failed pipe factories retain no page");
   }
   {
@@ -579,12 +583,15 @@ backend_contract() {
   file_table.release(alias);
   check(probe.closes == 0, "nonfinal File release keeps backend alive");
   std::vector<File *> occupied;
-  for (int i = 0; i < NFILE - 1; ++i)
+  for (int i = 0; i < 128; ++i)
   {
     auto *other = file_table.allocate();
     check(other != nullptr, "fill File table for close race");
     occupied.push_back(other);
   }
+  page_budget = 0;
+  while (auto *other = file_table.allocate())
+    occupied.push_back(other);
   std::thread closer([&] {
     file_table.release(file);
   });
@@ -597,6 +604,7 @@ backend_contract() {
   probe.finish.store(true);
   closer.join();
   check(probe.closes == 1, "final reference closes backend exactly once");
+  page_budget = -1;
   auto *reused = file_table.allocate();
   check(reused != nullptr, "capacity reusable after backend close completes");
   file_table.release(reused);

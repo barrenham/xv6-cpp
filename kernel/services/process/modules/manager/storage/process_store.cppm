@@ -54,10 +54,9 @@ protected:
 
   constexpr ProcessStore() = default;
   ~ProcessStore() = default;
-  static Process *construct(void *storage, int pid, TaskRecordBindings &records);
-  static void *storage_node(const Process &process);
+  static void prepare(Process &process, ProcessToken token);
   static bool has_pid(const Process &process, int pid);
-  static void destroy(Process &process);
+  static void destroy_scheduling_task(Process &process);
   static void lock(Process &process);
   static void unlock(Process &process);
   static void retire(Process &process, const FamilyRecord &family);

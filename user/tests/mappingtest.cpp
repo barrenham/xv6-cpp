@@ -33,6 +33,49 @@ anonymous(unsigned pages, int flags = MAP_PRIVATE,
   return memory;
 }
 
+void grows_on_demand()
+{
+  constexpr unsigned LargePages = 384;
+  auto *large = anonymous(LargePages);
+  char *small[64];
+  for (auto &entry : small)
+    entry = anonymous(1);
+  large[0] = 11;
+  large[(LargePages - 1) * Page] = 22;
+  small[63][0] = 33;
+  check(munmap(large + Page, Page) == 0, "split an extent beyond the old slot limit");
+  const int child = fork();
+  if (!child)
+  {
+    check(large[0] == 11 && large[(LargePages - 1) * Page] == 22 &&
+          small[63][0] == 33, "fork copies the expanded mapping set");
+    large[(LargePages - 1) * Page] = 44;
+    exit(0);
+  }
+  child_done(child);
+  check(large[(LargePages - 1) * Page] == 22 && munmap(large, LargePages * Page) == 0,
+        "large private mapping retains COW and unmaps across a hole");
+  for (auto *entry : small)
+    check(munmap(entry, Page) == 0, "release expanded mapping set");
+
+  const char *path = "/root/mappingtest-large";
+  const int file = open(path, O_CREATE | O_TRUNC | O_RDWR);
+  check(file >= 0 && ftruncate(file, LargePages * Page) == 0, "create sparse file");
+  constexpr unsigned long LargeWindow = 512UL * 1024 * 1024;
+  auto *mapped = static_cast<char *>(mmap(nullptr, LargeWindow, PROT_READ | PROT_WRITE,
+                                         MAP_SHARED, file, 0));
+  check(mapped != MAP_FAILED && mapped[0] == 0 && mapped[(LargePages - 1) * Page] == 0,
+        "file mapping grows beyond the default window and leases a high page");
+  mapped[(LargePages - 1) * Page] = 77;
+  check(msync(mapped, LargeWindow, MS_SYNC) == 0 && munmap(mapped, LargeWindow) == 0,
+        "flush and release a large sparse mapping");
+  char value = 0;
+  check(lseek(file, (LargePages - 1) * Page, SEEK_SET) >= 0 &&
+        read(file, &value, 1) == 1 && value == 77, "high mapped file page persists");
+  close(file);
+  check(unlink(path) == 0, "remove sparse mapping fixture");
+}
+
 void
 permissions() {
   auto *memory = anonymous(3);
@@ -303,6 +346,7 @@ mapped_arguments() {
 
 extern "C" int
 main() {
+  grows_on_demand();
   permissions();
   inheritance();
   shared_access();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check direct calls and layer transitions at the kernel domain boundaries."""
+"""Check direct calls and declared routes at the kernel domain boundaries."""
 
 import argparse
 import json
@@ -9,8 +9,9 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'kernel'
-UPPER = {
+MODULES = {
     'services/filesystem': 'fs',
+    'services/characters': 'characters',
     'services/volume': 'volume',
     'services/network': 'net',
     'services/process': 'process',
@@ -19,21 +20,26 @@ UPPER = {
     'services/timer': 'timer',
     'services/memory': 'memory',
     'core/ipc': 'ipc',
-}
-LOWER = {
-    'lower/drivers': 'drivers',
-    'lower/syscalls': 'syscall',
-    'lower/traps': 'trap',
-    'lower/hardware': 'hardware',
+    'drivers': 'drivers',
+    'syscalls': 'syscall',
+    'traps': 'trap',
+    'hardware': 'hardware',
     'plugins': 'plugins',
+    'interrupts': 'interrupts',
 }
-NAMESPACES = (set(UPPER.values()) | set(LOWER.values())) - {'memory'}
-LAYOUTS = {*UPPER, *LOWER, 'lower/hardware', 'routing'}
-LINK_DOMAINS = {**UPPER, **LOWER, 'core/memory': 'memory', 'core/sync': 'sync',
+BOUNDARIES = {owner: ROOT / folder / 'boundary' for folder, owner in MODULES.items()}
+BOUNDARIES.update({owner: ROOT / folder / 'boundary' for owner, folder in {
+    'boot': 'boot', 'support': 'core/support', 'sync': 'core/sync', 'io': 'io', 'routing': 'routing',
+}.items()})
+ROUTING = ROOT / 'routing/boundary'
+CONTRACTS = ROUTING / 'contracts'
+NAMESPACES = set(MODULES.values()) - {'memory'}
+LAYOUTS = {*MODULES, 'routing'}
+LINK_DOMAINS = {**MODULES, 'core/memory': 'memory', 'core/sync': 'sync',
                 'core/support': 'support', 'boot': 'boot'}
 RUNTIME_SYMBOLS = {'memcpy', 'memcmp', 'memset', 'memmove', '__cxa_pure_virtual',
                    'strcmp', 'strcpy', 'strlen'}
-IMPLEMENTATIONS = {f'xv.{owner}': owner for owner in set(UPPER.values()) | set(LOWER.values())}
+IMPLEMENTATIONS = {f'xv.{owner}': owner for owner in set(MODULES.values())}
 IMPLEMENTATIONS.update({'xv.address_space': 'memory', 'xv.memory_service': 'memory'})
 DIRECT_MAPPING_OPERATION = re.compile(
     r'\b(?:backing|backings\[[^\]]+\])\s*->\s*'
@@ -51,39 +57,101 @@ ADDRESS_SPACE_ACCESS = re.compile(
     r'handle_fault|prefault_mappings|map_\w+|unmap_\w+|protect_\w+)\s*\(')
 
 
-def directions():
-    routing = ROOT / 'routing'
-    sources = ('boundary/upper/routes.inc', 'boundary/contracts/device_routes.inc', 'boundary/contracts/plugin_routes.inc',
-               'boundary/contracts/socket_routes.inc')
+def collect_boundaries(index):
+    files = []
+    for line in index.read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith('//'):
+            continue
+        include = re.fullmatch(r'#include "kernel/(.+)"', line)
+        assert include, f'{index}: expected an include of an owning boundary, found {line}'
+        boundary_file = ROOT / include[1]
+        assert boundary_file.parent in BOUNDARIES.values(), boundary_file
+        assert boundary_file not in files, f'{index}: repeated boundary {boundary_file}'
+        files.append(boundary_file)
+    return files
+
+
+def route_files():
+    return [
+        *collect_boundaries(ROUTING / 'routes.inc'),
+        *(path for name in ('device_routes', 'plugin_routes', 'socket_routes', 'kernel_routes', 'vm_client_routes')
+          for path in collect_boundaries(CONTRACTS / f'{name}.inc')),
+        *(BOUNDARIES['memory'] / f'{name}.inc' for name in ('memory_services', 'address_space_routes', 'mapping_routes')),
+        BOUNDARIES['io'] / 'object_routes.inc',
+    ]
+
+
+def route_contracts():
     ports = {}
-    for filename in sources:
-        for direction, name in re.findall(r'XV_ROUTE\(\w+, (Upward|Downward|Request|Notification), (\w+),',
-                                          (routing / filename).read_text()):
-            ports[name] = direction
-    for directory in (*UPPER, *LOWER):
-        contract = ROOT / directory / 'boundary/route_contracts.inc'
-        if contract.is_file():
-            for direction, name in re.findall(r'XV_KERNEL_ROUTE\(\w+, (Upward|Downward), (\w+),',
-                                              contract.read_text()):
-                ports[name] = direction
-    for filename, macro, prefix in (
-        ('memory_services.inc', 'XV_MEMORY_SERVICE', 'memory_'),
-        ('address_space_routes.inc', 'XV_ADDRESS_ROUTE', 'vm_'),
-    ):
-        for name in re.findall(rf'{macro}\((\w+),', (routing / 'boundary/contracts' / filename).read_text()):
-            ports[prefix + name] = 'Upward'
-    for name in re.findall(r'XV_OBJECT_ROUTE\((\w+),',
-                           (routing / 'boundary/contracts/object_routes.inc').read_text()):
-        ports[f'io_object_{name}'] = 'Upward'
-    ports.update({name: 'Upward' for name in
-                  ('io_object_device_control', 'io_object_executable_image')})
-    for name in re.findall(r'XV_MAPPING_ROUTE\((\w+),',
-                           (routing / 'boundary/contracts/mapping_routes.inc').read_text()):
-        ports[f'mapping_{name}'] = 'Request'
-    for name in ('process_vm_synchronize', 'process_vm_wake',
-                 'fs_reclaim_pages', 'fs_reclaim_pages_slow'):
-        ports[name] = 'Request'
+
+    def register(file, name, owner, kind, path):
+        assert file.parent == BOUNDARIES[owner], f'{file}: {path} belongs in {BOUNDARIES[owner]}'
+        assert name not in ports, f'duplicate route alias {name}'
+        ports[name] = (owner, kind, path)
+
+    for file in route_files():
+        source = file.read_text()
+        for mount, owner, kind, name in re.findall(
+            r'XV_(?:MOUNTED_ROUTE|KERNEL_ROUTE|ROUTE)\(\s*'
+            r'(?:"([^"]+)",\s*)?(\w+),\s*(Request|Notification),\s*(\w+),',
+            source
+        ):
+            register(file, name, owner, kind,
+                     (mount or '/' + owner) + '/' + name.removeprefix(owner + '_'))
+
+        for owner, name in re.findall(r'XV_VM_CLIENT_ROUTE\((\w+),\s*(\w+),', source):
+            register(file, name, owner, 'Request', '/' + owner + '/' + name.removeprefix(owner + '_'))
+
+        for macro, owner, prefix, mount in (
+            ('MEMORY_SERVICE', 'memory', 'memory_', '/memory'),
+            ('ADDRESS_ROUTE', 'memory', 'vm_', '/memory/vm'),
+            ('MAPPING_ROUTE', 'memory', 'mapping_', '/memory/backing'),
+            (r'OBJECT_(?:CUSTOM_)?ROUTE', 'io', 'io_object_', '/io/object'),
+        ):
+            for name in re.findall(rf'XV_{macro}\((\w+),', source):
+                register(file, prefix + name, owner, 'Request', mount + '/' + name)
+
     return ports
+
+
+def check_required_paths(ports):
+    failures = []
+    owners = {path: owner for owner, _, path in ports.values()}
+    imports = {}
+    for file in collect_boundaries(CONTRACTS / 'requirements.inc'):
+        for owner, paths in re.findall(r'XV_SERVICE_REQUIRES\((\w+),([^)]*)\)', file.read_text()):
+            assert file.parent == BOUNDARIES[owner], (file, owner)
+            assert owner not in imports, f'{file}: duplicate requirements for {owner}'
+            imports[owner] = set(re.findall(r'"([^"]+)"', paths))
+            for path in imports[owner] - owners.keys():
+                failures.append(f'{owner}: unknown required path {path}')
+
+    declared = set()
+    for file in collect_boundaries(CONTRACTS / 'function_requirements.inc'):
+        for declaration in re.findall(r'XV_FUNCTION_REQUIRES\([^)]*\)', file.read_text()):
+            consumer, *paths = re.findall(r'"([^"]+)"', declaration)
+            assert consumer not in declared, f'{file}: duplicate requirements for {consumer}'
+            declared.add(consumer)
+            if consumer not in owners or file.parent != BOUNDARIES[owners[consumer]]:
+                failures.append(f'{file}: requirements belong at the boundary providing {consumer}')
+            for path in set(paths) - owners.keys():
+                failures.append(f'{consumer}: unknown required path {path}')
+
+    for file in collect_boundaries(CONTRACTS / 'route_descriptions.inc'):
+        for path in re.findall(r'XV_ROUTE_DESCRIPTION\("([^"]+)"', file.read_text()):
+            if path not in owners or file.parent != BOUNDARIES[owners[path]]:
+                failures.append(f'{file}: documentation belongs at the boundary providing {path}')
+
+    for folder, owner in {**LINK_DOMAINS, "routing/modules/events": "routing"}.items():
+        for path in (ROOT / folder).rglob('*'):
+            if path.suffix not in SOURCE_SUFFIXES:
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                for name, _ in ROUTE_CALL.findall(line.split('//', 1)[0]):
+                    route = ports.get(name)
+                    if route and route[0] != owner and route[2] not in imports.get(owner, ()):
+                        failures.append(f'{path.relative_to(ROOT)}:{number}: {owner} must declare {route[2]}')
+    return failures
 
 
 def check_link_dependencies(build, nm):
@@ -140,7 +208,7 @@ def check_link_dependencies(build, nm):
 
 def check_implementation_imports():
     failures = []
-    wiring = ROOT / 'routing/modules/bridge/assembly.cpp'
+    wiring = ROOT / 'routing/internal/assembly.cpp'
     for path in ROOT.rglob('*'):
         if path.suffix not in {'.cpp', '.cppm'} or path == wiring:
             continue
@@ -166,8 +234,8 @@ def main():
     if bool(args.build) != bool(args.nm):
         parser.error('--build and --nm must be supplied together')
 
-    ports = directions()
-    failures = check_implementation_imports()
+    declared = route_contracts()
+    failures = check_implementation_imports() + check_required_paths(declared)
     for directory in sorted(LAYOUTS):
         module_root = ROOT / directory
         for partition in ('boundary', 'modules'):
@@ -176,7 +244,7 @@ def main():
         for path in sorted(module_root.iterdir()):
             if path.is_file() and path.suffix in SOURCE_SUFFIXES:
                 failures.append(f'{path.relative_to(ROOT)}: source must live inside its module boundary')
-    for directory, domain in (UPPER | LOWER).items():
+    for directory, domain in (MODULES).items():
         module_root = ROOT / directory
         assert module_root.is_dir(), f'missing audited module: {module_root}'
         for path in sorted(module_root.rglob('*')):
@@ -189,7 +257,7 @@ def main():
                     failures.append(f'{prefix}: imports the process implementation')
                 include = re.match(r'\s*#include "kernel/(.*)"', code)
                 if include:
-                    for dependency in UPPER | LOWER:
+                    for dependency in MODULES:
                         if dependency != directory and include[1].startswith((
                             f'{dependency}/internal/', f'{dependency}/modules/',
                         )):
@@ -206,8 +274,6 @@ def main():
                     failures.append(f'{prefix}: direct memory implementation access')
                 if domain != 'memory' and ADDRESS_SPACE_ACCESS.search(code):
                     failures.append(f'{prefix}: address-space operation bypasses memory service')
-                if domain in LOWER and 'process_task_registers' in code:
-                    failures.append(f'{prefix}: lower layer accesses a writable trap frame')
                 if domain == 'memory' and DIRECT_MAPPING_OPERATION.search(code):
                     failures.append(f'{prefix}: mapping backend operation bypasses the router')
                 if domain == 'fs' and 'xv::io::query<' in code:
@@ -230,20 +296,10 @@ def main():
                 for name, action in ROUTE_CALL.findall(code):
                     if domain == 'fs' and name in {'block_capacity', 'block_transfer', 'block_flush'}:
                         failures.append(f'{prefix}: filesystem bypasses volume management')
-                    if directory in LOWER and name.startswith('volume_'):
-                        failures.append(f'{prefix}: lower layer bypasses disk publication')
-                    if directory in LOWER and ports.get(name) == 'Upward' and action in {'send', 'invoke'}:
-                        failures.append(f'{prefix}: lower layer bypasses the bridge for {name}')
-                    if directory in LOWER and ports.get(name) in {'Request', 'Notification'}:
-                        failures.append(f'{prefix}: lower layer accesses upper-only route {name}')
-                    if directory in UPPER and name in ports and action in {
-                        'from_lower', 'invoke_from_lower', 'local', 'invoke_local',
-                    }:
-                        failures.append(f'{prefix}: upper layer uses a lower entry for {name}')
-                if directory in UPPER and 'xv::lower_messages::' in code:
-                    failures.append(f'{prefix}: upper layer accesses the lower dispatcher')
-                if directory in LOWER and 'xv::routes::network_device_changed.publish' in code:
-                    failures.append(f'{prefix}: lower event bypasses the bridge')
+                    if name in declared and action not in {'send', 'publish'}:
+                        failures.append(f'{prefix}: {name} bypasses the path entry')
+                if re.search(r'\bxv(?:::|\.)(?:lower_messages|layer_bridge)\b', code):
+                    failures.append(f'{prefix}: references the retired layer bridge')
     for filename, implementations in (
         ('services.cppm', ('xv.fs', 'xv.address_space', 'xv.process')),
         ('memory_routes.cppm', ('xv.address_space',)),
@@ -252,9 +308,7 @@ def main():
         for line in source.read_text().splitlines():
             if any(line.strip() == f'import {module};' for module in implementations):
                 failures.append(f'{source.relative_to(ROOT)}: contract imports a service implementation')
-    contracts = set((ROOT / 'routing/boundary').rglob('*.inc'))
-    contracts.update(ROOT / directory / 'boundary/route_contracts.inc' for directory in UPPER | LOWER)
-    for contract in sorted(contracts):
+    for contract in sorted(route_files()):
         if contract.is_file() and CALLBACK_PAYLOAD.search(contract.read_text()):
             failures.append(f'{contract.relative_to(ROOT)}: route passes an executable callback as data')
     if args.build:

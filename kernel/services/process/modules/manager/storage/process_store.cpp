@@ -1,8 +1,8 @@
 module;
 #include "kernel/io/scheduler_task.h"
-#include "kernel/core/support/placement_new.hpp"
 
 module xv.process:manager.storage.process_store;
+import :manager.records;
 import :manager;
 import :lifecycle;
 import :arch;
@@ -15,20 +15,13 @@ import :manager.storage.platform;
 
 namespace xv::process
 {
-Process *ProcessStore::construct(void *storage, int pid, TaskRecordBindings &records)
+void ProcessStore::prepare(Process &process, ProcessToken token)
 {
-  auto *process = new (storage) Process{};
-  process->lock.init("process");
-  process->lock.acquire();
-  process->state = ProcessState::Used;
-  process->pid = pid;
-  process->records_ = &records;
-  return process;
-}
-
-void *ProcessStore::storage_node(const Process &process)
-{
-  return process.records_->owner_;
+  process.lock.init("process");
+  process.lock.acquire();
+  process.state = ProcessState::Used;
+  process.pid = token.task_id;
+  process.serial_ = token.serial;
 }
 
 bool ProcessStore::has_pid(const Process &process, int pid)
@@ -36,10 +29,9 @@ bool ProcessStore::has_pid(const Process &process, int pid)
   return process.state != ProcessState::Unused && process.pid == pid;
 }
 
-void ProcessStore::destroy(Process &process)
+void ProcessStore::destroy_scheduling_task(Process &process)
 {
   detail::destroy_scheduling_task(*ExecutionStateManager::of(process).scheduling_task_);
-  process.~Process();
 }
 
 void ProcessStore::lock(Process &process)

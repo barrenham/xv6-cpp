@@ -3,6 +3,7 @@ module;
 #include "kernel/core/support/flow.h"
 
 module xv.process:manager.families.wait_child;
+import :manager.records;
 import :signals;
 import :manager.groups.membership;
 import :arch;
@@ -178,7 +179,7 @@ struct ProcessManager::WaitFlow
     c.owner.families_.claim_wait(*c.child, current()->thread_id());
     c.child->lock.release();
     c.owner.wait_lock_.release();
-    bool copied = !c.address || xv::routes::vm_copy_out.send(current()->memory(), c.address, &c.status,
+    bool copied = !c.address || xv::routes::vm_copy_out.send(internal::address_space(*current()), c.address, &c.status,
                                                              sizeof(c.status)) >= 0;
     c.owner.wait_lock_.acquire();
     c.child->lock.acquire();

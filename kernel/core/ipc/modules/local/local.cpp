@@ -1,5 +1,5 @@
 module;
-#include "kernel/routing/boundary/upper/kernel_work.h"
+#include "kernel/routing/boundary/kernel_work.h"
 #include "kernel/io/filesystem_types.h"
 #include "kernel/services/network/boundary/abi/socket.h"
 #include "kernel/io/posix_errno.h"
@@ -159,7 +159,7 @@ wait(Pair &pair, void *channel, unsigned long deadline, bool interruptible) {
   }
   bool valid;
   {
-    xv::routes::ScopedPollWait<> waiter;
+    xv::routes::ScopedPollWait waiter;
     waiter.watch(channel);
     if (deadline)
     {
@@ -730,7 +730,7 @@ collection_worker() {
   unsigned passes = 0;
   for (;;)
   {
-    xv::routes::ScopedPollWait<> wait;
+    xv::routes::ScopedPollWait wait;
     wait.watch(&collection_generation);
     if (wait.failed())
     {

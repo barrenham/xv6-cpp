@@ -3,8 +3,7 @@ module;
 
 module xv.net:registry;
 import :socket;
-import :udp;
-import :tcp;
+import :transport_api;
 import :icmp;
 import :platform;
 import :internal_routes;

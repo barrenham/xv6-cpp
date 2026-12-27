@@ -1,6 +1,7 @@
 module;
 #include "kernel/io/posix_errno.h"
 module xv.process:manager.wait.word_wait;
+import :manager.records;
 import :manager.wait.records;
 import :arch;
 import :lifecycle;
@@ -36,14 +37,14 @@ ProcessManager::wait_word(unsigned long address, unsigned expected,
   unsigned value = 0;
   // Fault before taking the queue lock. Revalidate atomically under that lock
   // before publishing the wait, so a concurrent unlock cannot be lost.
-  if (!xv::routes::vm_load_word.send(thread.memory(), address, value))
+  if (!xv::routes::vm_load_word.send(internal::address_space(thread), address, value))
   {
     return -EFAULT;
   }
   auto waiter = internal::create_poll_wait.send();
   auto &queue = bucket(ThreadStateManager::of(thread).resources_, address);
   queue.lock.acquire();
-  if (!xv::routes::vm_load_word.send(thread.memory(), address, value))
+  if (!xv::routes::vm_load_word.send(internal::address_space(thread), address, value))
   {
     queue.lock.release();
     return -EFAULT;

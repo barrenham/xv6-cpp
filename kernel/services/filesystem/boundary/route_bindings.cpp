@@ -4,6 +4,7 @@ module;
 #include "kernel/routing/internal/member_receiver.h"
 
 module xv.fs;
+import :resident;
 
 import xv.kernel_services;
 import xv.routes;

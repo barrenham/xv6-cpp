@@ -4,6 +4,7 @@ module;
 #include "kernel/core/support/flow.h"
 
 module xv.process:manager.wait.poll_wait;
+import :manager.records;
 import :manager;
 import :signals;
 import :manager.wait.records;

@@ -7,13 +7,13 @@ module;
 #include "kernel/io/volume.h"
 #include "kernel/io/boot_assets.h"
 #include "kernel/services/filesystem/boundary/abi/poll.h"
-#include "kernel/core/support/param.h"
 #include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 module xv.fs;
 import xv.device_routes;
 import xv.routes;
 import xv.kernel_services;
 import :file;
+import :buffer;
 import :platform;
 import :vfs;
 
@@ -203,8 +203,7 @@ public:
       break;
     }
     case Operation::CaptureDescriptors:
-      descriptors_ready_ =
-          xv::routes::process_inspect_files.send(query.pid, files_, NOFILE, query.inspector) >= 0;
+      descriptors_ready_ = capture_descriptors(query);
       query.result = descriptors_ready_ ? 1 : -1;
       break;
     case Operation::Descriptor:
@@ -452,34 +451,55 @@ private:
     reply(query, record);
   }
 
-  void
-  descriptor(Query &query) {
-    if (!descriptors_ready_)
+  bool capture_descriptors(const Query &query)
+  {
+    using xv::fsservice::Descriptor;
+    descriptors_.clear();
+    int count = xv::routes::process_inspect_files.send(query.pid, nullptr, nullptr, query.inspector);
+    while (count >= 0 && unsigned(count) <= __INT_MAX__ / sizeof(Descriptor))
     {
-      return;
-    }
-    unsigned position = 0;
-    for (unsigned i = 0; i < NOFILE; ++i)
-    {
-      const auto &file = files_[i];
-      if (!file.identity || position++ != query.index)
+      if (!descriptors_.resize(unsigned(count) * sizeof(Descriptor)))
+        break;
+      struct Capture
       {
-        continue;
-      }
-      xv::fsservice::Descriptor record;
-      detail::fill(&record, 0, sizeof(record));
-      record.number = i;
-      record.identity = file.identity;
-      record.flags = file.flags;
-      record.kind = unsigned(file.kind);
-      record.type = file.type;
-      record.device = file.device;
-      record.inode = file.inode;
-      record.position = file.position;
-      reply(query, record);
+        PageBuffer &buffer;
+        unsigned offset = 0;
+        bool valid = true;
+      } capture{descriptors_};
+      auto collect = +[](void *context, unsigned fd, const FileInfo &file) {
+        auto &c = *static_cast<Capture *>(context);
+        if (c.offset == c.buffer.size())
+          return;
+        const Descriptor record{fd, file.flags, unsigned(file.kind), unsigned(file.type),
+                                file.device, file.inode, file.identity, file.position};
+        c.valid &= c.buffer.write(c.offset, false, reinterpret_cast<unsigned long>(&record),
+                                  sizeof(record)) == sizeof(record);
+        c.offset += sizeof(record);
+      };
+      const int used = xv::routes::process_inspect_files.send(query.pid, collect, &capture, query.inspector);
+      if (used < 0 || !capture.valid)
+        break;
+      if (used <= count)
+        return descriptors_.resize(unsigned(used) * sizeof(Descriptor));
+      count = used;
+    }
+    descriptors_.clear();
+    return false;
+  }
+
+  void descriptor(Query &query)
+  {
+    if (!descriptors_ready_)
+      return;
+    xv::fsservice::Descriptor record;
+    if (query.index >= descriptors_.size() / sizeof(record))
+    {
+      query.result = 0;
       return;
     }
-    query.result = 0;
+    if (descriptors_.read(query.index * sizeof(record), false,
+                          reinterpret_cast<unsigned long>(&record), sizeof(record)) == sizeof(record))
+      reply(query, record);
   }
 
   static void
@@ -491,7 +511,8 @@ private:
       for (unsigned i = 0; i < devices().count(); ++i)
       {
         const auto &entry = devices().entry(i);
-        if (!entry.name[0])
+        const auto name = xv::routes::characters_view.send(entry.name, 0);
+        if (!name.size)
           continue;
         const auto index = characters++;
         if (index != query.index)
@@ -502,7 +523,7 @@ private:
         result.minor = entry.minor;
         result.mode = entry.mode;
         result.readonly = !(entry.mode & 0222);
-        detail::copy_fixed(result.name, entry.name, sizeof(result.name));
+        detail::copy_fixed(result.name, name.data, sizeof(result.name));
         reply(query, result);
         return;
       }
@@ -551,7 +572,7 @@ private:
 
   Query query_;
   PageBuffer exec_;
-  FileInfo files_[NOFILE]{};
+  PageBuffer descriptors_;
   bool exec_ready_ = false, descriptors_ready_ = false;
   xv::sync::SleepLock lock_;
   bool pinned_[xv::drivers::MaxNamedPtys]{};

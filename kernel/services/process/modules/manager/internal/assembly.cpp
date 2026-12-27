@@ -1,7 +1,5 @@
 module;
-#include "kernel/core/support/types.h"
-#include "kernel/core/support/param.h"
-#include "kernel/core/arch/riscv/register_constants.h"
+#include "kernel/routing/internal/member_receiver.h"
 #include "kernel/services/process/boundary/wait.h"
 
 module xv.process:manager.internal.assembly;
@@ -9,13 +7,8 @@ import :arch;
 import :lifecycle;
 import :poll_wait;
 import :scheduler_requests;
-import xv.memory_routes;
-import xv.kernel_services;
 import xv.routes;
 
-import xv.runtime;
-import xv.sync;
-import xv.print;
 import :manager.internal.coordinator;
 import :manager;
 import :manager.storage.paged;
@@ -23,7 +16,6 @@ import :manager.wait;
 
 namespace xv::process
 {
-
 namespace
 {
 constinit PagedProcessStore store;
@@ -35,22 +27,16 @@ constinit ProcessGroups groups;
 
 constinit ProcessManager process_manager(store, scheduler_requests, waits, groups);
 
-template <auto Method>
-struct LifecycleHandler;
-
-template <class Result, class... Arguments, Result (ProcessManager::*Method)(Arguments...)>
-struct LifecycleHandler<Method>
+ProcessManager &manager_instance()
 {
-  static Result call(Arguments... arguments)
-  {
-    return (process_manager.*Method)(static_cast<Arguments &&>(arguments)...);
-  }
-};
+  return process_manager;
+}
 
 void bind_lifecycle_services()
 {
-#define XV_PROCESS_ROUTE(name, signature) internal::name.bind(&LifecycleHandler<&ProcessManager::name>::call);
-#include "kernel/services/process/modules/manager/internal/lifecycle_routes.inc"
+#define XV_PROCESS_ROUTE(name, signature) \
+  internal::name.bind(xv::routes::member_receiver<&ProcessManager::name, &manager_instance>);
+#include "kernel/services/process/modules/manager/internal/routes.inc"
 #undef XV_PROCESS_ROUTE
   internal::wake_one.bind([](void *channel) { waits.wake(channel, true); });
   internal::create_poll_wait.bind([] { return PollWait(*current(), waits); });

@@ -1,4 +1,5 @@
 module;
+#include "kernel/io/characters.h"
 #include "kernel/io/driver_types.h"
 #include "kernel/io/filesystem_types.h"
 #include "kernel/io/internet_socket.h"
@@ -73,7 +74,7 @@ static_assert(sizeof(OpenFilePage) <= OpenFilePage::PageBytes);
 
 File *
 OpenFileTable::allocate_locked() {
-  if (live_ == NFILE)
+  if (!next_identity_)
     return nullptr;
 
   for (auto *page = pages_; page; page = page->next)
@@ -83,7 +84,6 @@ OpenFileTable::allocate_locked() {
       if (file.ref)
         continue;
       ++page->live;
-      ++live_;
       file.ref = 1;
       file.page_ = page;
       file.message_refs_ = 0;
@@ -103,7 +103,7 @@ OpenFileTable::allocate() {
   {
     xv::sync::ScopedLock guard(lock_);
     auto *file = allocate_locked();
-    if (file || live_ == NFILE)
+    if (file || !next_identity_)
       return file;
   }
 
@@ -111,7 +111,7 @@ OpenFileTable::allocate() {
   auto *storage = detail::allocate_page();
   lock_.acquire();
   auto *file = allocate_locked();
-  if (!file && storage && live_ < NFILE)
+  if (!file && storage && next_identity_)
   {
     auto *page = new (storage) OpenFilePage;
     page->next = pages_;
@@ -134,7 +134,6 @@ OpenFileTable::recycle(File &file) {
   file.backend_ = nullptr;
   file.network_socket_ = nullptr;
   file.ref = 0;
-  --live_;
   if (--page->live)
   {
     lock_.release();
@@ -528,18 +527,25 @@ DeviceRegistry::attach_dynamic_character(const char *name, unsigned major,
   }
   for (unsigned i = 0; i < index; ++i)
   {
-    if (detail::compare(entry(i).name, name, 14) == 0 ||
+    if (detail::compare(xv::routes::characters_view.send(entry(i).name, 0).data, name, 14) == 0 ||
         (entry(i).device && entry(i).major == major &&
          entry(i).minor == minor))
     {
       return false;
     }
   }
+  xv::characters::Handle label;
+  if (xv::routes::characters_create.send(xv::characters::Encoding::Bytes, {name, length}, label)
+      != xv::characters::Status::Ok)
+    return false;
   auto *slot = append_slot(index);
   if (!slot)
+  {
+    xv::routes::characters_release.send(label);
     return false;
+  }
   auto &record = *slot;
-  detail::copy_fixed(record.name, name, 14);
+  record.name = label;
   record.major = major;
   record.minor = minor;
   record.device = &device;
@@ -622,7 +628,7 @@ OpenFileTable::exchange_nonblocking(File *file, bool value) {
 namespace xv::fs
 {
 int
-OpenFileTable::map_file(File *file, unsigned offset, unsigned pages, bool shared,
+OpenFileTable::map_file(File *file, unsigned long offset, unsigned pages, bool shared,
                         bool writing, FileMapping *&mapping,
                         unsigned &maximum_protection) {
   mapping = nullptr;

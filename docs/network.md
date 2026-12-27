@@ -33,7 +33,7 @@ flowchart TD
 | [`internal/`](../kernel/services/network/internal/) | 组装协议栈、绑定模块内请求、适配内存和等待服务 |
 | [`modules/`](../kernel/services/network/modules/) | Socket、TCP/UDP、IPv4、ICMP、选路、接口、链路层和管理子模块 |
 | [`shared/`](../kernel/services/network/shared/) | 地址值类型、网络字节序及报文页所有权 |
-| `kernel/lower/syscalls/modules/handlers/syssocket.cpp` | socket ABI 校验、地址转换、File 安装和失败回滚 |
+| `kernel/syscalls/modules/handlers/syssocket.cpp` | socket ABI 校验、地址转换、File 安装和失败回滚 |
 | `drivers/backends/e1000/` | 独立内核态 ELF，硬件 DMA 收发及完成页回收，不知道 TCP 或用户描述符 |
 
 `EthernetProtocol`、`IpProtocol`、`DatagramSink`、`TcpSegmentSink` 明确每层接收契约，通过虚接口按 EtherType/IP 协议号分派；具体协议由启动服务静态装配。File 持有 IPv4 socket 的不透明句柄。系统调用通过桥接发布 `net_create_socket`、`net_socket_connect`、`net_socket_send` 等请求。文件服务通过上层路由发布 `net_socket_read`、`net_socket_write`、`net_socket_poll` 和 `net_socket_close`。这些路由可以在系统中用 `routectl list net` 查看。
@@ -59,7 +59,7 @@ flowchart TD
 
 ## 模块维护约定
 
-- 新功能沿现有层次接入：协议处理留在协议层，管理请求在控制边界转换，对象创建与依赖注入集中在 `internal/stack.cpp`。
+- 协议层处理报文，控制边界转换管理请求，`internal/assembly.cpp` 创建网络对象并绑定子模块依赖。
 - 接口只暴露调用者需要的能力。可以独立计算或解析的逻辑依赖值对象，避免把驱动、系统调用和完整服务实现带入依赖。
 - 同一含义沿用现有术语；新增内部参数使用完整名称表达端口、接口及长度。固定布局用户 ABI 保持兼容，在边界处转换。
 - 报文页面的借用、移动、释放和队列接管须清楚；持锁范围与锁外复制、回调、发送分开表达。
@@ -208,7 +208,7 @@ HTTP 用户态客户端与 `curl` 已实现，支持流式响应、分块解码�
 
 UDP 的端口占用、接收队列和生命周期统一由 socket 管理。fork 共享 File 引用，close/exit 经描述符表回收；不再有独立 PID 端口表、网络继承/退出回调或旧 bind(port)/send/recv/unbind 系统调用。旧编号 30–33 为空，不重新分配现有系统调用编号。UDP 68 继续由内核 DHCP 保留。
 
-配置访问由 `ConfigurationGuard` 统一保护。Guard 在检查配置锁 owner 前先关闭本地中断，避免检查期间被抢占并迁移 CPU；每个 Guard 独立配对恢复关中断计数，只有实际 acquire 的实例负责 release。支持嵌套调用、调用前已关中断和借用已有配置锁。临界区仍禁止睡眠、发包回调及反向获取 ARP/设备锁，锁外快照的对象存活和代次校验另行维护。见 [配置锁实现](../kernel/services/network/modules/interfaces/configuration.cppm)。
+配置访问由 `ConfigurationGuard` 统一保护。Guard 在检查配置锁 owner 前先关闭本地中断，避免检查期间被抢占并迁移 CPU；每个 Guard 独立配对恢复关中断计数，只有实际 acquire 的实例负责 release。支持嵌套调用、调用前已关中断和借用已有配置锁。临界区仍禁止睡眠、发包回调及反向获取 ARP/设备锁，锁外快照的对象存活和代次校验另行维护。见 [配置锁实现](../kernel/services/network/shared/configuration.cppm)。
 
 `network_contract` 包含针对配置 Guard 的确定性测试：另一线程持锁时，归属查询必须已经处于关中断作用域；还验证竞争互斥、嵌套、已有中断禁用作用域、借用手工持锁和提前返回的计数恢复。宿主机用线程局部计数模拟关中断，实际内核中断恢复另由单核/五核 QEMU 网络回归覆盖。
 

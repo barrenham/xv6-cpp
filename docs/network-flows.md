@@ -63,7 +63,7 @@ Flow 是原类的私有嵌套类型。它能访问原类私有状态，因此不
 | `NetworkManager` / `modules/management/control.cppm` | 管理请求、查询序列化、修改分派和锁外失效通知 | [管理流程](../kernel/services/network/modules/management/flows/) |
 | `TcpCongestion`、`RetransmissionTimer` / 对应原 `modules/transport/*.cppm` | 重复 ACK、恢复/慢启动/拥塞避免，以及 RTT 采样与计时更新 | [transport/algorithms](../kernel/services/network/modules/transport/algorithms/) |
 | `TcpPageBuffer`、`TcpSendBuffer`、`TcpReceiveBuffer` / `modules/transport/stream_buffer.cppm` | 页初始化、追加，以及 FIN/字节插入/连续前沿推进 | [transport/algorithms](../kernel/services/network/modules/transport/algorithms/) |
-| 服务组装入口 / `internal/stack.cpp` | 初始化与定时处理顺序；保留 constinit 服务对象 | [stack.cpp](../kernel/services/network/internal/stack.cpp) |
+| 服务组装入口 / `internal/assembly.cpp` | 初始化与定时处理顺序；保留 constinit 服务对象 | [assembly.cpp](../kernel/services/network/internal/assembly.cpp) |
 
 纯头文件的过滤器核心仍能脱离 C++ Modules 单独编译。它的类继续定义在原头文件，私有流程定义在
 `modules/firewall/flows/*.h`。没有为了统一文件后缀破坏它原有的无分配、无锁纯规则核心边界。

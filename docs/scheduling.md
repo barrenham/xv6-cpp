@@ -26,10 +26,10 @@ cmake --build --preset mlfq
 
 ## 类与模块职责
 
-- `internal/runtime/scheduler_runtime.cppm/.cpp` 运行就绪任务选择循环，通过上层路由请求进程模块执行任务。
-- `policies/cfs.cppm` 的 `CfsPolicy` 固定公平模式，`policies/mlfq.cppm` 的 `MlfqPolicy` 固定反馈模式；二者继承策略队列适配器。
-- `policies/round_robin.cppm` 的 `RoundRobinPolicy` 使用共用策略队列的 FIFO 模式，保留每次时钟请求让出的行为。
-- `policies/scheduling_policy.h` 保留可独立测试的共享算法和记账代码；三个模块入口不复制这些算法。
+- `modules/runtime/scheduler_runtime.cpp` 运行就绪任务选择循环，通过上层路由请求进程模块执行任务。接口位于 `modules/runtime/internal/api.cppm`。
+- `modules/policies/cfs.cppm` 的 `CfsPolicy` 固定公平模式，`modules/policies/mlfq.cppm` 的 `MlfqPolicy` 固定反馈模式。二者继承策略队列适配器。
+- `modules/policies/round_robin.cppm` 的 `RoundRobinPolicy` 使用共用策略队列的 FIFO 模式，保留每次时钟请求让出的行为。
+- `shared/scheduling_policy.h` 保留可独立测试的共享算法和记账代码。
 - 进程模块的 `modules/arch/execution.cpp` 负责进程锁、运行状态、上下文切换和 TLB fence。
 
 实际运行机制已统一命名为 SchedulerRuntime；策略目录下的 round_robin 只表示轮转策略。

@@ -5,18 +5,15 @@ module;
 export module xv.object_routes;
 
 import xv.io;
-import xv.layer_bridge;
+import xv.message_router;
 
 export namespace xv::routes
 {
-#define XV_OBJECT_ROUTE(name, signature) inline constinit xv::bridge::Upward<signature> io_object_##name;
-#include "kernel/routing/boundary/contracts/object_routes.inc"
+#define XV_OBJECT_ROUTE(name, signature) inline constexpr auto &io_object_##name = route_at<KernelRoutePath{"/io/object"} / #name, Request<signature>>;
+#define XV_OBJECT_CUSTOM_ROUTE XV_OBJECT_ROUTE
+#include "kernel/io/boundary/object_routes.inc"
 #undef XV_OBJECT_ROUTE
-
-inline constinit xv::bridge::Upward<int(xv::io::IoObject *, unsigned, xv::io::Buffer)>
-    io_object_device_control;
-inline constinit xv::bridge::Upward<xv::fs::ExecutableImage(xv::io::IoObject *)>
-    io_object_executable_image;
+#undef XV_OBJECT_CUSTOM_ROUTE
 
 template <class Interface>
 Interface *query_object(xv::io::IoObject *object)
@@ -38,7 +35,9 @@ inline void wire_object_operations()
   });
 #define XV_OBJECT_ROUTE(name, signature) \
   io_object_##name.bind(member_receiver<&xv::io::IoObject::name>);
-#include "kernel/routing/boundary/contracts/object_routes.inc"
+#define XV_OBJECT_CUSTOM_ROUTE(name, signature)
+#include "kernel/io/boundary/object_routes.inc"
 #undef XV_OBJECT_ROUTE
+#undef XV_OBJECT_CUSTOM_ROUTE
 }
 }

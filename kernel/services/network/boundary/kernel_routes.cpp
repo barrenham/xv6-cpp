@@ -5,7 +5,7 @@ import xv.routes;
 import xv.socket_routes;
 import xv.device_routes;
 import xv.io;
-import :socket;
+import :socket_api;
 import :interface;
 import xv.print;
 

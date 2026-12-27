@@ -1,5 +1,5 @@
 module;
-#include "kernel/services/scheduler/internal/task.h"
+#include "kernel/services/scheduler/shared/task.h"
 export module xv.scheduler:fifo_queue;
 
 import :ready_queue;

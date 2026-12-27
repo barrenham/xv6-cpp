@@ -3,7 +3,7 @@ module;
 module xv.fs;
 import xv.routes;
 import xv.memory_routes;
-import :lru;
+import :cache_api;
 import :vfs;
 import :platform;
 import xv.print;

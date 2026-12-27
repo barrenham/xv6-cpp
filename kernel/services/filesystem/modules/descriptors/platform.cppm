@@ -8,6 +8,8 @@ import :vfs;
 
 namespace xv::fs::detail
 {
+void *allocate_descriptor_block(unsigned long bytes, unsigned long alignment);
+void free_descriptor_block(void *block);
 xv::fs::File *retain_file(xv::fs::File *file);
 void release_file(xv::fs::File *file);
 bool file_info(xv::fs::File *file, xv::fs::FileInfo &result);

@@ -3,21 +3,16 @@ module;
 #include "kernel/services/network/boundary/abi/firewall.h"
 export module xv.net;
 #if defined(XV_NET_CONTRACT_TEST)
-export import :filter_hook;
+export import :firewall_api;
 export import :socket;
-export import :ethernet_interface;
-export import :loopback;
-export import :tunnel;
+export import :interfaces_api;
 export import :bridge;
 export import :control;
 export import :dhcp;
 export
 #else
-import :filter_hook;
-import :socket;
-import :ethernet_interface;
-import :loopback;
-import :tunnel;
+import :firewall_api;
+import :interfaces_api;
 import :bridge;
 import :control;
 import :dhcp;

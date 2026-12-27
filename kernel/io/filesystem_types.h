@@ -30,6 +30,9 @@ struct FileInfo
   unsigned long position = 0;
 };
 
+// Called while the descriptor table is locked. The visitor must not sleep or allocate.
+using DescriptorVisitor = void (*)(void *, unsigned, const FileInfo &);
+
 struct InodeAttributes
 {
   short kind;

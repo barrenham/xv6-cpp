@@ -80,11 +80,11 @@ GPU像素OCR，最终像素正确性由正常路径的fbterm回归覆盖。
 
 - `user/apps/terminal/fbterm/fbterm.cpp`：仅在sent==used时读PTY；每批内容必须先完成
   串口镜像，未写完前禁止继续读取PTY。所有这些操作与绘制共用同一个循环。
-- `kernel/lower/drivers/modules/tty/core/tty.cpp`：WriteFlow::read在nonblocking时设置part=1。
+- `kernel/drivers/modules/tty/core/tty.cpp`：WriteFlow::read在nonblocking时设置part=1。
   一次较大的write会对每个字节重复copy_in、输出转换和transmit。
-- `kernel/lower/drivers/modules/serial/flow.cppm`：每次transmit均走写者锁、状态锁及pump路径；
+- `kernel/drivers/modules/serial/flow.cppm`：每次transmit均走写者锁、状态锁及pump路径；
   `uart16550.cpp`中的pump还会执行设备寄存器读写及进度通知。
-- `kernel/lower/drivers/display/virtio_gpu.cpp`：像素复制后同步transfer/flush，完成采用
+- `kernel/drivers/display/virtio_gpu.cpp`：像素复制后同步transfer/flush，完成采用
   有界轮询。该开销仍存在，但优先级低于当前串口路径。
 
 五核下串口路径明显慢于单核。逐字节锁、通知和MMIO是代码中存在的放大因素，

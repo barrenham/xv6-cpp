@@ -58,10 +58,12 @@ void destroy_process_files(ProcessFiles *context)
     free(context);
 }
 
-void inherit_process_files(ProcessFiles &child, const ProcessFiles &parent)
+bool inherit_process_files(ProcessFiles &child, const ProcessFiles &parent)
 {
-  child.descriptors.inherit_from(parent.descriptors);
+  if (!child.descriptors.inherit_from(parent.descriptors))
+    return false;
   child.directory.inherit_from(parent.directory);
+  return true;
 }
 
 void close_process_files(ProcessFiles &context)
@@ -72,9 +74,10 @@ void close_process_files(ProcessFiles &context)
 
 void close_exec_files(ProcessFiles &context) { context.descriptors.close_on_exec(); }
 
-int inspect_process_files(const ProcessFiles &context, FileInfo *entries, unsigned capacity)
+int inspect_process_files(const ProcessFiles &context, DescriptorVisitor visitor, void *output)
 {
-  return context.descriptors.inspect(entries, capacity);
+  const auto count = context.descriptors.inspect(visitor, output);
+  return count <= __INT_MAX__ ? int(count) : -1;
 }
 
 FilePins *create_fd_pins()

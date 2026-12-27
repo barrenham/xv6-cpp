@@ -11,8 +11,12 @@ process/
     ├── lifecycle/internal/api.cppm       进程描述符与生命周期
     ├── signals/internal/api.cppm         信号状态与用户处理
     └── manager/
-        ├── internal/api.cppm             管理请求与任务凭证入口
-        ├── internal/                    管理请求绑定和协调实现
+        ├── internal/
+        │   ├── api.cppm                 请求与任务凭证入口
+        │   ├── routes.inc               请求签名清单
+        │   └── assembly.cpp             启动时绑定请求
+        ├── process_manager.cppm         管理协调器声明
+        ├── process_manager.cpp          管理协调器实现
         ├── records/                     执行、信号、exec 记录和凭证绑定
         ├── files/                       文件引用
         ├── families/                    亲子关系与子进程事件
@@ -25,17 +29,17 @@ process/
 
 [对外接口](boundary/process.cppm) 对接内核服务路由。[服务入口](boundary/service.cpp) 将创建、退出、等待、信号和进程组等请求转给 [内部路由](modules/manager/internal/api.cppm)。[启动接线](modules/manager/internal/assembly.cpp) 创建内部服务对象并注册处理者。调度器通过任务句柄关联进程。就绪、挂起和上下文切换经内核路由交换，下层调用经上下层桥接进入进程服务。
 
-全部子模块使用私有 C++20 模块分区。每个子模块的 `internal/api.cppm` 是兄弟模块唯一可以导入的入口。例如 `address_space` 通过 `import :arch;` 查询当前 CPU，通过 `import :manager;` 请求等待和唤醒。`internal/` 内的其他分区及管理器的子目录属于实现。
+全部子模块沿用 `manager/` 的结构。`internal/api.cppm` 是兄弟模块的唯一入口。有独立路由时，`internal/` 还可放 `routes.inc` 和 `assembly.cpp`。功能实现放在子模块根目录或其功能子目录。
 
 `boundary/process.cppm` 是唯一的公开模块接口，导出启动装配使用的 `wire_service_routes()`。其他内核服务通过系统路由调用进程服务。私有的 `boundary/api.cppm` 声明路由接线使用的服务函数。
 
-`manager/internal/api.cppm` 提供内部路由与任务记录管理器。启动装配把请求绑定到私有的 `ProcessManager`，各管理器统一位于 `manager/`。架构、信号、装载等子模块通过管理入口访问相应任务记录。
+`manager/internal/api.cppm` 提供内部路由和任务操作。启动装配把请求绑定到私有的 `ProcessManager`。记录管理器和线程组资源布局归 `manager/` 所有，`Process`、架构和装载子模块调用操作接口。
 
 ## 状态归属
 
-进程描述符只保存进程锁、生命周期状态、执行 ID、名称和记录绑定。记录绑定由存储装配，每任务状态由管理模块中的对应管理器维护。
+进程描述符保存进程锁、生命周期状态、执行 ID、名称和代际序号。记录绑定存放在由 `manager` 拥有的存储节点里。调用者通过管理 API 借用地址空间和 FS 上下文，凭据修改通过具体操作执行。
 
-| 每任务记录 | 对应入口 |
+| 每任务记录 | manager 内部所有者 |
 | --- | --- |
 | 调度任务引用、内核栈、陷阱帧和执行上下文 | `ExecutionStateManager` |
 | 待处理信号、信号帧和系统调用中断状态 | `SignalStateManager` |
@@ -46,14 +50,14 @@ process/
 | 进程组成员身份 | `MembershipManager` |
 | 亲子关系和子事件 | `ProcessFamiliesManager` |
 
-跨调用保留 `ProcessToken` 或某个管理器的类型化 `Token`。进程存储为每次分配签发全局唯一的 64 位序号。序号达到上限时分配失败，旧值永远不会重新签发。调用 `find_token()` 可检验凭证并取得持有进程锁的描述符。旧凭证即使遇到同一 PID 或同一 slab 地址复用也会失败。
+跨子模块保留 `ProcessToken`。类型化记录凭证由管理器内部使用。进程存储为每次分配签发全局唯一的 64 位序号。序号达到上限时分配失败，旧值永远不会重新签发。调用 `find_token()` 可检验凭证并取得持有进程锁的描述符。旧凭证即使遇到同一 PID 或同一 slab 地址复用也会失败。
 
-已由调度器、进程锁或所属队列保护生命周期的任务可以按固定槽位访问记录。这条路径是 O(1)，没有注册表查询、额外加锁和内存分配。存储将各管理器的记录和描述符放入同一次 slab 分配，释放前完成等候摘链、组成员撤销和调度任务退役。类型化凭证本身不延长任务生命周期。
+管理器可以从已由调度器、进程锁或所属队列保护生命周期的描述符定位其存储节点，再按固定槽位访问记录。这条路径是 O(1)。存储将各管理器的记录和描述符放入同一次 slab 分配，释放前完成等候摘链、组成员撤销和调度任务退役。类型化凭证本身不延长任务生命周期。
 
 | 状态 | 所有者 |
 | --- | --- |
 | PID、TID、线程组、亲子关系和退出状态 | 进程服务 |
-| 寄存器、内核栈、执行上下文和切换协议 | [进程执行模块](modules/arch/internal/execution.cpp) |
+| 寄存器、内核栈、执行上下文和切换协议 | [进程执行模块](modules/arch/execution.cpp) |
 | 就绪队列、策略记账和 CPU 亲和性 | [调度模块](../scheduler/) |
 | 每核中断嵌套和恢复状态 | [同步基础设施](../../core/sync/platform/kernel_platform.cpp) |
 | FD 表、工作目录、系统调用期间的文件引用 | [FS 描述符服务](../filesystem/modules/descriptors/process_files.cpp) |
