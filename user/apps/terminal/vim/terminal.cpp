@@ -1,5 +1,5 @@
 #include "terminal.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 
 namespace vim
 {

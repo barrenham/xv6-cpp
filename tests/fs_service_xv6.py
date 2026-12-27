@@ -70,7 +70,7 @@ def boot(args, disk, phase):
             expect('$ ')
             for backend, path in (('xv6', '/'), ('devfs', '/dev'),
                                   ('proc', '/proc'), ('ramfs', '/tmp')):
-                marker = f'fsboot: {backend} mounted at {path}, server pid='.encode()
+                marker = f'fsboot: {backend} mounted at {path}, kernel backend'.encode()
                 if marker not in output:
                     raise RuntimeError(f'missing independent {backend} service')
         finally:

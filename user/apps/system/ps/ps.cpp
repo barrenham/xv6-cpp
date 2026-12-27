@@ -1,6 +1,6 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/fs/backends/xv6/format.h"
 #include "user/runtime/proc.h"
 #include "user/runtime/directory.h"

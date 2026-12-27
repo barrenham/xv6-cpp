@@ -14,7 +14,7 @@
 ## 哈希索引
 
 ```cpp
-#include "kernel/support/hash_table.h"
+#include "kernel/core/support/hash_table.h"
 
 struct Entry : xv::support::HashLinks<Entry> { unsigned id; };
 struct Key {

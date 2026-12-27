@@ -2,8 +2,8 @@
 // Create a zombie process that
 // must be reparented at exit.
 
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/runtime/user.h"
 
 extern "C"

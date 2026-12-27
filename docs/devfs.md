@@ -32,12 +32,14 @@ flowchart TD
 | `/dev/full` | 2/1 | 按请求长度复制零 | 非空写入失败，空写入返回 0 |
 | `/dev/vda` | 8/0 | 根磁盘的原始字节 | 禁止原始写入 |
 | `/dev/vdb`（存在第二磁盘时） | 8/16 | 第二磁盘的原始字节 | 禁止原始写入 |
+| `/dev/vdc`、`/dev/vdd` 等（对应磁盘已注册时） | 8/32、8/48 等 | 各磁盘的原始字节 | 禁止原始写入 |
+| `/dev/vda1`、`/dev/vdb5` 等（分区已识别时） | 259/分配的次设备号 | 对应分区的原始字节 | 禁止原始写入 |
 | `/dev/ptmx` | 4/0 | 打开后为独立 PTY 主端 | 打开后向终端注入输入 |
 | `/dev/pts/N` | 5/N | 对应 PTY 从端输入 | 对应 PTY 终端输出 |
 
 设备使用已有 read、write、fstat、poll、ioctl、fcntl 和 dup 接口。null/zero/full 始终可读可写，不支持的 ioctl 返回 -1；console 的 termios、进程组、信号和非阻塞行为保持由 TTY 实现。
 
-字符设备没有普通文件偏移。块设备具有独立打开偏移，dup/fork 共享该偏移；支持 read、lseek、fstat、fsync，以及 `kernel/io/block.h` 的 BLKGETSIZE64、BLKSSZGET、BLKROGET。容量来自驱动而不是文件系统超级块，扇区为 512 字节。根磁盘及第二磁盘登记为只读，避免绕过已挂载文件系统的缓存；可写原始设备只能通过显式的独立设备登记。非对齐访问按扇区处理，部分写入保留两端数据，复制失败不提交当前扇区。
+字符设备没有普通文件偏移。块设备具有独立打开偏移，dup/fork 共享该偏移；支持 read、lseek、fstat、fsync，以及 `kernel/io/block.h` 的 BLKGETSIZE64、BLKSSZGET、BLKROGET。容量来自驱动而不是文件系统超级块，扇区为 512 字节。已发布的 VirtIO 块设备节点登记为只读，FS 通过独占租约写入挂载的设备。挂载时可用 `-s /dev/vdc` 选整盘，或用 `-s /dev/vdb1` 选分区。非对齐访问按扇区处理，部分写入保留两端数据，复制失败不提交当前扇区。
 
 每次打开仍得到独立 File；dup 和 fork 共享同一次打开的标志与引用。最后关闭先归还会话，再释放节点和 File。静态字符设备默认 open 返回自身、close 无额外操作；ptmx 的 open 创建独立 PTY 主端。匿名 openpty 与 [命名 PTY](named-pty.md) 共用驱动。
 
@@ -117,7 +119,7 @@ ctest --test-dir build/dev --output-on-failure -R '^(driver_contract|process_gro
 
 QEMU 单核/五核 `devfstest` 验证用户指针错误、设备内容、poll/ioctl、dup/fork、重复打开和并发子进程；脚本同时检查 shell 的目录遍历与设备重定向。
 
-函数文档保存在 [VFS 实现](functions/kernel/fs/vfs/vfs.cpp.md)、[devfs 实现](functions/kernel/fs/devfs/devfs.cpp.md) 和 [设备注册表](functions/kernel/fs/file/open_file.cpp.md)，通过现有外部索引显示 Doxygen hover。
+函数文档保存在 [VFS 实现](functions/kernel/services/filesystem/modules/vfs/vfs.cpp.md)、[devfs 实现](functions/kernel/services/filesystem/devfs/devfs.cpp.md) 和 [设备注册表](functions/kernel/services/filesystem/modules/file/open_file.cpp.md)，通过现有外部索引显示 Doxygen hover。
 
 ## 用户与权限
 

@@ -1,8 +1,8 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 import xv.userfs.ramfs;
 
 extern "C" int

@@ -62,19 +62,26 @@ endforeach()
 string(APPEND XV_FS_DIRECTORIES "dir\t01777\t/tmp\ndir\t0700\t/root\n")
 file(GENERATE OUTPUT "${PROJECT_BINARY_DIR}/fs-manifest.tsv"
   CONTENT "${XV_FS_DIRECTORIES}file\t0644\t/usr/share/doc/xv6/README\t${PROJECT_BINARY_DIR}/README\n${XV_FS_ENTRIES}")
+set(XV_IMAGE_DEPENDENCIES
+  host_mkfs fs-plugin-sample "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-manifest.tsv"
+  "${PROJECT_BINARY_DIR}/README" ${XV_USER_BINARIES} ${XV_FS_ASSETS})
 add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/fs.img"
   COMMAND "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv" --filesystem "${XV_FILESYSTEM}"
-  DEPENDS host_mkfs "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-manifest.tsv" "${PROJECT_BINARY_DIR}/README" ${XV_USER_BINARIES} ${XV_FS_ASSETS}
+  DEPENDS ${XV_IMAGE_DEPENDENCIES}
   VERBATIM)
 add_custom_target(image ALL DEPENDS "${PROJECT_BINARY_DIR}/fs.img")
 # Keep test enrollment independent of the disk used by interactive QEMU sessions.
 add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/fs-test.img"
   COMMAND "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-test.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv" --filesystem "${XV_FILESYSTEM}"
-  DEPENDS host_mkfs "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-manifest.tsv" "${PROJECT_BINARY_DIR}/README" ${XV_USER_BINARIES} ${XV_FS_ASSETS}
+  DEPENDS ${XV_IMAGE_DEPENDENCIES}
   VERBATIM)
 add_custom_target(test-image ALL DEPENDS "${PROJECT_BINARY_DIR}/fs-test.img")
 # Runtime boundary and live-install tests inspect the optional ELF too.
 add_dependencies(test-image user_ext4_plugin)
+add_test(NAME kernel_route_boundary COMMAND "${Python3_EXECUTABLE}"
+  "${PROJECT_SOURCE_DIR}/tests/kernel_route_boundary.py"
+  --build "${PROJECT_BINARY_DIR}" --nm "${CMAKE_NM}")
+set_tests_properties(kernel_route_boundary PROPERTIES TIMEOUT 10 LABELS routing)
 add_test(NAME kernel_source_boundary COMMAND "${Python3_EXECUTABLE}"
   "${PROJECT_SOURCE_DIR}/tests/kernel_source_boundary.py" --build "${PROJECT_BINARY_DIR}")
 set_tests_properties(kernel_source_boundary PROPERTIES TIMEOUT 10 LABELS "fs;module")
@@ -110,7 +117,7 @@ endforeach()
 # Keep explicit coverage of the retained xv6 disk layout and recovery protocol.
 add_custom_command(OUTPUT "${PROJECT_BINARY_DIR}/fs-legacy-test.img"
   COMMAND "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-legacy-test.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv" --filesystem xv6
-  DEPENDS host_mkfs "${PROJECT_BINARY_DIR}/mkfs" "${PROJECT_BINARY_DIR}/fs-manifest.tsv" "${PROJECT_BINARY_DIR}/README" ${XV_USER_BINARIES} ${XV_FS_ASSETS}
+  DEPENDS ${XV_IMAGE_DEPENDENCIES}
   VERBATIM)
 add_custom_target(legacy-test-image ALL DEPENDS "${PROJECT_BINARY_DIR}/fs-legacy-test.img")
 set(XV_ROOTFS_IMAGE "${PROJECT_SOURCE_DIR}/data/rootfs.img" CACHE FILEPATH "Persistent root filesystem; initialized once from the build image")
@@ -143,7 +150,12 @@ add_custom_target(rootfs-convert
   DEPENDS host_mkfs VERBATIM)
 set(XV_QEMU_OPTIONS -machine virt -bios none -kernel $<TARGET_FILE:kernel>
   -initrd "${PROJECT_BINARY_DIR}/user/image/_fsboot"
-  -m ${XV_RAM_MB}M -smp ${XV_CPUS} -nographic -global virtio-mmio.force-legacy=false -drive file=${XV_ROOTFS_IMAGE},if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0)
+  -m ${XV_RAM_MB}M -smp ${XV_CPUS}
+  -global virtio-mmio.force-legacy=false -drive file=${XV_ROOTFS_IMAGE},if=none,format=raw,id=x0
+  -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0)
+# Let the guest TTY interpret Ctrl-C and retain the QEMU Ctrl-A shortcuts.
+list(APPEND XV_QEMU_OPTIONS -chardev stdio,id=xvconsole,mux=on,signal=off
+  -serial chardev:xvconsole -mon chardev=xvconsole,mode=readline)
 list(APPEND XV_QEMU_OPTIONS -object rng-random,id=rng0,filename=/dev/urandom -device virtio-rng-device,rng=rng0,bus=virtio-mmio-bus.2)
 set(XV_NET_BACKEND "user,id=net0" CACHE STRING "QEMU network backend; append hostfwd for inbound UDP")
 list(APPEND XV_QEMU_OPTIONS -netdev ${XV_NET_BACKEND} -device e1000,netdev=net0,bus=pcie.0,addr=01.0,mac=52:54:00:12:34:56)
@@ -161,7 +173,8 @@ if(XV_HOTPLUG_SLOTS GREATER 0)
 endif()
 set(XV_QMP_SOCKET "${PROJECT_BINARY_DIR}/qemu.qmp" CACHE FILEPATH "Development QEMU local QMP socket")
 list(APPEND XV_QEMU_OPTIONS -qmp unix:${XV_QMP_SOCKET},server=on,wait=off)
-add_custom_target(qemu COMMAND "${XV_QEMU}" ${XV_QEMU_OPTIONS} DEPENDS kernel user_fsboot rootfs-image USES_TERMINAL)
+add_custom_target(qemu COMMAND "${XV_QEMU}" ${XV_QEMU_OPTIONS} -display none
+  DEPENDS kernel user_fsboot rootfs-image USES_TERMINAL)
 add_custom_target(qemu-graphics COMMAND "${XV_QEMU}" ${XV_QEMU_OPTIONS}
   -device virtio-gpu-device,bus=virtio-mmio-bus.3,xres=${XV_DISPLAY_WIDTH},yres=${XV_DISPLAY_HEIGHT}
   -device virtio-keyboard-device,bus=virtio-mmio-bus.4
@@ -180,7 +193,8 @@ add_custom_target(qemu-vnc
     -device virtio-mouse-device,bus=virtio-mmio-bus.5
     -vnc "0.0.0.0:${XV_VNC_DISPLAY}"
   DEPENDS kernel user_fsboot rootfs-image USES_TERMINAL VERBATIM)
-add_custom_target(qemu-gdb COMMAND "${XV_QEMU}" ${XV_QEMU_OPTIONS} -S -gdb tcp::${XV_GDB_PORT} DEPENDS kernel user_fsboot rootfs-image USES_TERMINAL)
+add_custom_target(qemu-gdb COMMAND "${XV_QEMU}" ${XV_QEMU_OPTIONS} -display none
+  -S -gdb tcp::${XV_GDB_PORT} DEPENDS kernel user_fsboot rootfs-image USES_TERMINAL)
 enable_testing()
 find_program(XV_NM llvm-nm HINTS "$ENV{CONDA_PREFIX}/bin" REQUIRED)
 find_program(XV_NINJA ninja REQUIRED)
@@ -457,9 +471,10 @@ foreach(allocator buddy freelist)
   set_tests_properties(vm_${allocator}_contract PROPERTIES TIMEOUT 30 LABELS memory)
 endforeach()
 
-# Only this implementation unit changes in diagnostic kernels; normal kernels
-# contain no test hook. The regression harness builds private objects/ELFs.
-set_source_files_properties("${PROJECT_SOURCE_DIR}/kernel/trap/arch/riscv/kernel_platform.cpp"
+# Rebuild the provider and caller privately for VM diagnostics.
+set_source_files_properties(
+  "${PROJECT_SOURCE_DIR}/kernel/lower/traps/modules/arch/riscv/kernel_platform.cpp"
+  "${PROJECT_SOURCE_DIR}/kernel/services/memory/internal/route_bindings.cpp"
   TARGET_DIRECTORY kernel PROPERTIES COMPILE_DEFINITIONS XV_VM_SELF_TEST=0)
 add_test(NAME vm_stack_contract COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/vm_kernel.py"
   --ninja "${XV_NINJA}" --qemu "${XV_QEMU}" --kernel $<TARGET_FILE:kernel> --image "${PROJECT_BINARY_DIR}/fs-test.img")
@@ -467,10 +482,10 @@ set_tests_properties(vm_stack_contract PROPERTIES TIMEOUT 90 LABELS memory)
 
 add_test(NAME rootfs_update_contract COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/rootfs_update.py"
   --image "${PROJECT_BINARY_DIR}/fs-legacy-test.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv" --qemu "${XV_QEMU}")
-set_tests_properties(rootfs_update_contract PROPERTIES TIMEOUT 45 LABELS fs)
+set_tests_properties(rootfs_update_contract PROPERTIES RESOURCE_LOCK rootfs_seed TIMEOUT 45 LABELS fs)
 add_test(NAME rootfs_config_contract COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/rootfs_config.py"
   --image "${PROJECT_BINARY_DIR}/fs-test.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv")
-set_tests_properties(rootfs_config_contract PROPERTIES TIMEOUT 90 LABELS fs)
+set_tests_properties(rootfs_config_contract PROPERTIES RESOURCE_LOCK rootfs_seed TIMEOUT 90 LABELS fs)
 foreach(cpus 1 5)
   add_test(NAME rootfs_update_${cpus}cpu COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/rootfs_update_guest.py"
     --qemu "${XV_QEMU}" --kernel $<TARGET_FILE:kernel> --image "${PROJECT_BINARY_DIR}/fs-test.img"
@@ -499,6 +514,25 @@ set_tests_properties(rb_tree_contract PROPERTIES TIMEOUT 60 LABELS "support;memo
 add_test(NAME support_containers_contract COMMAND "${PROJECT_BINARY_DIR}/support_containers_contract")
 add_test(NAME scheduling_policy_contract COMMAND "${PROJECT_BINARY_DIR}/scheduling_policy_contract")
 set_tests_properties(support_containers_contract scheduling_policy_contract PROPERTIES TIMEOUT 60 LABELS "support;process")
+
+foreach(cpus 1 5)
+  add_test(NAME plugin_contract_${cpus}cpu COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tests/plugin_contract.py" --qemu "${XV_QEMU}"
+    --kernel $<TARGET_FILE:kernel> --bootstrap "${PROJECT_BINARY_DIR}/user/image/_fsboot"
+    --image "${PROJECT_BINARY_DIR}/fs-test.img" --cpus ${cpus})
+  set_tests_properties(plugin_contract_${cpus}cpu PROPERTIES TIMEOUT 120 LABELS "plugins;syscall")
+  add_test(NAME sandbox_${cpus}cpu COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tests/sandbox.py" --qemu "${XV_QEMU}"
+    --kernel $<TARGET_FILE:kernel> --bootstrap "${PROJECT_BINARY_DIR}/user/image/_fsboot"
+    --image "${PROJECT_BINARY_DIR}/fs-test.img" --cpus ${cpus})
+  set_tests_properties(sandbox_${cpus}cpu PROPERTIES TIMEOUT 120 LABELS "sandbox;syscall")
+endforeach()
+
+add_test(NAME route_status_1cpu COMMAND "${Python3_EXECUTABLE}"
+  "${PROJECT_SOURCE_DIR}/tests/route_status.py" --qemu "${XV_QEMU}"
+  --kernel $<TARGET_FILE:kernel> --bootstrap "${PROJECT_BINARY_DIR}/user/image/_fsboot"
+  --image "${PROJECT_BINARY_DIR}/fs-test.img" --cpus 1)
+set_tests_properties(route_status_1cpu PROPERTIES TIMEOUT 120 LABELS "routing;syscall")
 
 foreach(cpus 1 5)
   add_test(NAME scheduler_${cpus}cpu COMMAND "${Python3_EXECUTABLE}"
@@ -539,7 +573,7 @@ set_tests_properties(ext3_volume_contract PROPERTIES TIMEOUT 420 LABELS "fs;ext3
 add_test(NAME ext3_image_tools_contract COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/ext3_image_tools.py"
   --mkfs "${PROJECT_BINARY_DIR}/mkfs" --legacy-seed "${PROJECT_BINARY_DIR}/fs-legacy-test.img"
   --ext3-seed "${PROJECT_BINARY_DIR}/fs-test.img" --manifest "${PROJECT_BINARY_DIR}/fs-manifest.tsv")
-set_tests_properties(ext3_image_tools_contract PROPERTIES TIMEOUT 90 LABELS "fs;ext3")
+set_tests_properties(ext3_image_tools_contract PROPERTIES RESOURCE_LOCK rootfs_seed TIMEOUT 90 LABELS "fs;ext3")
 
 # Offline tools must load this build's shared engine, including custom presets.
 add_test(NAME exec_snapshot_contract COMMAND "${PROJECT_BINARY_DIR}/exec_snapshot_contract")
@@ -762,6 +796,12 @@ foreach(cpus 1 5)
     --kernel $<TARGET_FILE:kernel> --program $<TARGET_FILE:user_fsmgrboottest>
     --cpus ${cpus} --expected "fsmgrboottest: PASS: generic mount RPC, validation, recursion and disconnect")
   set_tests_properties(fs_mount_manager_rpc_${cpus}cpu PROPERTIES TIMEOUT 100 LABELS "fs;boot")
+  add_test(NAME fs_partition_volumes_${cpus}cpu COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tests/fs_partition_volumes.py" --qemu "${XV_QEMU}"
+    --kernel $<TARGET_FILE:kernel> --program $<TARGET_FILE:user_fsdiskboot>
+    --bootstrap "${PROJECT_BINARY_DIR}/user/image/_fsboot"
+    --image "${PROJECT_BINARY_DIR}/fs-test.img" --mkfs "${PROJECT_BINARY_DIR}/mkfs" --cpus ${cpus})
+  set_tests_properties(fs_partition_volumes_${cpus}cpu PROPERTIES TIMEOUT 160 LABELS "fs;boot;volume")
   add_test(NAME fs_storage_capability_${cpus}cpu COMMAND "${Python3_EXECUTABLE}"
     "${PROJECT_SOURCE_DIR}/tests/fs_bootstrap.py" --qemu "${XV_QEMU}"
     --kernel $<TARGET_FILE:kernel> --program $<TARGET_FILE:user_fsdiskboot>

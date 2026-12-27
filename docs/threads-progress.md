@@ -29,7 +29,7 @@ sigaction 的动作快照和更新使用代次重试，用户复制期间不持�
 
 头文件：user/include/pthread.h。实现按职责分布在
 user/runtime/threads/{tls,pthread,sync}.cpp，内核线程生命周期位于
-kernel/process/lifecycle/threads.cpp。
+kernel/services/process/modules/lifecycle/threads.cpp。
 
 提供 pthread_create/join/exit/self/equal/kill，栈大小属性，普通/递归/错误检查
 mutex 和 condition wait/signal/broadcast。pthread 接口返回正的错误码，

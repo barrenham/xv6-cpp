@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "kernel/io/fs_resources.h"
 #include "user/runtime/user.h"
 export module xv.userfs.procfs;
@@ -13,7 +13,8 @@ export namespace userfs
 class ProcessBackend final : public Backend
 {
 public:
-  explicit ProcessBackend(int resources) : resources_(resources) {}
+  using ResourceChannel = Resources;
+  explicit ProcessBackend(Resources::Channel resources) : resources_(resources) {}
   ~ProcessBackend();
   bool ready() const { return resources_.ready(); }
   unsigned flags() override { return xv::userfs::ReadOnly | xv::userfs::Snapshots; }

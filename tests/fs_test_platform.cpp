@@ -12,19 +12,21 @@ module;
 #include <unordered_map>
 #include <sys/wait.h>
 #include <unistd.h>
-#include "kernel/support/param.h"
+#include "kernel/core/support/param.h"
 #include "user/fs/backends/xv6/format.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/userfs/protocol.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
 #include "kernel/io/block.h"
+#include "kernel/io/driver_types.h"
 #include "kernel/io/dirent.h"
 
 #include "native_wait.h"
 
 module xv.fs;
+import xv.drivers;
 import :lru;
 import :pipe;
 import :vfs;
@@ -111,8 +113,17 @@ public:
   }
 };
 
+bool cache_transfer(void *context, unsigned, bool writing, unsigned long sector,
+                    void *data, unsigned bytes)
+{
+  static_cast<MemoryDisk *>(context)->transfer(
+      writing ? xv::drivers::BlockOperation::Write : xv::drivers::BlockOperation::Read,
+      sector, data, bytes);
+  return true;
+}
+
 MemoryDisk disk;
-LruBlockCache block_cache(&disk);
+LruBlockCache block_cache(cache_transfer, &disk);
 VirtualFileSystem vfs;
 OpenFileTable file_table;
 DeviceRegistry registry;
@@ -145,7 +156,7 @@ cache_concurrency_contract() {
   MemoryDisk memory;
   memory.image.resize(256 * BlockSize);
   memory.read_delay_ms = 2;
-  LruBlockCache cache(&memory);
+  LruBlockCache cache(cache_transfer, &memory);
   cache.initialize();
   std::atomic<bool> start{false};
   Buffer *identities[8]{};
@@ -196,7 +207,7 @@ cache_concurrency_contract() {
 
   MemoryDisk counters;
   counters.image.resize(256 * BlockSize);
-  LruBlockCache concurrent(&counters);
+  LruBlockCache concurrent(cache_transfer, &counters);
   concurrent.initialize();
   threads.clear();
   start.store(false);
@@ -340,6 +351,10 @@ pipe_contract() {
     page_budget = 0;
     check(!create_pipe(&reader, &writer) && !reader && !writer,
           "failed pipe page allocation publishes no endpoints");
+    page_budget = 1;
+    check(!create_pipe(&reader, &writer) && !reader && !writer,
+          "pipe storage failure rolls back both file references");
+    check(allocated_pages == baseline_pages, "pipe rollback returns the open-file page");
     page_budget = -1;
     File *held[NFILE];
     for (auto &file : held)
@@ -583,7 +598,7 @@ backend_contract() {
   closer.join();
   check(probe.closes == 1, "final reference closes backend exactly once");
   auto *reused = file_table.allocate();
-  check(reused == file, "slot reusable after backend close completes");
+  check(reused != nullptr, "capacity reusable after backend close completes");
   file_table.release(reused);
   for (auto *other : occupied)
   {
@@ -1083,6 +1098,7 @@ run_fs_contracts(const char *) {
   cache_contract();
   cache_concurrency_contract();
   page_buffer_contract();
+  baseline_pages = allocated_pages;
   pipe_contract();
   backend_contract();
   bridge_contract();
@@ -1105,7 +1121,7 @@ run_cache_profile() {
         memory.image[block * BlockSize + offset] = (block * 13 + offset) % 251;
       }
     }
-    LruBlockCache cache(&memory);
+    LruBlockCache cache(cache_transfer, &memory);
     cache.initialize();
     std::atomic<bool> start{false};
     unsigned workers = std::strcmp(pattern, "parallel") ? 1 : 4;

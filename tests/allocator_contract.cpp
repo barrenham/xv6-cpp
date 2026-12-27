@@ -2,8 +2,8 @@ import xv.sync;
 
 // Native tests run the real allocator implementations over a mapped physical
 // arena. Only spinlock/poison/panic platform primitives are substituted.
-#include "kernel/support/types.h"
-#include "kernel/memory/layout/memlayout.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/memory/layout/memlayout.h"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>

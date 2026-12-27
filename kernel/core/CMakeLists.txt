@@ -1,0 +1,5 @@
+add_subdirectory(arch)
+add_subdirectory(memory)
+add_subdirectory(sync)
+add_subdirectory(ipc)
+add_subdirectory(support)

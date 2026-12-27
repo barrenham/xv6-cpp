@@ -1,6 +1,6 @@
 #pragma once
 #include <sys/types.h>
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 
 #ifdef __cplusplus
 extern "C"

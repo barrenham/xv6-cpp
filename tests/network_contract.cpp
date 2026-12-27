@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "kernel/net/filter/control.h"
+#include "kernel/services/network/boundary/abi/firewall.h"
 import xv.net;
 extern "C" void run_firewall_contracts();
 extern "C" void run_network_interface_contracts();
@@ -52,10 +52,16 @@ int receive(xv::net::Socket *socket, char *data, unsigned capacity)
   return socket->receive_from({address(data), false}, capacity, nullptr);
 }
 }
+extern "C" void net_test_wire_routes();
+
 int main()
 {
   run_packet_reassembly_contracts();
+  net_test_wire_routes();
   xv::net::initialize();
+  const auto service_pages = net_test_pages();
+  const auto packet_pages = [service_pages] { return net_test_pages() - service_pages; };
+
   run_firewall_contracts();
   auto *datagram = xv::net::create_socket(2, 17);
   check(datagram && datagram->bind({0, 2000}) == 0, "UDP socket bind");
@@ -74,7 +80,7 @@ int main()
   put16(good+34, 9000); put16(good+36, 2000); put16(good+40, 0);
   ip_checksum(good);
   for (unsigned length = 0; length < 47; ++length) inject(good, length);
-  check(net_test_pages() == 1, "short packets released");
+  check(packet_pages() == 1, "short packets released");
   for (unsigned variant = 0; variant < 10; ++variant)
   {
     unsigned char bad[4096]; std::memcpy(bad, good, good_length);
@@ -92,10 +98,10 @@ int main()
     case 9: bad[33] ^= 1; ip_checksum(bad); break;
     }
     inject(bad, good_length);
-    check(net_test_pages() == 1, "invalid/unbound datagram released");
+    check(packet_pages() == 1, "invalid/unbound datagram released");
   }
   for (int i = 0; i < 40; ++i) inject(good, good_length);
-  check(net_test_pages() == 17, "bounded UDP socket queue");
+  check(packet_pages() == 17, "bounded UDP socket queue");
   auto *second = xv::net::create_socket(2, 17);
   check(second && second->bind({0, 2001}) == 0, "second UDP socket");
   unsigned char other[4096]; std::memcpy(other, good, good_length); put16(other+36, 2001);
@@ -106,26 +112,41 @@ int main()
   second->close();
   check(receive(datagram, data, 3) == 3 && !std::memcmp(data, "hel", 3), "truncate");
   check(datagram->receive_from({~0UL, false}, 5, nullptr) < 0, "bad copyout fails");
-  check(net_test_pages() == 15, "bad copyout consumes and releases datagram");
-  datagram->close(); check(net_test_pages() == 0, "socket close releases queue");
-  xv::net::Socket *capacity[64]{};
-  for (unsigned i = 0; i < 64; ++i)
+  check(packet_pages() == 15, "bad copyout consumes and releases datagram");
+  datagram->close(); check(packet_pages() == 0, "socket close releases queue");
+  constexpr unsigned population = 512, first_port = 10000;
+  xv::net::Socket *sockets[population]{};
+  for (unsigned i = 0; i < population; ++i)
   {
-    capacity[i] = xv::net::create_socket(2, 17);
-    check(capacity[i] && capacity[i]->bind({0, static_cast<unsigned short>(i+1)}) == 0, "socket table capacity");
+    sockets[i] = xv::net::create_socket(2, 17);
+    check(sockets[i] && sockets[i]->bind({0, static_cast<unsigned short>(first_port + i)}) == 0,
+          "socket registry grows beyond the former fixed capacity");
   }
-  check(!xv::net::create_socket(2, 17) && net_test_pages() == 64, "socket table exhaustion rolls back allocation");
-  for (auto *socket : capacity) socket->close();
-  check(net_test_pages() == 0, "socket capacity restored");
+  net_test_fail_after(0);
+  check(!xv::net::create_socket(2, 17) && packet_pages() == static_cast<int>(population),
+        "allocation failure preserves existing sockets and leaks no pages");
+  net_test_fail_after(-1);
+  constexpr unsigned middle = population / 2;
+  sockets[middle]->close();
+  sockets[middle] = xv::net::create_socket(2, 17);
+  check(sockets[middle] && sockets[middle]->bind({0, first_port + middle}) == 0,
+        "closed binding can be reused while the registry is populated");
+  put16(other + 36, first_port + population - 1);
+  inject(other, good_length);
+  check(receive(sockets[population - 1], data, sizeof(data)) == 5 && !std::memcmp(data, "hello", 5),
+        "datagram delivery finds a socket beyond the former limit");
+  for (auto *socket : sockets)
+    socket->close();
+  check(packet_pages() == 0, "all socket storage reclaimed");
   datagram = xv::net::create_socket(2, 17);
   check(datagram && datagram->bind({0, 2000}) == 0, "rebind UDP socket");
   check(receive(datagram, data, sizeof(data)) < 0, "interrupted wait");
   net_test_clear_interrupt();
   net_test_device(true, false);
   check(datagram->send_to({address("hello"), false}, 5, &peer) == -11 &&
-        net_test_pages() == 1, "TX full returns ownership");
+        packet_pages() == 1, "TX full returns ownership");
   net_test_device(false, true);
-  check(datagram->send_to({address("hello"), false}, 5, &peer) < 0 && net_test_pages() == 1, "absent NIC transmit fails without leaking");
+  check(datagram->send_to({address("hello"), false}, 5, &peer) < 0 && packet_pages() == 1, "absent NIC transmit fails without leaking");
   net_test_device(true, true);
   unsigned char arp[42]{};
   std::memset(arp, 255, 6); std::memcpy(arp+6, good+6, 6);
@@ -158,14 +179,14 @@ int main()
   inject(last,39); inject(first,42);
   check(datagram->receive_from({address(data),true},sizeof(data),nullptr)==-11,"reassembled fragment port DROP");
   check(xv::net::firewall_control(FW_RULE,filter)==1 && filter.packets==1 && filter.bytes==33,"fragments counted once per datagram");
-  check(!xv::net::firewall_control(FW_FLUSH,filter) && net_test_pages()==1,"fragment DROP releases pages");
-  inject(last, 39); check(net_test_pages() == 2, "fragment retained");
+  check(!xv::net::firewall_control(FW_FLUSH,filter) && packet_pages()==1,"fragment DROP releases pages");
+  inject(last, 39); check(packet_pages() == 2, "fragment retained");
   inject(first, 42); check(receive(datagram, data, sizeof(data)) == 5 && !std::memcmp(data, "hello", 5), "reverse fragment reassembly");
-  check(net_test_pages() == 1, "reassembled page released");
+  check(packet_pages() == 1, "reassembled page released");
   put16(first+18, 100); ip_checksum(first); inject(first, 42); inject(first, 42);
-  check(net_test_pages() == 1, "overlap rejected");
+  check(packet_pages() == 1, "overlap rejected");
   put16(first+18, 101); ip_checksum(first); inject(first, 42); tick(16000);
-  check(net_test_pages() == 1, "fragment expiry");
+  check(packet_pages() == 1, "fragment expiry");
   unsigned char icmp[4096]; std::memcpy(icmp, good, 34); std::memset(icmp+34, 0, 11);
   icmp[23]=1; icmp[34]=8; std::memcpy(icmp+42, "abc", 3);
   put16(icmp+36, checksum(icmp+34, 11)); put16(icmp+16, 31); ip_checksum(icmp);
@@ -193,7 +214,7 @@ int main()
     check(ping2->receive_from({address(reply),true},sizeof(reply),nullptr)==-11, "ICMP socket isolation");
   }
   ping->close();ping2->close();
-  check(net_test_pages()==0,"ICMP socket pages released");
+  check(packet_pages()==0,"ICMP socket pages released");
   run_tcp_contracts();
   run_network_interface_contracts();
   run_network_control_contracts();
@@ -205,7 +226,7 @@ int main()
   for (unsigned i = 0; xv::net::routing_table().at(i, stale); ++i)
     check(stale.interface->id() != 2 && stale.address_owner != 2 && stale.lease_owner != 2,
           "hot unplug clears direct and loopback-owned routes");
-  int pages = net_test_pages();
+  int pages = packet_pages();
   for (unsigned i = 0; i < 32; ++i)
   {
     net_test_hotplug(true);
@@ -213,6 +234,6 @@ int main()
     check(added && added->up() && !added->address_count(), "reinsertion publishes a clean interface");
     net_test_hotplug(false);
   }
-  check(net_test_pages() == pages, "repeated unplug does not retain packet pages");
+  check(packet_pages() == pages, "repeated unplug does not retain packet pages");
   std::puts("network contract: all passed");
 }

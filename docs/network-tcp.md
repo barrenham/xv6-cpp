@@ -6,20 +6,20 @@ TCP 提供连接管理、可靠有序字节流、双向关闭、滑动窗口和 
 
 | 文件 | 职责 |
 | --- | --- |
-| `socket/tcp_socket.*` | 连接状态、应用读写、监听、接入和生命周期 |
-| `socket/tcp_sender.cpp` | 发送、ACK、窗口、重传和 persist 的类成员入口 |
-| `socket/tcp/*.cppm` | TcpSocket 私有流程：收发、可靠性、应用 I/O、生命周期与选项解析 |
-| `socket/tcp_receiver.cpp` | TCP 选项、握手输入、序号校验、接收和 FIN 处理 |
-| `transport/stream_buffer.cppm` | 分页发送环和带逐字节重排位图的接收环 |
-| `transport/congestion.cppm` | 慢启动、拥塞避免、快速重传和 NewReno 快速恢复 |
-| `transport/retransmission_timer.cppm` | RTT 采样、Karn 规则、RTO 与指数退避 |
-| `transport/tcp.cppm` | 借用报文值 `TcpSegment`、接收契约 `TcpSegmentSink` 和 TCP 发送/接收协议 |
-| `transport/tcp_protocol.cpp` | 业务入口、上下文组装与返回值 |
-| `transport/tcp_protocol/receive.cppm` | 接收上下文、校验条件、接收器分派及未匹配报文 RST 动作 |
-| `transport/tcp_protocol/transmit.cppm` | 发送上下文、路由和分配条件、TCP 编码与发送动作 |
-| `socket/registry.*` | 连接与监听匹配、backlog、待接受子连接查找、接管及关闭 |
+| `modules/socket/tcp_socket.*` | 连接状态、应用读写、监听、接入和生命周期 |
+| `modules/socket/tcp_sender.cpp` | 发送、ACK、窗口、重传和 persist 的类成员入口 |
+| `modules/socket/tcp/*.cppm` | TcpSocket 私有流程：收发、可靠性、应用 I/O、生命周期与选项解析 |
+| `modules/socket/tcp_receiver.cpp` | TCP 选项、握手输入、序号校验、接收和 FIN 处理 |
+| `modules/transport/stream_buffer.cppm` | 分页发送环和带逐字节重排位图的接收环 |
+| `modules/transport/congestion.cppm` | 慢启动、拥塞避免、快速重传和 NewReno 快速恢复 |
+| `modules/transport/retransmission_timer.cppm` | RTT 采样、Karn 规则、RTO 与指数退避 |
+| `modules/transport/tcp.cppm` | 借用报文值 `TcpSegment`、接收契约 `TcpSegmentSink` 和 TCP 发送/接收协议 |
+| `modules/transport/tcp_protocol.cpp` | 业务入口、上下文组装与返回值 |
+| `modules/transport/tcp_protocol/receive.cppm` | 接收上下文、校验条件、接收器分派及未匹配报文 RST 动作 |
+| `modules/transport/tcp_protocol/transmit.cppm` | 发送上下文、路由和分配条件、TCP 编码与发送动作 |
+| `modules/socket/registry.*` | 连接与监听匹配、backlog、待接受子连接查找、接管及关闭 |
 
-路径均相对于 `kernel/net/`。函数说明见 [内核函数导航](functions/kernel/README.md#net)。
+路径均相对于 `kernel/services/network/`。函数说明见 [内核函数导航](functions/kernel/README.md#net)。
 
 整个网络模块的类与私有流程对应关系见 [网络声明式流程](network-flows.md)。
 TcpProtocol 的节点关系、错误出口、上下文所有权和性能成本见
@@ -41,7 +41,7 @@ flowchart LR
 
 注册表统一拥有待接受子连接的查找：`has_ready_child()` 服务监听 poll，`accept_child()` 转移接管责任并解除监听关联，`close_children()` 重置并回收仍未接受的连接。它们由已持有注册表锁的 socket 操作调用，保持原有条件等待协议；已接受连接在监听关闭后继续独立存活。协议层与具体 socket 都不再按固定槽位扫描注册表。
 
-生产组装先构造 `TcpProtocol(ip)`，再把该发送对象传给 `SocketRegistry(ip, udp, tcp)`，最后把注册表注入 TCP 接收入口。连接的正常发送、重传、窗口探测和异常 RST 都通过所属注册表的发送对象完成，移除了 `tcp_protocol()` 全局访问。初始序号计数器也由各注册表单独持有，`create_tcp()` 负责主动及被动 TCP 对象分配。两个独立协议栈可以使用相同的接口 ID、地址和端口，保持握手、数据及关闭状态隔离；对象依赖与接收入口必须在发布收发服务前装配完成。
+生产组装将 IPv4 请求端口交给 TCP 和 UDP，再把协议的发送端口接入 SocketRegistry，最后订阅 TCP 的接收请求。连接的正常发送、重传、窗口探测和异常 RST 都通过所属注册表的发送对象完成，移除了 `tcp_protocol()` 全局访问。初始序号计数器也由各注册表单独持有，`create_tcp()` 负责主动及被动 TCP 对象分配。两个独立协议栈可以使用相同的接口 ID、地址和端口，保持握手、数据及关闭状态隔离；对象依赖与接收入口必须在发布收发服务前装配完成。
 
 ## 发送窗口
 
@@ -116,7 +116,7 @@ RTO 到期时，拥塞窗口降至一个 MSS，重传最早未确认数据，并
 | 每个 TCP 对象 | 对象页一页，发送页四页，接收页四页，共 36 KiB |
 | 单段发送 MSS 上限 | 1460 字节，同时受出口 MTU 和对端 MSS 限制 |
 | RTO | 初始一秒，最大六十秒 |
-| socket 注册槽 | 64，包含监听、未 accept 和关闭中的连接 |
+| socket 注册表 | 随对象分配增长，包含监听、未 accept 和关闭中的连接 |
 | backlog 上限 | 8 |
 
 缓冲区采用逐页分配，任一阶段失败都回收已分配页。应用读写按批次复制，不在内核栈放置整份发送或接收窗口。

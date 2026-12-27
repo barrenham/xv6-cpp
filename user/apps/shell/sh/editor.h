@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/tty/termios.h"
+#include "kernel/io/termios.h"
 #include "line_display.h"
 
 namespace shell

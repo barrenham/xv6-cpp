@@ -120,4 +120,4 @@ ctest --test-dir build/dev --output-on-failure -R '^(network_contract|bridge_[15
 
 原生契约验证学习、MAC 移动、老化、广播、同端口过滤、容量、分配/出口失败页回收，以及并发移出和加入端口。QEMU 单核/五核各用三块共用 INTx 线路的真实 E1000，连接三个独立原始以太帧 UDP 后端；验证任意目的 MAC 的混杂接收、定向转发、泛洪、FDB 查询/清空、桥本机 ARP 与 UDP，以及同次启动删除后重建。
 
-接口和路由管理基础见 [用户态网络管理](network-management.md)。函数说明见 [二层端口](functions/kernel/net/link/port.cppm.md)、[桥数据路径](functions/kernel/net/bridge/bridge.cpp.md) 和 [桥管理](functions/kernel/net/bridge/manager.cpp.md)。
+接口和路由管理基础见 [用户态网络管理](network-management.md)。函数说明见 [二层端口](../kernel/services/network/modules/ethernet/port.cppm)、[桥数据路径](../kernel/services/network/modules/bridge/bridge.cpp) 和 [桥管理](../kernel/services/network/modules/bridge/manager.cpp)。

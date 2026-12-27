@@ -27,11 +27,11 @@
 - [开发指南](development.md)：构建、运行、调试与编辑器配置。
 - [kernel 全量函数导航](functions/kernel/README.md)：409 个文件，5379 个函数/入口条目。
 - [Doxygen 原生 hover 的生成、检查和限制](functions/README.md)。
-- [等待通道详解](functions/kernel/process/wait-channels.md)。
-- [进程睡眠详解](functions/kernel/process/sleep.md)。
-- [生命周期详解](functions/kernel/process/lifecycle.md)。
-- [公开进程服务详解](functions/kernel/process/service.md)。
-- [时钟等待详解](functions/kernel/trap/tick-clock.md)。
+- [等待通道详解](functions/kernel/services/process/wait-channels.md)。
+- [进程睡眠详解](functions/kernel/services/process/sleep.md)。
+- [生命周期详解](functions/kernel/services/process/lifecycle.md)。
+- [公开进程服务详解](functions/kernel/services/process/service.md)。
+- [时钟等待详解](functions/kernel/lower/traps/tick-clock.md)。
 
 - [分层 IPv4、TCP/UDP 与 socket 开发说明](network.md)。
 

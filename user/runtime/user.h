@@ -1,11 +1,11 @@
 #pragma once
-#include "kernel/support/types.h"
-#include "kernel/process/signals/signal_abi.h"
-#include "kernel/net/socket/socket.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/process/boundary/signal_abi.h"
+#include "kernel/services/network/boundary/abi/socket.h"
 #include "errno.h"
 #include "posix_types.h"
 #include "kernel/io/mman.h"
-#include "kernel/net/control.h"
+#include "kernel/services/network/boundary/abi/netctl.h"
 #include "dns/dns.h"
 extern "C" {
 #pragma once
@@ -52,6 +52,7 @@ int shutdown(int fd, int how);
 int getsockname(int fd, struct sockaddr *address, socklen_t *length);
 int getpeername(int fd, struct sockaddr *address, socklen_t *length);
 int getsockopt(int fd, int level, int option, void *value, socklen_t *length);
+int setsockopt(int fd, int level, int option, const void *value, socklen_t length);
 // system calls
 int fork(void);
 int sched_yield(void);
@@ -132,8 +133,12 @@ uint64 clockticks(void);
 int sync(void);
 int poweroff(void);
 int reboot(void);
-struct xv_scheduler_status;
-int schedctl(unsigned operation, unsigned policy, struct xv_scheduler_status *);
+int schedctl(unsigned operation, unsigned policy, void *data);
+int pluginctl(unsigned operation, unsigned long argument, void *result);
+int sysexctl(unsigned command, unsigned number, unsigned version);
+int sandboxctl(unsigned operation, void *data);
+long sysexcall(unsigned number, unsigned long a0, unsigned long a1,
+               unsigned long a2, unsigned long a3, unsigned long a4, unsigned long a5);
 int ioctl(int, unsigned, unsigned long);
 int tcgetattr(int, struct termios *);
 int tcsetattr(int, int, const struct termios *);

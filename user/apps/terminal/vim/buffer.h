@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 
 namespace vim
 {

@@ -1,7 +1,7 @@
 #include "user/runtime/user.h"
 #include "user/include/pthread.h"
-#include "kernel/process/wait/wait.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/process/boundary/wait_status.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "user/include/mqueue.h"
 
 namespace

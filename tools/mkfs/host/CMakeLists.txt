@@ -22,14 +22,14 @@ set_target_properties(fbterm_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_
 add_executable(allocator_contract
   "${XV_ROOT}/tests/allocator_contract.cpp"
   "${XV_ROOT}/tests/allocator_test_platform.cpp"
-  "${XV_ROOT}/kernel/memory/layout/virtual_address_pool.cpp"
-  "${XV_ROOT}/kernel/memory/paging/sv39_page_table.cpp"
-  "${XV_ROOT}/kernel/memory/boot/boot_memory.cpp"
-  "${XV_ROOT}/kernel/memory/slab/slab_cache.cpp"
-  "${XV_ROOT}/kernel/memory/slab/slab_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/allocator_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/buddy/buddy_page_allocator.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/freelist/freelist_page_allocator.cpp")
+  "${XV_ROOT}/kernel/core/memory/layout/virtual_address_pool.cpp"
+  "${XV_ROOT}/kernel/core/memory/paging/sv39_page_table.cpp"
+  "${XV_ROOT}/kernel/core/memory/boot/boot_memory.cpp"
+  "${XV_ROOT}/kernel/core/memory/slab/slab_cache.cpp"
+  "${XV_ROOT}/kernel/core/memory/slab/slab_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/allocator_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/buddy/buddy_page_allocator.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/freelist/freelist_page_allocator.cpp")
 target_include_directories(allocator_contract PRIVATE "${XV_ROOT}")
 target_compile_features(allocator_contract PRIVATE cxx_std_20)
 target_compile_options(allocator_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -37,20 +37,21 @@ target_link_libraries(allocator_contract PRIVATE Threads::Threads)
 set_target_properties(allocator_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 
 include("${XV_ROOT}/cmake/memory-modules.cmake")
+include("${XV_ROOT}/cmake/routing-modules.cmake")
 xv_add_memory_modules(allocator_contract)
 
 include("${XV_ROOT}/cmake/sync-modules.cmake")
 xv_add_sync_modules(allocator_contract)
 target_sources(allocator_contract PRIVATE
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp")
 
 add_executable(sync_contract
   "${XV_ROOT}/tests/sync_contract.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
 target_compile_features(sync_contract PRIVATE cxx_std_20)
 target_compile_options(sync_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
 target_link_libraries(sync_contract PRIVATE Threads::Threads)
@@ -62,13 +63,14 @@ add_executable(print_contract
   "${XV_ROOT}/tests/print_contract.cpp"
   "${XV_ROOT}/tests/print_console.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/support/printk.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp")
+  "${XV_ROOT}/kernel/core/support/printk.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp")
 target_sources(print_contract PRIVATE FILE_SET print_interface TYPE CXX_MODULES
-  BASE_DIRS "${XV_ROOT}/kernel/support" FILES "${XV_ROOT}/kernel/support/print.cppm")
+  BASE_DIRS "${XV_ROOT}/kernel/core/support" FILES "${XV_ROOT}/kernel/core/support/print.cppm")
 xv_add_sync_modules(print_contract)
 xv_add_driver_interfaces(print_contract)
+xv_add_bus_interfaces(print_contract)
 target_compile_features(print_contract PRIVATE cxx_std_20)
 target_compile_options(print_contract PRIVATE -O2 -Wall -Wextra -Werror -Wno-sign-compare -fno-rtti -fno-exceptions)
 target_link_libraries(print_contract PRIVATE Threads::Threads)
@@ -77,18 +79,18 @@ add_executable(driver_contract
   "${XV_ROOT}/tests/driver_contract.cpp"
   "${XV_ROOT}/tests/driver_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
   "${XV_ROOT}/drivers/backends/serial/device.cpp"
-  "${XV_ROOT}/kernel/drivers/tty/core/tty.cpp"
-  "${XV_ROOT}/kernel/drivers/tty/pty/pty.cpp"
+  "${XV_ROOT}/kernel/lower/drivers/modules/tty/core/tty.cpp"
+  "${XV_ROOT}/kernel/lower/drivers/modules/tty/pty/pty.cpp"
   "${XV_ROOT}/drivers/backends/e1000/device.cpp"
-  "${XV_ROOT}/kernel/drivers/tty/ldisc/n_tty.cpp"
+  "${XV_ROOT}/kernel/lower/drivers/modules/tty/ldisc/n_tty.cpp"
   "${XV_ROOT}/drivers/backends/entropy/device.cpp"
   "${XV_ROOT}/drivers/backends/gpu/device.cpp"
   "${XV_ROOT}/drivers/backends/input/device.cpp"
-  "${XV_ROOT}/kernel/drivers/interrupt/plic.cpp"
-  "${XV_ROOT}/kernel/drivers/interrupt/interrupt_router.cpp")
+  "${XV_ROOT}/kernel/lower/drivers/modules/interrupt/plic.cpp"
+  "${XV_ROOT}/kernel/lower/drivers/modules/interrupt/interrupt_router.cpp")
 target_include_directories(driver_contract PRIVATE "${XV_ROOT}")
 set(XV_DISPLAY_WIDTH 1280 CACHE STRING "Framebuffer width for GPU contracts")
 set(XV_DISPLAY_HEIGHT 800 CACHE STRING "Framebuffer height for GPU contracts")
@@ -101,14 +103,15 @@ xv_add_sync_modules(driver_contract)
 xv_add_driver_modules(driver_contract)
 
 target_sources(driver_contract PRIVATE FILE_SET driver_contract_internals TYPE CXX_MODULES
-  BASE_DIRS "${XV_ROOT}" FILES "${XV_ROOT}/kernel/drivers/tty/pty/pty.cppm"
+  BASE_DIRS "${XV_ROOT}" FILES "${XV_ROOT}/kernel/lower/drivers/modules/tty/pty/pty.cppm"
     "${XV_ROOT}/drivers/backends/e1000/device.cppm")
 
 include("${XV_ROOT}/cmake/process-modules.cmake")
+include("${XV_ROOT}/cmake/scheduler-modules.cmake")
 add_executable(process_contract
   "${XV_ROOT}/tests/process_contract.cpp"
   "${XV_ROOT}/tests/process_test_platform.cpp"
-  "${XV_ROOT}/kernel/process/resources/process_resources.cpp")
+  "${XV_ROOT}/kernel/services/filesystem/modules/descriptors/table.cpp")
 target_include_directories(process_contract PRIVATE "${XV_ROOT}")
 target_compile_features(process_contract PRIVATE cxx_std_20)
 target_compile_options(process_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -117,8 +120,8 @@ xv_add_sync_modules(process_contract)
 xv_add_process_interfaces(process_contract)
 target_sources(process_contract PRIVATE
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
 target_link_libraries(process_contract PRIVATE Threads::Threads)
 
 include("${XV_ROOT}/cmake/fs-modules.cmake")
@@ -129,22 +132,26 @@ add_executable(fs_contract
   "${XV_ROOT}/tests/fs_contract.cpp"
   "${XV_ROOT}/tests/fs_test_platform.cpp"
   "${XV_ROOT}/tests/fs_user_backend.cpp"
-  "${XV_ROOT}/kernel/fs/inode/file_mapping.cpp"
-  "${XV_ROOT}/kernel/fs/buffer/page_buffer.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/inode/file_mapping.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/buffer/page_buffer.cpp"
   "${XV_ROOT}/tests/fs_driver_platform.cpp"
-  "${XV_ROOT}/kernel/fs/userfs/userfs.cpp"
-  "${XV_ROOT}/kernel/fs/userfs/registry.cpp"
-  "${XV_ROOT}/kernel/fs/permissions.cpp"
-  "${XV_ROOT}/kernel/fs/vfs/vfs.cpp"
-  "${XV_ROOT}/kernel/fs/file/device_registry.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/userfs/userfs.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/userfs/registry.cpp"
+  "${XV_ROOT}/kernel/plugins/modules/registry/plugins.cpp"
+  "${XV_ROOT}/kernel/plugins/internal/assembly.cpp"
+  "${XV_ROOT}/kernel/routing/modules/events/events.cpp"
+  "${XV_ROOT}/kernel/core/support/string.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/vfs/permissions.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/vfs/vfs.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/file/device_registry.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
-  "${XV_ROOT}/kernel/fs/cache/lru_block_cache.cpp"
-  "${XV_ROOT}/kernel/fs/file/open_file.cpp"
-  "${XV_ROOT}/kernel/fs/file/file_operations.cpp"
-  "${XV_ROOT}/kernel/fs/pipe/pipe.cpp"
-  "${XV_ROOT}/kernel/fs/pipe/pipe_factory.cpp")
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/cache/lru_block_cache.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/file/open_file.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/file/file_operations.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/pipe/pipe.cpp"
+  "${XV_ROOT}/kernel/services/filesystem/modules/pipe/pipe_factory.cpp")
 target_include_directories(fs_contract PRIVATE "${XV_ROOT}")
 target_compile_features(fs_contract PRIVATE cxx_std_20)
 target_compile_options(fs_contract PRIVATE -O2 -Wall -Wextra -Werror -Wno-sign-compare -fno-rtti -fno-exceptions)
@@ -154,23 +161,34 @@ xv_add_sync_modules(fs_contract)
 xv_add_driver_interfaces(fs_contract)
 xv_add_fs_interfaces(fs_contract)
 xv_add_fs_internals(fs_contract)
+xv_add_route_interfaces(fs_contract)
+target_sources(fs_contract PRIVATE FILE_SET plugin_modules TYPE CXX_MODULES
+  BASE_DIRS "${XV_ROOT}/kernel"
+  FILES
+    "${XV_ROOT}/kernel/plugins/boundary/plugins.cppm"
+    "${XV_ROOT}/kernel/plugins/internal/assembly.cppm"
+    "${XV_ROOT}/kernel/routing/modules/events/events.cppm"
+    "${XV_ROOT}/kernel/routing/boundary/contracts/plugin_routes.cppm")
 
 include("${XV_ROOT}/cmake/trap-modules.cmake")
+include("${XV_ROOT}/cmake/timer-modules.cmake")
 add_executable(trap_contract
   "${XV_ROOT}/tests/trap_contract.cpp"
   "${XV_ROOT}/tests/trap_test_platform.cpp"
+  "${XV_ROOT}/tests/timer_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
-  "${XV_ROOT}/kernel/trap/arch/riscv/entry.cpp"
-  "${XV_ROOT}/kernel/trap/dispatch/trap_dispatcher.cpp"
-  "${XV_ROOT}/kernel/trap/controller/trap_controller.cpp"
-  "${XV_ROOT}/kernel/trap/clock/tick_clock.cpp"
-  "${XV_ROOT}/kernel/trap/handlers/system_call.cpp"
-  "${XV_ROOT}/kernel/trap/handlers/external_interrupt.cpp"
-  "${XV_ROOT}/kernel/trap/handlers/timer_interrupt.cpp"
-  "${XV_ROOT}/kernel/trap/handlers/page_fault.cpp"
-  "${XV_ROOT}/kernel/trap/service.cpp")
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/arch/riscv/entry.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/dispatch/trap_dispatcher.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/controller/trap_controller.cpp"
+  "${XV_ROOT}/kernel/services/timer/modules/clock/tick_clock.cpp"
+  "${XV_ROOT}/kernel/services/timer/internal/service.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/handlers/system_call.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/handlers/external_interrupt.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/handlers/timer_interrupt.cpp"
+  "${XV_ROOT}/kernel/lower/traps/modules/handlers/page_fault.cpp"
+  "${XV_ROOT}/kernel/lower/traps/boundary/service.cpp")
 target_include_directories(trap_contract PRIVATE "${XV_ROOT}")
 target_compile_features(trap_contract PRIVATE cxx_std_20)
 target_compile_options(trap_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -178,33 +196,38 @@ target_link_libraries(trap_contract PRIVATE Threads::Threads)
 set_target_properties(trap_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 xv_add_sync_modules(trap_contract)
 xv_add_trap_modules(trap_contract)
+xv_add_timer_modules(trap_contract)
+xv_add_bus_interfaces(trap_contract)
 
 include("${XV_ROOT}/cmake/runtime-modules.cmake")
 add_executable(runtime_contract
   "${XV_ROOT}/tests/runtime_contract.cpp"
-  "${XV_ROOT}/kernel/support/string.cpp")
+  "${XV_ROOT}/kernel/core/support/string.cpp")
 target_include_directories(runtime_contract PRIVATE "${XV_ROOT}")
 target_compile_features(runtime_contract PRIVATE cxx_std_20)
 target_compile_options(runtime_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-builtin)
 set_target_properties(runtime_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 xv_add_runtime_module(runtime_contract)
+xv_add_runtime_module(fs_contract)
 
 add_executable(process_storage_contract
   "${XV_ROOT}/tests/process_storage_contract.cpp"
   "${XV_ROOT}/tests/process_storage_checks.cpp"
   "${XV_ROOT}/tests/process_storage_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/process/storage/process_store.cpp"
-  "${XV_ROOT}/kernel/process/signals/process_signals.cpp"
-  "${XV_ROOT}/kernel/process/storage/paged_process_store.cpp"
-  "${XV_ROOT}/kernel/process/wait/wait_channels.cpp"
-  "${XV_ROOT}/kernel/process/wait/poll_wait.cpp"
-  "${XV_ROOT}/kernel/process/scheduler/queues/ready_queue.cpp"
-  "${XV_ROOT}/kernel/process/scheduler/queues/fifo_ready_queue.cpp"
-  "${XV_ROOT}/kernel/process/scheduler/queues/policy_ready_queue.cpp"
-  "${XV_ROOT}/kernel/process/arch/cpu_affinity.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/tests/scheduler_test_platform.cpp"
+  "${XV_ROOT}/kernel/services/scheduler/internal/task.cpp"
+  "${XV_ROOT}/kernel/services/scheduler/modules/queues/fifo_ready_queue.cpp"
+  "${XV_ROOT}/kernel/services/scheduler/modules/queues/policy_ready_queue.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
+xv_add_process_implementation_partitions(process_storage_contract
+  modules/arch/internal/cpu_affinity.cpp
+  modules/manager/storage/paged_process_store.cpp
+  modules/manager/storage/process_store.cpp
+  modules/manager/wait/poll_wait.cpp
+  modules/manager/wait/wait_channels.cpp
+  modules/signals/internal/process_signals.cpp)
 target_include_directories(process_storage_contract PRIVATE "${XV_ROOT}")
 target_compile_features(process_storage_contract PRIVATE cxx_std_20)
 target_compile_options(process_storage_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -215,16 +238,19 @@ xv_add_driver_interfaces(process_storage_contract)
 xv_add_fs_interfaces(process_storage_contract)
 xv_add_process_interfaces(process_storage_contract)
 xv_add_process_core_modules(process_storage_contract)
+xv_add_scheduler_interfaces(process_storage_contract)
+target_compile_definitions(process_storage_contract PRIVATE XV_SCHEDULER_CONTRACT_TEST)
 
 add_executable(process_groups_contract
   "${XV_ROOT}/tests/process_groups_contract.cpp"
   "${XV_ROOT}/tests/process_groups_checks.cpp"
   "${XV_ROOT}/tests/signal_checks.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/process/groups/process_groups.cpp"
-  "${XV_ROOT}/kernel/process/groups/terminal_control.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
+xv_add_process_implementation_partitions(process_groups_contract
+  modules/manager/groups/process_groups.cpp
+  modules/manager/groups/terminal_control.cpp)
 target_include_directories(process_groups_contract PRIVATE "${XV_ROOT}")
 target_compile_features(process_groups_contract PRIVATE cxx_std_20)
 target_compile_options(process_groups_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -251,11 +277,12 @@ add_executable(network_contract
   "${XV_ROOT}/tests/network_test_device.cpp"
   "${XV_ROOT}/tests/network_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp"
 )
 include("${XV_ROOT}/cmake/net-modules.cmake")
 xv_add_net_modules(network_contract)
+target_compile_definitions(network_contract PRIVATE XV_NET_CONTRACT_TEST)
 target_include_directories(network_contract PRIVATE "${XV_ROOT}")
 target_compile_features(network_contract PRIVATE cxx_std_20)
 target_compile_options(network_contract PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
@@ -263,6 +290,8 @@ target_link_libraries(network_contract PRIVATE Threads::Threads)
 set_target_properties(network_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 xv_add_sync_modules(network_contract)
 xv_add_driver_interfaces(network_contract)
+xv_add_route_interfaces(network_contract)
+target_sources(network_contract PRIVATE "${XV_ROOT}/kernel/routing/modules/bridge/layer_bridge.cpp")
 
 add_executable(dns_contract "${XV_ROOT}/tests/dns_contract.cpp" "${XV_ROOT}/user/runtime/dns/codec.cpp")
 target_include_directories(dns_contract PRIVATE "${XV_ROOT}")
@@ -287,27 +316,28 @@ add_executable(vm_contract
   "${XV_ROOT}/tests/virtual_address_pool_contract.cpp"
   "${XV_ROOT}/tests/address_space_contract.cpp"
   "${XV_ROOT}/tests/address_space_threads.cpp"
-  "${XV_ROOT}/kernel/process/memory/address_space_access.cpp"
-  "${XV_ROOT}/kernel/process/memory/address_space.cpp"
+  "${XV_ROOT}/kernel/services/memory/modules/address_space/address_space_access.cpp"
+  "${XV_ROOT}/kernel/services/memory/modules/address_space/address_space.cpp"
   "${XV_ROOT}/tests/allocator_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/memory/layout/virtual_address_pool.cpp"
-    "${XV_ROOT}/kernel/memory/slab/slab_cache.cpp"
-  "${XV_ROOT}/kernel/memory/slab/slab_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/allocator_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/buddy/buddy_page_allocator.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/freelist/freelist_page_allocator.cpp"
-  "${XV_ROOT}/kernel/memory/boot/boot_memory.cpp"
-  "${XV_ROOT}/kernel/memory/paging/vm.cpp"
-  "${XV_ROOT}/kernel/memory/paging/sv39_page_table.cpp"
-  "${XV_ROOT}/kernel/support/string.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/memory/layout/virtual_address_pool.cpp"
+    "${XV_ROOT}/kernel/core/memory/slab/slab_cache.cpp"
+  "${XV_ROOT}/kernel/core/memory/slab/slab_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/allocator_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/buddy/buddy_page_allocator.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/freelist/freelist_page_allocator.cpp"
+  "${XV_ROOT}/kernel/core/memory/boot/boot_memory.cpp"
+  "${XV_ROOT}/kernel/core/memory/paging/vm.cpp"
+  "${XV_ROOT}/kernel/core/memory/paging/sv39_page_table.cpp"
+  "${XV_ROOT}/kernel/core/support/string.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
 target_sources(vm_contract PRIVATE FILE_SET vm_test_modules TYPE CXX_MODULES
   BASE_DIRS "${XV_ROOT}/tests" FILES "${XV_ROOT}/tests/vm_arch.cppm" "${XV_ROOT}/tests/vm_print.cppm"
     "${XV_ROOT}/tests/vm_process.cppm")
-target_sources(vm_contract PRIVATE FILE_SET vm_address_space TYPE CXX_MODULES
-  BASE_DIRS "${XV_ROOT}/kernel/process" FILES "${XV_ROOT}/kernel/process/memory/address_space.cppm")
+xv_add_address_space_interface(vm_contract)
+xv_add_bus_interfaces(vm_contract)
+xv_add_memory_routes(vm_contract)
 xv_add_address_space_flow(vm_contract)
 xv_add_memory_modules(vm_contract)
 xv_add_sync_modules(vm_contract)
@@ -335,15 +365,16 @@ add_executable(stats_contract
   "${XV_ROOT}/tests/stats_process.cpp"
   "${XV_ROOT}/tests/stats_fs.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/support/stats.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/support/stats.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
 target_sources(stats_contract PRIVATE FILE_SET stats_unused_memory TYPE CXX_MODULES
   BASE_DIRS "${XV_ROOT}/tests" FILES "${XV_ROOT}/tests/stats_memory.cppm")
 xv_add_sync_modules(stats_contract)
 xv_add_driver_interfaces(stats_contract)
 xv_add_fs_interfaces(stats_contract)
 xv_add_process_interfaces(stats_contract)
+xv_add_route_interfaces(stats_contract)
 target_include_directories(stats_contract PRIVATE "${XV_ROOT}")
 target_compile_features(stats_contract PRIVATE cxx_std_20)
 target_compile_definitions(stats_contract PRIVATE LAB_LOCK LAB_PGTBL STATS=7)
@@ -370,16 +401,16 @@ add_executable(slab_contract
   "${XV_ROOT}/tests/slab_contract.cpp"
   "${XV_ROOT}/tests/allocator_test_platform.cpp"
   "${XV_ROOT}/tests/sync_test_platform.cpp"
-  "${XV_ROOT}/kernel/memory/layout/virtual_address_pool.cpp"
-  "${XV_ROOT}/kernel/memory/slab/slab_cache.cpp"
-  "${XV_ROOT}/kernel/memory/slab/slab_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/allocator_service.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/buddy/buddy_page_allocator.cpp"
-  "${XV_ROOT}/kernel/memory/allocator/freelist/freelist_page_allocator.cpp"
-  "${XV_ROOT}/kernel/memory/boot/boot_memory.cpp"
-  "${XV_ROOT}/kernel/memory/paging/sv39_page_table.cpp"
-  "${XV_ROOT}/kernel/sync/spin/spinlock.cpp"
-  "${XV_ROOT}/kernel/sync/sleep/sleeplock.cpp")
+  "${XV_ROOT}/kernel/core/memory/layout/virtual_address_pool.cpp"
+  "${XV_ROOT}/kernel/core/memory/slab/slab_cache.cpp"
+  "${XV_ROOT}/kernel/core/memory/slab/slab_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/allocator_service.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/buddy/buddy_page_allocator.cpp"
+  "${XV_ROOT}/kernel/core/memory/allocator/freelist/freelist_page_allocator.cpp"
+  "${XV_ROOT}/kernel/core/memory/boot/boot_memory.cpp"
+  "${XV_ROOT}/kernel/core/memory/paging/sv39_page_table.cpp"
+  "${XV_ROOT}/kernel/core/sync/spin/spinlock.cpp"
+  "${XV_ROOT}/kernel/core/sync/sleep/sleeplock.cpp")
 xv_add_memory_modules(slab_contract)
 xv_add_sync_modules(slab_contract)
 target_include_directories(slab_contract PRIVATE "${XV_ROOT}")
@@ -417,6 +448,7 @@ target_compile_features(ext3_image PRIVATE cxx_std_20)
 target_compile_options(ext3_image PRIVATE -O2 -Wall -Wextra -Werror -fno-rtti -fno-exceptions)
 set_target_properties(ext3_image PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 add_executable(exec_snapshot_contract "${XV_ROOT}/tests/exec_snapshot_contract.cpp")
+xv_add_process_exec_interfaces(exec_snapshot_contract)
 target_include_directories(exec_snapshot_contract PRIVATE "${XV_ROOT}")
 target_compile_features(exec_snapshot_contract PRIVATE cxx_std_20)
 target_compile_options(exec_snapshot_contract PRIVATE -O2 -Wall -Wextra -Werror -UNDEBUG)
@@ -475,7 +507,7 @@ target_compile_options(ext4_volume_contract PRIVATE -O2 -Wall -Wextra -Werror -U
 set_target_properties(ext4_volume_contract PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${XV_OUTPUT_DIR}")
 
 add_executable(device_tree_contract "${XV_ROOT}/tests/device_tree_contract.cpp"
-  "${XV_ROOT}/kernel/hardware/device_tree.cpp")
+  "${XV_ROOT}/kernel/lower/hardware/modules/discovery/device_tree.cpp")
 target_include_directories(device_tree_contract PRIVATE "${XV_ROOT}")
 target_compile_features(device_tree_contract PRIVATE cxx_std_20)
 target_compile_options(device_tree_contract PRIVATE -O2 -Wall -Wextra -Werror -UNDEBUG)

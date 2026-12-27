@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "kernel/io/fs_control.h"
 #include "user/fs/sdk/include/xvfs/plugin.h"
 #include "user/fs/sdk/include/xvfs/control.h"
@@ -214,6 +214,8 @@ protected:
 int register_backend(const char *type, Backend &backend, unsigned payload = DataSize);
 void dispatch(xv::userfs::Message &, Backend &, void *bulk = nullptr,
               unsigned capacity = DataSize);
+void dispatch_request(xv::userfs::Message &, Backend &, void *bulk = nullptr,
+                      unsigned capacity = DataSize);
 int serve(int descriptor, Backend &backend);
 int serve_thread_pool(int descriptor, Backend &backend);
 // Valid for the duration of the current worker callback; stored in static TLS.

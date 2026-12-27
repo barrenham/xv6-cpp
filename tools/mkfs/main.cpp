@@ -13,10 +13,10 @@
 #include "ext3_image.h"
 
 #define stat xv6_stat // avoid clash with host struct stat
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/fs/backends/xv6/format.h"
-#include "kernel/fs/stat.h"
-#include "kernel/support/param.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/core/support/param.h"
 
 #define NINODES 200
 

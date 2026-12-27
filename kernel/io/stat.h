@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #define T_DIR    1 // Directory
 #define T_FILE   2 // File
 #define T_DEVICE 3 // Device

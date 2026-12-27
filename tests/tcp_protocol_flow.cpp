@@ -2,7 +2,7 @@ module;
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "kernel/net/errno.h"
+#include "kernel/services/network/boundary/abi/errno.h"
 module xv.net;
 import :tcp;
 extern "C" int net_test_pages();
@@ -93,7 +93,7 @@ struct Stack
   InterfaceRegistry interfaces;
   RoutingTable routes{interfaces};
   Ipv4Layer ip{interfaces, routes};
-  TcpProtocol tcp{ip};
+  TcpProtocol tcp{Ipv4Services::connect(ip)};
 
   explicit Stack(unsigned mtu = 1500) : interface(mtu)
   {

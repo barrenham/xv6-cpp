@@ -87,6 +87,8 @@ function(xv_add_program source)
   set(XV_USER_BINARIES ${XV_USER_BINARIES} $<TARGET_FILE:${target}> "${guest_binary}" PARENT_SCOPE)
 endfunction()
 set(programs
+  tests/plugincontract.cpp
+  tests/sandboxtest.cpp
   tests/threadio.cpp
   tests/threadstop.cpp
   tests/threadexec.cpp
@@ -182,7 +184,7 @@ add_custom_command(OUTPUT "${plugin_sample}"
 add_custom_target(fs-plugin-sample DEPENDS "${plugin_sample}")
 string(APPEND XV_FS_ENTRIES "file\t0644\t/usr/share/doc/xv6/plugin.tar\t${plugin_sample}\n")
 set(XV_FS_ENTRIES "${XV_FS_ENTRIES}" PARENT_SCOPE)
-set(XV_FS_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/apps/terminal/fbterm/FONT-LICENSE.txt" "${plugin_sample}" PARENT_SCOPE)
+set(XV_FS_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/apps/terminal/fbterm/FONT-LICENSE.txt" "${plugin_sample}")
 
 
 # Poll contracts reuse the PTY test executable and installed inode.

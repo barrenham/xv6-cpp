@@ -1,8 +1,8 @@
 module;
-#include "kernel/fs/io_status.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/io/keyboard.h"
-#include "kernel/support/flow.h"
+#include "kernel/core/support/flow.h"
 
 module xv.drivers;
 

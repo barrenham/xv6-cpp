@@ -1,5 +1,5 @@
-#include "kernel/arch/riscv/register_constants.h"
-#include "kernel/memory/layout/memlayout.h"
+#include "kernel/core/arch/riscv/register_constants.h"
+#include "kernel/core/memory/layout/memlayout.h"
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
@@ -84,6 +84,9 @@ public:
     return 0;
   }
 
+  bool blocking_load() const override { return true; }
+  bool loads_pinned() const override { return false; }
+
   bool
   page_available(unsigned index) const override {
     return index < available;
@@ -98,6 +101,7 @@ public:
 
 void
 address_space_contracts() {
+  set_trap_gateway_page(reinterpret_cast<unsigned long>(trampoline));
   const auto initial = allocator().free_pages();
   void *borrowed[4];
   for (auto &page : borrowed)

@@ -1,6 +1,6 @@
 #ifndef XV_EXAMPLES_FLOW_MINIMAL_H
 #define XV_EXAMPLES_FLOW_MINIMAL_H
-#include "kernel/support/flow.h"
+#include "kernel/core/support/flow.h"
 
 namespace flow_example
 {

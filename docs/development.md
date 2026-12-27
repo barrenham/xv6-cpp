@@ -79,7 +79,7 @@ python tests/clangd_modules.py --clangd "$CONDA_PREFIX/bin/clangd"
 
 | 目录 | 内容 |
 | --- | --- |
-| `kernel/` | 按启动、内存、进程、文件系统、驱动、网络等职责组织的内核模块 |
+| `kernel/` | 顶层服务、消息路由、下层设备与内核基础设施。[内核源码导航](../kernel/README.md) |
 | `user/apps/` | shell、netctl、nslookup、curl 等应用 |
 | `user/runtime/` | 用户运行库、系统调用入口、DNS 与 HTTP 客户端 |
 | `user/tests/` | 客体测试程序 |
@@ -89,7 +89,7 @@ python tests/clangd_modules.py --clangd "$CONDA_PREFIX/bin/clangd"
 
 新增应用在 `user/CMakeLists.txt` 的 `programs` 中登记。内核接口与实现在各自子系统中维护。
 
-模块设计：[启动](../kernel/boot/README.md)、[内存](../kernel/memory/README.md)、[进程](../kernel/process/README.md)、[文件系统](../kernel/fs/README.md)、[驱动](../kernel/drivers/README.md)、[同步](../kernel/sync/README.md)、[陷阱](../kernel/trap/README.md)、[网络](network.md)。
+模块设计：[启动](../kernel/boot/README.md)、[内存](../kernel/core/memory/README.md)、[进程](../kernel/services/process/README.md)、[文件系统](../kernel/services/filesystem/README.md)、[驱动](../kernel/lower/drivers/README.md)、[同步](../kernel/core/sync/README.md)、[陷阱](../kernel/lower/traps/README.md)、[网络](network.md)。
 
 ## 登录与测试镜像
 
@@ -125,7 +125,7 @@ CTest 始终使用临时私有镜像，不访问真实的 data/rootfs.img 或旧
 
 ## 内核栈容量
 
-默认每个进程及每 hart 调度器各保留 2 MiB 虚拟内核栈，初始物理占用 32 KiB，使用时按页扩展。
+默认每个进程及每 hart 调度器各保留 2 MiB 虚拟内核栈，初始提交 16 KiB 物理页，使用时按页扩展。
 需要更大容量时可运行：
 
 ```sh

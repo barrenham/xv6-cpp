@@ -4,7 +4,7 @@
 
 注册、挂载和实例寿命分开：每个服务端点代表一个待挂载实例；同一类型可注册多个实例。`mount -t 类型 目录` 选择该类型尚未挂载的实例，一条连接只能被挂载一次。FS 程序如何启动、如何打开存储或网络资源由用户态决定，内核不包含 memfsd/tarfsd 的实现。
 
-默认根及 ext3、xv6、ramfs、procfs、devfs 现在全部使用这个通道。用户态 fsboot 和挂载管理进程按清单执行独立 ELF、启动实例和预先取得资源；格式识别由插件负责；内核生产目标不再链接这五种旧后端。管理进程有效时，普通 mount 请求先交给它，它可挂载已注册的任意新插件，也可通过 `/etc/fsplugins/*.conf` 发现并执行新后端。完整引导、资源和故障边界见 [迁移说明](fs-service-migration.md)。
+系统自带的 ext3、xv6、ext4、ramfs、proc 和 devfs 由内核 FS 模块创建常驻实例。用户态桥接仍供独立插件使用，挂载管理器可以挂载已注册实例，也可以通过 `/etc/fsplugins/*.conf` 发现并启动兼容 ELF。[内核 FS 源码导航](../kernel/services/filesystem/README.md)
 
 ## 使用已有插件
 
@@ -58,7 +58,7 @@ tarfsd 为只读后端；归档源文件在服务退出后仍然保留。重新�
 
 ## 内核分工和实例管理
 
-[registry.cpp](../kernel/fs/userfs/registry.cpp) 是通用插件注册、选择和回收入口；[userfs.cpp](../kernel/fs/userfs/userfs.cpp) 是 VFS 与协议的适配器。两者不包含具体插件类型分派。实例及 inode 页按需分配，当前注册表容量为 16；同名服务共享类型名称，但使用独立实例。一次挂载尝试会先固定选中的实例，失败后释放该固定，使后续挂载可以重试。
+[registry.cpp](../kernel/services/filesystem/modules/userfs/registry.cpp) 是通用插件注册、选择和回收入口；[userfs.cpp](../kernel/services/filesystem/modules/userfs/userfs.cpp) 是 VFS 与协议的适配器。两者不包含具体插件类型分派。实例及 inode 页按需分配，当前注册表容量为 16；同名服务共享类型名称，但使用独立实例。一次挂载尝试会先固定选中的实例，失败后释放该固定，使后续挂载可以重试。
 
 注册表锁仅用于选择、快照和摘除条目，不持锁执行路径查找或设备 I/O。结束挂载和关闭最后一个服务描述符分别改变实例状态；两者都完成且无挂载尝试占用时，实例才可回收。后续注册批量摘除退役条目，在锁外释放页，避免旧描述符访问新实例及在自旋锁内释放内存。
 

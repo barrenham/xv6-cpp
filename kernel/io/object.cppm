@@ -1,5 +1,6 @@
 module;
 #include "kernel/io/stat.h"
+#include "kernel/io/ethernet.h"
 export module xv.io;
 export import xv.sync;
 export namespace xv::io
@@ -15,6 +16,8 @@ enum class CapabilityId
   SharedMemory,
   MessageQueue
 };
+using xv::ethernet::EthernetDevice;
+using xv::ethernet::EthernetReceiver;
 struct Buffer { unsigned long address; bool nonblocking = false; bool append = false; };
 class Capability
 {

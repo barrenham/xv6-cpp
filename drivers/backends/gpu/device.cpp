@@ -1,6 +1,6 @@
 module;
 #include "kernel/io/framebuffer.h"
-#include "kernel/support/flow.h"
+#include "kernel/core/support/flow.h"
 module xv.drivers;
 import :gpu;
 import :platform;

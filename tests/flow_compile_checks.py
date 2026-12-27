@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = '''#include "kernel/support/flow.h"
+PREFIX = '''#include "kernel/core/support/flow.h"
 using namespace xv::flow;
 struct A; struct B; struct Missing;
 struct Ctx {};

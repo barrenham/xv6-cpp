@@ -1,4 +1,4 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
 
 // Loaded directly from -initrd. No path, disk image, /dev or /proc is needed.

@@ -1,8 +1,8 @@
 module;
 #include "drivers/sdk/host.h"
 #include "kernel/io/kmodule_v3.h"
-#include "kernel/support/placement_new.hpp"
-#include "kernel/fs/poll.h"
+#include "kernel/core/support/placement_new.hpp"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 module xv.drivers;
 import :entropy;
 

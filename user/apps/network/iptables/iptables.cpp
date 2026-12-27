@@ -1,7 +1,7 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
-#include "kernel/net/filter/control.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/network/boundary/abi/firewall.h"
 #include "user/runtime/user.h"
 
 namespace

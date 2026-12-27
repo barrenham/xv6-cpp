@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/fs/backends/xv6/format.h"
 #include "user/fs/backends/ext3/volume.h"
 #include "user/fs/sdk/include/xvfs/ext3.h"

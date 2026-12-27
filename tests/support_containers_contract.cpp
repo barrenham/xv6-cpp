@@ -1,7 +1,7 @@
-#include "kernel/support/hash_table.h"
-#include "kernel/support/intrusive_list.h"
-#include "kernel/support/ring_buffer.h"
-#include "kernel/support/bitmap.h"
+#include "kernel/core/support/hash_table.h"
+#include "kernel/core/support/intrusive_list.h"
+#include "kernel/core/support/ring_buffer.h"
+#include "kernel/core/support/bitmap.h"
 #include <array>
 #include <cstdlib>
 #include <cstdio>

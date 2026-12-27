@@ -46,7 +46,8 @@ GPU、键鼠和 e1000。默认引导归档携带模块与 `drivers/boot.list`，
 加载和绑定新 ELF，见 [运行时内核驱动模块](docs/kernel-driver-modules.md)。
 迁移验证与当前限制见 [FS 服务迁移](docs/fs-service-migration.md)。
 
-退出 QEMU：先按 `Ctrl-a`，再按 `x`。运行测试：
+串口终端中的 `Ctrl-C` 由 xv6 处理。前台命令通常会收到 `SIGINT`。
+要退出 QEMU，先按 `Ctrl-a`，再按 `x`。运行测试：
 
 ```sh
 ctest --preset dev
@@ -92,6 +93,8 @@ cmake --build build/dev --target qemu
 - [v0.0.2 版本说明](docs/releases/v0.0.2.md)：rootfs 工具、防火墙与网络层重构。
 
 - [rootfs 创建与程序更新](docs/rootfs-tools.md)：新使用者设置自己的密码，离线更新现有系统程序。
+- [内核源码导航](kernel/README.md)
+- [内核模块与插件路由](docs/plugin-architecture.md)
 - [开发指南](docs/development.md)：构建选项、调试和 clangd 配置。
 - [系统开发文档](docs/README.md)：模块设计、网络协议与用户态接口。
 - [通用 FS 桥接插件与动态注册](docs/user-filesystems.md)：具名注册、统一挂载、SDK 与独立归档后端。

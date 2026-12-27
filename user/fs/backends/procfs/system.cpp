@@ -1,8 +1,8 @@
 module;
 #include "kernel/io/fs_resources.h"
 #include "user/runtime/user.h"
-#include "kernel/support/types.h"
-#include "kernel/support/param.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/param.h"
 module xv.userfs.procfs;
 import xv.userfs;
 import xv.userfs.resources;

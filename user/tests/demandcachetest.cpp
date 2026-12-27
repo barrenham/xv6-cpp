@@ -1,7 +1,7 @@
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "kernel/io/fs_control.h"
 
 namespace

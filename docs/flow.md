@@ -1,6 +1,6 @@
 # 编译期声明的通用流程图
 
-`kernel/support/flow.h` 是独立的 C++20 纯头文件，命名空间为 `xv::flow`。
+`kernel/core/support/flow.h` 是独立的 C++20 纯头文件，命名空间为 `xv::flow`。
 不包含标准库或第三方头文件，不要求堆分配、异常、RTTI、虚函数、全局构造或运行时注册。
 基础工具、示例和测试独立于业务；实际接入见 [网络声明式流程](network-flows.md)
 和 [内核流程接入与验收](kernel-flows.md)。

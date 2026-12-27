@@ -8,7 +8,9 @@ ping -c 5 -i .2 -W 1 -s 56 10.0.2.2
 ping -q -c 10 example.com
 ```
 
-`ping` 发送 IPv4 ICMP Echo Request，核对 Echo Reply 的来源、标识符、序号、长度、校验和与负载，报告 RTT、收包率和丢包率。RTT 使用 10 MHz `clockticks()` 计时，按微秒计算并显示毫秒。支持 DNS 名称，采用解析出的第一个 IPv4 地址；公网 Echo 能否到达取决于宿主机网络。
+`ping` 使用连接过的 IPv4 ICMP Echo socket，按标识符、序号、长度、校验和与负载匹配应答。接收通过 `SO_RCVTIMEO` 等待，RTT 使用 10 MHz 单调时钟记录发送到接收的时间。DNS 解析发生在发包前，`ping` 使用返回的第一个 IPv4 地址。
+
+在 QEMU 的默认 user 后端上，可以用 `10.0.2.2` 检查 guest 网卡与协议栈的往返延迟，再从宿主机和 xv6 测同一个目标地址。公网往返还受宿主机转发、出口路由和远端影响。[QEMU 网络后端](https://www.qemu.org/docs/master/system/devices/net.html)
 
 | 参数 | 含义 |
 | --- | --- |
@@ -29,7 +31,7 @@ ping -q -c 10 example.com
 
 用户接口为 `socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP)`，支持原有 bind/connect/sendto/recvfrom、非阻塞、poll 与 getsockname。接收内容从 ICMP 头开始，不包含 IPv4 头。只允许发送 type 8/code 0、长度 8..1472 的报文，内核重写 Echo 标识符和校验和，不开放任意原始 IP 报文。
 
-`DatagramSocket` 复用原 UDP 数据报实现；保留原 `udp_socket` 模块分区和流程文件路径。protocol 17 维持 UDP 语义，protocol 1 使用本地端口号作为 Echo 标识符，不要求对端端口。注册表按协议隔离绑定，协议内标识符唯一；Echo Reply 在注册表锁内按标识符、本地地址和已连接对端匹配。原 64 个 socket 上限与每 socket 16 条接收队列仍适用。未接收、校验失败或满队列的报文由原 Packet 所有权机制回收。
+`DatagramSocket` 复用原 UDP 数据报实现；保留原 `udp_socket` 模块分区和流程文件路径。protocol 17 维持 UDP 语义，protocol 1 使用本地端口号作为 Echo 标识符，不要求对端端口。注册表按协议隔离绑定，协议内标识符唯一；Echo Reply 在注册表锁内按标识符、本地地址和已连接对端匹配。socket 对象分配成功后加入注册表，每个数据报 socket 的接收队列容纳 16 条消息。未接收、校验失败或满队列的报文由原 Packet 所有权机制回收。
 
 ICMP 复用 IPv4 路由、ARP、防火墙、回环与网卡发送路径；原 Echo 应答功能继续存在。此项是对之前网络流程保留基线的明确扩展，源清单重新登记当前哈希，原图仍保留。新增接口契约与有界报文编码作为原语记录在 network-flow-coverage.json。
 

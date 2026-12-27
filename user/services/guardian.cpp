@@ -1,11 +1,11 @@
 #include "supervisor.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/stat.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/process/boundary/wait_status.h"
 #include "user/runtime/directory.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 
 
 namespace services

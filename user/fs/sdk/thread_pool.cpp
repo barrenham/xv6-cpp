@@ -12,11 +12,11 @@ module;
 #else
 #include "user/runtime/user.h"
 #include "user/include/pthread.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #define XVFS_ERROR(...) fprintf(2, __VA_ARGS__)
 #endif
-#include "kernel/fs/userfs/protocol.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
+#include "kernel/core/support/placement_new.hpp"
 module xv.userfs;
 
 namespace userfs

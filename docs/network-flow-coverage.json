@@ -1,627 +1,627 @@
 {
-  "scope": "整个 kernel/net：保留原类与原 cppm，对处理流程进行声明式迁移；契约、值和资源原语保持直接实现。",
+  "scope": "kernel/services/network 内的 C++ 模块分区与声明式流程",
   "original_cppm_preserved": 34,
-  "current_cppm_registered": 77,
+  "current_cppm_registered": 78,
   "classes": [
     {
       "class": "ArpCache",
-      "interface": "kernel/net/link/arp.cppm",
+      "interface": "kernel/services/network/modules/arp/arp.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "SendFlow",
-          "source": "kernel/net/link/arp/flows.cppm"
+          "source": "kernel/services/network/modules/arp/flows/flows.cppm"
         },
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/link/arp/flows.cppm"
+          "source": "kernel/services/network/modules/arp/flows/flows.cppm"
         },
         {
           "flow": "TickFlow",
-          "source": "kernel/net/link/arp/flows.cppm"
+          "source": "kernel/services/network/modules/arp/flows/flows.cppm"
         },
         {
           "flow": "RequestFlow",
-          "source": "kernel/net/link/arp/request.cppm"
+          "source": "kernel/services/network/modules/arp/flows/request.cppm"
         }
       ]
     },
     {
       "class": "FrameReceiver",
-      "interface": "kernel/net/link/port.cppm",
+      "interface": "kernel/services/network/modules/ethernet/port.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯接收契约，没有处理流程实现。"
     },
     {
       "class": "Layer2Port",
-      "interface": "kernel/net/link/port.cppm",
+      "interface": "kernel/services/network/modules/ethernet/port.cppm",
       "classification": "contract_or_primitive",
       "reason": "链路能力接口及一次锁内快照、锁外交付的基础适配，保留其小型同步原语。"
     },
     {
       "class": "EthernetProtocol",
-      "interface": "kernel/net/link/ethernet.cppm",
+      "interface": "kernel/services/network/modules/ethernet/ethernet.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯协议接收契约。"
     },
     {
       "class": "EthernetLayer",
-      "interface": "kernel/net/link/ethernet.cppm",
+      "interface": "kernel/services/network/modules/ethernet/ethernet.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "EncapsulationFlow",
-          "source": "kernel/net/link/ethernet/encapsulation.cppm"
+          "source": "kernel/services/network/modules/ethernet/flows/encapsulation.cppm"
         },
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/link/ethernet/flows.cppm"
+          "source": "kernel/services/network/modules/ethernet/flows/flows.cppm"
         },
         {
           "flow": "SendFlow",
-          "source": "kernel/net/link/ethernet/flows.cppm"
+          "source": "kernel/services/network/modules/ethernet/flows/flows.cppm"
         }
       ]
     },
     {
       "class": "DhcpManager",
-      "interface": "kernel/net/dhcp/client.cppm",
+      "interface": "kernel/services/network/modules/dhcp/client.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "CommandFlow",
-          "source": "kernel/net/dhcp/flows/command.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/command.cppm"
         },
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/dhcp/flows/receive.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/receive.cppm"
         },
         {
           "flow": "TickFlow",
-          "source": "kernel/net/dhcp/flows/timing.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/timing.cppm"
         },
         {
           "flow": "TransmitFlow",
-          "source": "kernel/net/dhcp/flows/timing.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/timing.cppm"
         }
       ]
     },
     {
       "class": "DhcpCodec",
-      "interface": "kernel/net/dhcp/message.cppm",
+      "interface": "kernel/services/network/modules/dhcp/message.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "DecodeFlow",
-          "source": "kernel/net/dhcp/flows/codec.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/codec.cppm"
         },
         {
           "flow": "EncodeFlow",
-          "source": "kernel/net/dhcp/flows/codec.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/codec.cppm"
         },
         {
           "flow": "LeaseFlow",
-          "source": "kernel/net/dhcp/flows/codec.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/codec.cppm"
         },
         {
           "flow": "OptionsFlow",
-          "source": "kernel/net/dhcp/flows/options.cppm"
+          "source": "kernel/services/network/modules/dhcp/flows/options.cppm"
         }
       ]
     },
     {
       "class": "LeaseConfiguration",
-      "interface": "kernel/net/dhcp/lease.cppm",
+      "interface": "kernel/services/network/modules/dhcp/lease.cppm",
       "classification": "contract_or_primitive",
       "reason": "租约值到地址事务的薄转换器，实际安装和移除委托已经流程化的 AddressConfiguration。"
     },
     {
       "class": "IpReceiver",
-      "interface": "kernel/net/interface/interface.cppm",
+      "interface": "kernel/services/network/modules/interfaces/interface.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯 IP 接收契约。"
     },
     {
       "class": "NetworkInterface",
-      "interface": "kernel/net/interface/interface.cppm",
+      "interface": "kernel/services/network/modules/interfaces/interface.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "DeliverFlow",
-          "source": "kernel/net/interface/registry/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/registry/flows.cppm"
         }
       ]
     },
     {
       "class": "InterfaceRegistry",
-      "interface": "kernel/net/interface/interface.cppm",
+      "interface": "kernel/services/network/modules/interfaces/interface.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "RegistrationFlow",
-          "source": "kernel/net/interface/registry/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/registry/flows.cppm"
         },
         {
           "flow": "UpdateFlow",
-          "source": "kernel/net/interface/registry/updates.cppm"
+          "source": "kernel/services/network/modules/interfaces/registry/updates.cppm"
         },
         {
           "flow": "SealFlow",
-          "source": "kernel/net/interface/registry/updates.cppm"
+          "source": "kernel/services/network/modules/interfaces/registry/updates.cppm"
         }
       ]
     },
     {
       "class": "ConfigurationGuard",
-      "interface": "kernel/net/interface/configuration.cppm",
+      "interface": "kernel/services/network/modules/interfaces/configuration.cppm",
       "classification": "contract_or_primitive",
       "reason": "中断与配置锁的 RAII 原语，保留其原始词法作用域和获取/释放配对。"
     },
     {
       "class": "EthernetInterface",
-      "interface": "kernel/net/interface/ethernet_interface.cppm",
+      "interface": "kernel/services/network/modules/interfaces/ethernet_interface.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "TransmitFlow",
-          "source": "kernel/net/interface/ethernet/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/ethernet/flows.cppm"
         }
       ]
     },
     {
       "class": "AddressConfiguration",
-      "interface": "kernel/net/interface/address_configuration.cppm",
+      "interface": "kernel/services/network/modules/interfaces/address_configuration.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "StaticFlow",
-          "source": "kernel/net/interface/address/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/address/flows.cppm"
         },
         {
           "flow": "LeaseFlow",
-          "source": "kernel/net/interface/address/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/address/flows.cppm"
         },
         {
           "flow": "RemoveLeaseFlow",
-          "source": "kernel/net/interface/address/remove.cppm"
+          "source": "kernel/services/network/modules/interfaces/address/remove.cppm"
         }
       ]
     },
     {
       "class": "LoopbackInterface",
-      "interface": "kernel/net/interface/loopback.cppm",
+      "interface": "kernel/services/network/modules/interfaces/loopback.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "TransmitFlow",
-          "source": "kernel/net/interface/loopback/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/loopback/flows.cppm"
         },
         {
           "flow": "DrainFlow",
-          "source": "kernel/net/interface/loopback/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/loopback/flows.cppm"
         }
       ]
     },
     {
       "class": "IpInIpInterface",
-      "interface": "kernel/net/interface/tunnel.cppm",
+      "interface": "kernel/services/network/modules/interfaces/tunnel.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "TransmitFlow",
-          "source": "kernel/net/interface/tunnel/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/tunnel/flows.cppm"
         },
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/interface/tunnel/flows.cppm"
+          "source": "kernel/services/network/modules/interfaces/tunnel/flows.cppm"
         }
       ]
     },
     {
       "class": "IpInIpProtocol",
-      "interface": "kernel/net/interface/tunnel.cppm",
+      "interface": "kernel/services/network/modules/interfaces/tunnel.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "DispatchFlow",
-          "source": "kernel/net/interface/tunnel/protocol.cppm"
+          "source": "kernel/services/network/modules/interfaces/tunnel/protocol.cppm"
         }
       ]
     },
     {
       "class": "NetworkSetup",
-      "interface": "kernel/net/interface/tunnel.cppm",
+      "interface": "kernel/services/network/modules/interfaces/tunnel.cppm",
       "classification": "contract_or_primitive",
       "reason": "由使用方实现的启动配置契约。"
     },
     {
       "class": "IcmpProtocol",
-      "interface": "kernel/net/ip/icmp.cppm",
+      "interface": "kernel/services/network/modules/icmp/icmp.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ReplyFlow",
-          "source": "kernel/net/ip/icmp/reply.cppm"
+          "source": "kernel/services/network/modules/icmp/flows/reply.cppm"
         }
       ]
     },
     {
       "class": "Ipv4Reassembly",
-      "interface": "kernel/net/ip/reassembly.cppm",
+      "interface": "kernel/services/network/modules/ipv4/reassembly.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "AcceptFlow",
-          "source": "kernel/net/ip/reassembly/accept.cppm"
+          "source": "kernel/services/network/modules/ipv4/reassembly/accept.cppm"
         }
       ]
     },
     {
       "class": "RoutingTable",
-      "interface": "kernel/net/ip/routing.cppm",
+      "interface": "kernel/services/network/modules/routing/routing.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "LookupFlow",
-          "source": "kernel/net/ip/routing/lookup.cppm"
+          "source": "kernel/services/network/modules/routing/flows/lookup.cppm"
         },
         {
           "flow": "ValidationFlow",
-          "source": "kernel/net/ip/routing/transactions.cppm"
+          "source": "kernel/services/network/modules/routing/flows/transactions.cppm"
         },
         {
           "flow": "MutationFlow",
-          "source": "kernel/net/ip/routing/transactions.cppm"
+          "source": "kernel/services/network/modules/routing/flows/transactions.cppm"
         },
         {
           "flow": "LeaseFlow",
-          "source": "kernel/net/ip/routing/transactions.cppm"
+          "source": "kernel/services/network/modules/routing/flows/transactions.cppm"
         }
       ]
     },
     {
       "class": "Ipv4Bootstrap",
-      "interface": "kernel/net/ip/ipv4.cppm",
+      "interface": "kernel/services/network/modules/ipv4/ipv4.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯引导报文接收契约。"
     },
     {
       "class": "IpProtocol",
-      "interface": "kernel/net/ip/ipv4.cppm",
+      "interface": "kernel/services/network/modules/ipv4/ipv4.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯 IP 协议接收契约。"
     },
     {
       "class": "Ipv4Layer",
-      "interface": "kernel/net/ip/ipv4.cppm",
+      "interface": "kernel/services/network/modules/ipv4/ipv4.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/ip/ipv4/receive.cppm"
+          "source": "kernel/services/network/modules/ipv4/flows/receive.cppm"
         },
         {
           "flow": "SendFlow",
-          "source": "kernel/net/ip/ipv4/send.cppm"
+          "source": "kernel/services/network/modules/ipv4/flows/send.cppm"
         }
       ]
     },
     {
       "class": "RetransmissionTimer",
-      "interface": "kernel/net/transport/retransmission_timer.cppm",
+      "interface": "kernel/services/network/modules/transport/retransmission_timer.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "AcknowledgeFlow",
-          "source": "kernel/net/transport/algorithms/flows.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/flows.cppm"
         }
       ]
     },
     {
       "class": "TcpSegmentSink",
-      "interface": "kernel/net/transport/tcp.cppm",
+      "interface": "kernel/services/network/modules/transport/tcp.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯已验证 TCP 段接收契约。"
     },
     {
       "class": "TcpProtocol",
-      "interface": "kernel/net/transport/tcp.cppm",
+      "interface": "kernel/services/network/modules/transport/tcp.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/transport/tcp_protocol/receive.cppm"
+          "source": "kernel/services/network/modules/transport/tcp_protocol/receive.cppm"
         },
         {
           "flow": "TransmitFlow",
-          "source": "kernel/net/transport/tcp_protocol/transmit.cppm"
+          "source": "kernel/services/network/modules/transport/tcp_protocol/transmit.cppm"
         }
       ]
     },
     {
       "class": "TcpPageBuffer",
-      "interface": "kernel/net/transport/stream_buffer.cppm",
+      "interface": "kernel/services/network/modules/transport/stream_buffer.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "InitializeFlow",
-          "source": "kernel/net/transport/algorithms/buffers.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm"
         }
       ]
     },
     {
       "class": "TcpSendBuffer",
-      "interface": "kernel/net/transport/stream_buffer.cppm",
+      "interface": "kernel/services/network/modules/transport/stream_buffer.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "AppendFlow",
-          "source": "kernel/net/transport/algorithms/buffers.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm"
         }
       ]
     },
     {
       "class": "TcpReceiveBuffer",
-      "interface": "kernel/net/transport/stream_buffer.cppm",
+      "interface": "kernel/services/network/modules/transport/stream_buffer.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "InsertFlow",
-          "source": "kernel/net/transport/algorithms/buffers.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm"
         }
       ]
     },
     {
       "class": "DatagramSink",
-      "interface": "kernel/net/transport/udp.cppm",
+      "interface": "kernel/services/network/modules/transport/udp.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯已验证 UDP 数据报接收契约。"
     },
     {
       "class": "UdpProtocol",
-      "interface": "kernel/net/transport/udp.cppm",
+      "interface": "kernel/services/network/modules/transport/udp.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/transport/udp/flows.cppm"
+          "source": "kernel/services/network/modules/transport/udp/flows.cppm"
         },
         {
           "flow": "SendFlow",
-          "source": "kernel/net/transport/udp/flows.cppm"
+          "source": "kernel/services/network/modules/transport/udp/flows.cppm"
         }
       ]
     },
     {
       "class": "TcpCongestion",
-      "interface": "kernel/net/transport/congestion.cppm",
+      "interface": "kernel/services/network/modules/transport/congestion.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "DuplicateFlow",
-          "source": "kernel/net/transport/algorithms/flows.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/flows.cppm"
         },
         {
           "flow": "AcknowledgeFlow",
-          "source": "kernel/net/transport/algorithms/flows.cppm"
+          "source": "kernel/services/network/modules/transport/algorithms/flows.cppm"
         }
       ]
     },
     {
       "class": "DatagramSocket",
-      "interface": "kernel/net/socket/udp_socket.cppm",
+      "interface": "kernel/services/network/modules/socket/udp_socket.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ConnectFlow",
-          "source": "kernel/net/socket/udp/edges.cppm"
+          "source": "kernel/services/network/modules/socket/udp/edges.cppm"
         },
         {
           "flow": "DeliveryFlow",
-          "source": "kernel/net/socket/udp/edges.cppm"
+          "source": "kernel/services/network/modules/socket/udp/edges.cppm"
         },
         {
           "flow": "SendFlow",
-          "source": "kernel/net/socket/udp/flows.cppm"
+          "source": "kernel/services/network/modules/socket/udp/flows.cppm"
         },
         {
           "flow": "ReceiveFlow",
-          "source": "kernel/net/socket/udp/flows.cppm"
+          "source": "kernel/services/network/modules/socket/udp/flows.cppm"
         }
       ]
     },
     {
       "class": "SocketRegistry",
-      "interface": "kernel/net/socket/registry.cppm",
+      "interface": "kernel/services/network/modules/socket/registry.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "CreationFlow",
-          "source": "kernel/net/socket/registry/create.cppm"
+          "source": "kernel/services/network/modules/socket/registry/create.cppm"
         },
         {
           "flow": "DeliveryFlow",
-          "source": "kernel/net/socket/registry/flows.cppm"
+          "source": "kernel/services/network/modules/socket/registry/flows.cppm"
         }
       ]
     },
     {
       "class": "InetSocket",
-      "interface": "kernel/net/socket/registry.cppm",
+      "interface": "kernel/services/network/modules/socket/registry.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "BindFlow",
-          "source": "kernel/net/socket/registry/flows.cppm"
+          "source": "kernel/services/network/modules/socket/registry/flows.cppm"
         }
       ]
     },
     {
       "class": "TcpSocket",
-      "interface": "kernel/net/socket/tcp_socket.cppm",
+      "interface": "kernel/services/network/modules/socket/tcp_socket.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "IncomingFlow",
-          "source": "kernel/net/socket/tcp/incoming.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/incoming.cppm"
         },
         {
           "flow": "ConnectFlow",
-          "source": "kernel/net/socket/tcp/io.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/io.cppm"
         },
         {
           "flow": "AcceptFlow",
-          "source": "kernel/net/socket/tcp/io.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/io.cppm"
         },
         {
           "flow": "ReadFlow",
-          "source": "kernel/net/socket/tcp/io.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/io.cppm"
         },
         {
           "flow": "WriteFlow",
-          "source": "kernel/net/socket/tcp/io.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/io.cppm"
         },
         {
           "flow": "ListenFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "PassiveFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "PollFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "ShutdownFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "CloseFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "WindowFlow",
-          "source": "kernel/net/socket/tcp/lifecycle.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm"
         },
         {
           "flow": "AcknowledgeFlow",
-          "source": "kernel/net/socket/tcp/reliability.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/reliability.cppm"
         },
         {
           "flow": "RetransmitFlow",
-          "source": "kernel/net/socket/tcp/reliability.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/reliability.cppm"
         },
         {
           "flow": "FinishFlow",
-          "source": "kernel/net/socket/tcp/reliability.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/reliability.cppm"
         },
         {
           "flow": "PersistFlow",
-          "source": "kernel/net/socket/tcp/reliability.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/reliability.cppm"
         },
         {
           "flow": "PumpFlow",
-          "source": "kernel/net/socket/tcp/sender.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/sender.cppm"
         },
         {
           "flow": "TickFlow",
-          "source": "kernel/net/socket/tcp/sender.cppm"
+          "source": "kernel/services/network/modules/socket/tcp/sender.cppm"
         }
       ]
     },
     {
       "class": "Socket",
-      "interface": "kernel/net/socket/socket.cppm",
+      "interface": "kernel/services/network/modules/socket/socket.cppm",
       "classification": "contract_or_primitive",
       "reason": "IoObject 能力适配与 socket 抽象契约；具体实现分别由 TcpSocket、DatagramSocket 的图处理。"
     },
     {
       "class": "BridgeInterface",
-      "interface": "kernel/net/bridge/bridge.cppm",
+      "interface": "kernel/services/network/modules/bridge/bridge.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "ForwardFlow",
-          "source": "kernel/net/bridge/forward/flow.cppm"
+          "source": "kernel/services/network/modules/bridge/forward/flow.cppm"
         }
       ]
     },
     {
       "class": "BridgeManager",
-      "interface": "kernel/net/bridge/bridge.cppm",
+      "interface": "kernel/services/network/modules/bridge/bridge.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "MembershipFlow",
-          "source": "kernel/net/bridge/manager/flows.cppm"
+          "source": "kernel/services/network/modules/bridge/manager/flows.cppm"
         },
         {
           "flow": "ExecuteFlow",
-          "source": "kernel/net/bridge/manager/flows.cppm"
+          "source": "kernel/services/network/modules/bridge/manager/flows.cppm"
         }
       ]
     },
     {
       "class": "NetworkManager",
-      "interface": "kernel/net/core/control.cppm",
+      "interface": "kernel/services/network/modules/management/control.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "InspectFlow",
-          "source": "kernel/net/core/control/details.cppm"
+          "source": "kernel/services/network/modules/management/flows/details.cppm"
         },
         {
           "flow": "MutationFlow",
-          "source": "kernel/net/core/control/details.cppm"
+          "source": "kernel/services/network/modules/management/flows/details.cppm"
         },
         {
           "flow": "ExecuteFlow",
-          "source": "kernel/net/core/control/execute.cppm"
+          "source": "kernel/services/network/modules/management/flows/execute.cppm"
         }
       ]
     },
     {
       "class": "Packet",
-      "interface": "kernel/net/core/packet.cppm",
+      "interface": "kernel/services/network/shared/packet.cppm",
       "classification": "contract_or_primitive",
       "reason": "独占页面和值语义原语，保留移动、释放、复制和前缀字节操作，供各流程共享使用。"
     },
     {
       "class": "Firewall",
-      "interface": "kernel/net/filter/filter.cppm",
+      "interface": "kernel/services/network/modules/firewall/filter.cppm",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "AcceptFlow",
-          "source": "kernel/net/filter/flows/accept.cppm"
+          "source": "kernel/services/network/modules/firewall/flows/accept.cppm"
         }
       ]
     },
     {
       "class": "PacketFilter",
-      "interface": "kernel/net/filter/hook.cppm",
+      "interface": "kernel/services/network/modules/firewall/hook.cppm",
       "classification": "contract_or_primitive",
       "reason": "纯报文过滤契约，实际过滤工作由 Firewall、Engine 的图执行。"
     },
     {
       "class": "Engine",
-      "interface": "kernel/net/filter/engine.h",
+      "interface": "kernel/services/network/modules/firewall/engine.h",
       "classification": "declarative_workflows",
       "workflows": [
         {
           "flow": "EvaluationFlow",
-          "source": "kernel/net/filter/flows/engine.h"
+          "source": "kernel/services/network/modules/firewall/flows/engine.h"
         },
         {
           "flow": "CommandFlow",
-          "source": "kernel/net/filter/flows/engine.h"
+          "source": "kernel/services/network/modules/firewall/flows/engine.h"
         }
       ]
     },
     {
-      "interface": "kernel/net/ip/icmp.cppm",
+      "interface": "kernel/services/network/modules/icmp/icmp.cppm",
       "classification": "contract_or_primitive",
       "reason": "受限 Echo Reply 交付契约；无算法或拥有存储。",
       "class": "IcmpEchoSink"
@@ -630,471 +630,463 @@
   "standalone_workflow_helpers": [
     {
       "flow": "InitializationFlow",
-      "source": "kernel/net/core/service.cpp"
+      "source": "kernel/services/network/internal/stack.cpp"
     },
     {
       "flow": "TimerFlow",
-      "source": "kernel/net/core/service.cpp"
+      "source": "kernel/services/network/internal/stack.cpp"
     },
     {
       "flow": "MetadataDecodeFlow",
-      "source": "kernel/net/filter/flows/decoder.h"
+      "source": "kernel/services/network/modules/firewall/flows/decoder.h"
     },
     {
       "flow": "TcpMssFlow",
-      "source": "kernel/net/socket/tcp/options.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/options.cppm"
     }
   ],
   "graph_definitions": [
     {
-      "graph": "SelectionGraph",
-      "source": "kernel/net/bridge/forward/flow.cppm"
+      "source": "kernel/services/network/internal/stack.cpp",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/bridge/forward/flow.cppm"
+      "source": "kernel/services/network/modules/arp/flows/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "PrepareGraph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/arp/flows/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/arp/flows/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "CreateGraph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/arp/flows/flows.cppm",
+      "graph": "PendingGraph"
     },
     {
-      "graph": "ConfigurationGraph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/arp/flows/flows.cppm",
+      "graph": "ResolutionGraph"
     },
     {
-      "graph": "AdminGraph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/arp/flows/request.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/bridge/manager/flows.cppm"
+      "source": "kernel/services/network/modules/bridge/forward/flow.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/core/control/details.cppm"
+      "source": "kernel/services/network/modules/bridge/forward/flow.cppm",
+      "graph": "SelectionGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/core/control/details.cppm"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "AdminGraph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/core/control/execute.cppm"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "ConfigurationGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/core/control/execute.cppm"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "CreateGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/core/service.cpp"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/core/service.cpp"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/codec.cppm"
+      "source": "kernel/services/network/modules/bridge/manager/flows.cppm",
+      "graph": "PrepareGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/codec.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/codec.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/codec.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/codec.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "ConfigurationGraph",
-      "source": "kernel/net/dhcp/flows/command.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/codec.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/command.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/command.cppm",
+      "graph": "ConfigurationGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/options.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/command.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "ApplyGraph",
-      "source": "kernel/net/dhcp/flows/receive.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/options.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/receive.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/receive.cppm",
+      "graph": "ApplyGraph"
     },
     {
-      "graph": "ClientGraph",
-      "source": "kernel/net/dhcp/flows/timing.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/receive.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/timing.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/timing.cppm",
+      "graph": "ClientGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/dhcp/flows/timing.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/timing.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/filter/flows/accept.cppm"
+      "source": "kernel/services/network/modules/dhcp/flows/timing.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/filter/flows/decoder.h"
+      "source": "kernel/services/network/modules/ethernet/flows/encapsulation.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/filter/flows/engine.h"
+      "source": "kernel/services/network/modules/ethernet/flows/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/filter/flows/engine.h"
+      "source": "kernel/services/network/modules/ethernet/flows/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "AddGraph",
-      "source": "kernel/net/interface/address/flows.cppm"
+      "source": "kernel/services/network/modules/firewall/flows/accept.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "RemoveGraph",
-      "source": "kernel/net/interface/address/flows.cppm"
+      "source": "kernel/services/network/modules/firewall/flows/decoder.h",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/address/flows.cppm"
+      "source": "kernel/services/network/modules/firewall/flows/engine.h",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/address/remove.cppm"
+      "source": "kernel/services/network/modules/firewall/flows/engine.h",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/ethernet/flows.cppm"
+      "source": "kernel/services/network/modules/icmp/flows/reply.cppm",
+      "graph": "EchoGraph"
     },
     {
-      "graph": "BootstrapGraph",
-      "source": "kernel/net/interface/ethernet/flows.cppm"
+      "source": "kernel/services/network/modules/icmp/flows/reply.cppm",
+      "graph": "UnreachableGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/loopback/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/address/flows.cppm",
+      "graph": "AddGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/loopback/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/address/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/registry/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/address/flows.cppm",
+      "graph": "RemoveGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/registry/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/address/remove.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "AddGraph",
-      "source": "kernel/net/interface/registry/updates.cppm"
+      "source": "kernel/services/network/modules/interfaces/ethernet/flows.cppm",
+      "graph": "BootstrapGraph"
     },
     {
-      "graph": "PublishGraph",
-      "source": "kernel/net/interface/registry/updates.cppm"
+      "source": "kernel/services/network/modules/interfaces/ethernet/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "WithdrawGraph",
-      "source": "kernel/net/interface/registry/updates.cppm"
+      "source": "kernel/services/network/modules/interfaces/loopback/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/registry/updates.cppm"
+      "source": "kernel/services/network/modules/interfaces/loopback/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/tunnel/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/interface/tunnel/flows.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "AddGraph",
-      "source": "kernel/net/interface/tunnel/protocol.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/updates.cppm",
+      "graph": "AddGraph"
     },
     {
-      "graph": "ReceiveGraph",
-      "source": "kernel/net/interface/tunnel/protocol.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/updates.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "EchoGraph",
-      "source": "kernel/net/ip/icmp/reply.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/updates.cppm",
+      "graph": "PublishGraph"
     },
     {
-      "graph": "UnreachableGraph",
-      "source": "kernel/net/ip/icmp/reply.cppm"
+      "source": "kernel/services/network/modules/interfaces/registry/updates.cppm",
+      "graph": "WithdrawGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/ip/ipv4/receive.cppm"
+      "source": "kernel/services/network/modules/interfaces/tunnel/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/ip/ipv4/send.cppm"
+      "source": "kernel/services/network/modules/interfaces/tunnel/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "BootstrapGraph",
-      "source": "kernel/net/ip/ipv4/send.cppm"
+      "source": "kernel/services/network/modules/interfaces/tunnel/protocol.cppm",
+      "graph": "AddGraph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/ip/reassembly/accept.cppm"
+      "source": "kernel/services/network/modules/interfaces/tunnel/protocol.cppm",
+      "graph": "ReceiveGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/ip/reassembly/accept.cppm"
+      "source": "kernel/services/network/modules/ipv4/flows/receive.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/ip/routing/lookup.cppm"
+      "source": "kernel/services/network/modules/ipv4/flows/send.cppm",
+      "graph": "BootstrapGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/ip/routing/transactions.cppm"
+      "source": "kernel/services/network/modules/ipv4/flows/send.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "AddGraph",
-      "source": "kernel/net/ip/routing/transactions.cppm"
+      "source": "kernel/services/network/modules/ipv4/reassembly/accept.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "RemoveGraph",
-      "source": "kernel/net/ip/routing/transactions.cppm"
+      "source": "kernel/services/network/modules/ipv4/reassembly/accept.cppm",
+      "graph": "LockedGraph"
     },
     {
-      "graph": "MatchGraph",
-      "source": "kernel/net/ip/routing/transactions.cppm"
+      "source": "kernel/services/network/modules/management/flows/details.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "ReplaceGraph",
-      "source": "kernel/net/ip/routing/transactions.cppm"
+      "source": "kernel/services/network/modules/management/flows/details.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "ResolutionGraph",
-      "source": "kernel/net/link/arp/flows.cppm"
+      "source": "kernel/services/network/modules/management/flows/execute.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/arp/flows.cppm"
+      "source": "kernel/services/network/modules/management/flows/execute.cppm",
+      "graph": "LockedGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/arp/flows.cppm"
+      "source": "kernel/services/network/modules/routing/flows/lookup.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "PendingGraph",
-      "source": "kernel/net/link/arp/flows.cppm"
+      "source": "kernel/services/network/modules/routing/flows/transactions.cppm",
+      "graph": "AddGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/arp/flows.cppm"
+      "source": "kernel/services/network/modules/routing/flows/transactions.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/arp/request.cppm"
+      "source": "kernel/services/network/modules/routing/flows/transactions.cppm",
+      "graph": "MatchGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/ethernet/encapsulation.cppm"
+      "source": "kernel/services/network/modules/routing/flows/transactions.cppm",
+      "graph": "RemoveGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/ethernet/flows.cppm"
+      "source": "kernel/services/network/modules/routing/flows/transactions.cppm",
+      "graph": "ReplaceGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/link/ethernet/flows.cppm"
+      "source": "kernel/services/network/modules/socket/registry/create.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "TcpGraph",
-      "source": "kernel/net/socket/registry/create.cppm"
+      "source": "kernel/services/network/modules/socket/registry/create.cppm",
+      "graph": "LockedGraph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/socket/registry/create.cppm"
+      "source": "kernel/services/network/modules/socket/registry/create.cppm",
+      "graph": "TcpGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/registry/create.cppm"
+      "source": "kernel/services/network/modules/socket/registry/flows.cppm",
+      "graph": "AutoGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/registry/flows.cppm"
+      "source": "kernel/services/network/modules/socket/registry/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/registry/flows.cppm"
+      "source": "kernel/services/network/modules/socket/registry/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "AutoGraph",
-      "source": "kernel/net/socket/registry/flows.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/incoming.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/incoming.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/io.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/io.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/io.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/io.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/io.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/io.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/io.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/io.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/lifecycle.cppm",
+      "graph": "LockedGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/lifecycle.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/options.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/options.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/reliability.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/reliability.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/reliability.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/reliability.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/reliability.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/reliability.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/reliability.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/reliability.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/sender.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/sender.cppm"
+      "source": "kernel/services/network/modules/socket/tcp/sender.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/tcp/sender.cppm"
+      "source": "kernel/services/network/modules/socket/udp/edges.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/socket/udp/edges.cppm"
+      "source": "kernel/services/network/modules/socket/udp/edges.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/udp/edges.cppm"
+      "source": "kernel/services/network/modules/socket/udp/edges.cppm",
+      "graph": "LockedGraph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/udp/edges.cppm"
+      "source": "kernel/services/network/modules/socket/udp/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "LockedGraph",
-      "source": "kernel/net/socket/udp/flows.cppm"
+      "source": "kernel/services/network/modules/socket/udp/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/udp/flows.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/socket/udp/flows.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/buffers.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/buffers.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/buffers.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/buffers.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/flows.cppm"
+      "source": "kernel/services/network/modules/transport/algorithms/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/flows.cppm"
+      "source": "kernel/services/network/modules/transport/tcp_protocol/receive.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/algorithms/flows.cppm"
+      "source": "kernel/services/network/modules/transport/tcp_protocol/transmit.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/tcp_protocol/receive.cppm"
+      "source": "kernel/services/network/modules/transport/udp/flows.cppm",
+      "graph": "Graph"
     },
     {
-      "graph": "Graph",
-      "source": "kernel/net/transport/tcp_protocol/transmit.cppm"
-    },
-    {
-      "graph": "Graph",
-      "source": "kernel/net/transport/udp/flows.cppm"
-    },
-    {
-      "graph": "Graph",
-      "source": "kernel/net/transport/udp/flows.cppm"
+      "source": "kernel/services/network/modules/transport/udp/flows.cppm",
+      "graph": "Graph"
     }
   ],
   "workflow_owner_count": 31,
-  "graph_definition_count": 110,
+  "graph_definition_count": 108,
   "retained_algorithms": [
     "字节复制、网络序读写与校验和",
     "Packet 独占所有权、克隆与前缀移动",
     "有限数组查找与压缩、规则字段匹配和位集可达性判断",
     "重组位图检查和数据插入、TCP 连续前沿推进",
     "单纯的状态读取、计数更新、接口转发和平台同步原语",
-    "kernel/net/ip/icmp.cpp：send_echo 是有界头部校验、标识符重写和已有 IPv4 委托；receive 前缀仅校验并交付 Reply，原 ReplyFlow 保留。SocketRegistry::deliver_echo 复用原表扫描和数据报队列，无新控制图。"
+    "kernel/services/network/modules/icmp/icmp.cpp：send_echo 是有界头部校验、标识符重写和已有 IPv4 委托；receive 前缀仅校验并交付 Reply，原 ReplyFlow 保留。SocketRegistry::deliver_echo 复用原表扫描和数据报队列，无新控制图。"
   ]
 }

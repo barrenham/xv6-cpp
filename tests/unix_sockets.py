@@ -37,7 +37,10 @@ with tempfile.TemporaryDirectory(prefix='xv-unix-sockets-') as temporary:
         print(guest.command('/usr/tests/unixsockettest /tmp/legacy/uds',
                             'unixsockettest: PASS', timeout=180))
         guest.command('umount /tmp/legacy')
-        guest.command('ps', 'ipc-gc')
+        for command in ('ps', 'ps -T'):
+            listing = guest.command(command, 'serviced')
+            for name in ('ipc-gc', 'file-reclaim', 'net-timers', 'device-hotplug'):
+                assert name not in listing, listing
         guest.command('sync')
     finally:
         guest.close()

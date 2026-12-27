@@ -1,18 +1,19 @@
-module xv.fs;
-namespace xv::fs
-{
+#include "kernel/io/driver_types.h"
+import xv.device_routes;
+
 namespace
 {
-constinit DeviceRegistry registry;
 xv::drivers::CharacterDevice *attached = nullptr;
 unsigned major_number = 0;
-} // namespace
-DeviceRegistry &devices() { return registry; }
-void DeviceRegistry::attach(unsigned major, xv::drivers::CharacterDevice &device)
+}
+
+extern "C" void wire_stats_device_route()
 {
-  major_number = major;
-  attached = &device;
+  xv::routes::publish_character.bind(
+      [](const char *, unsigned major, unsigned, xv::drivers::CharacterDevice &device, unsigned) {
+        major_number = major;
+        attached = &device;
+      });
 }
 extern "C" void *stats_attached_device() { return attached; }
 extern "C" unsigned stats_attached_major() { return major_number; }
-} // namespace xv::fs

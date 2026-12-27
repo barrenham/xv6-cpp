@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 
 #ifdef __cplusplus
 extern "C"

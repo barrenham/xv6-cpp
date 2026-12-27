@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 
 namespace tarfs
 {

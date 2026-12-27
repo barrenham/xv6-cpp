@@ -59,7 +59,7 @@ r.index = 0;
 int result = netctl(NETCTL_LINK, &r);
 ```
 
-ABI 定义在 `kernel/net/control.h`，版本一结构固定为 128 字节。查询成功返回 1，枚举结束返回 0，修改成功返回 0，失败直接返回负 errno。没有 errno TLS。
+ABI 定义在 `kernel/services/network/boundary/abi/netctl.h`，版本一结构固定为 128 字节。查询成功返回 1，枚举结束返回 0，修改成功返回 0，失败直接返回负 errno。没有 errno TLS。
 
 | 操作 | 输入 | 输出 |
 | --- | --- | --- |

@@ -1,10 +1,10 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/errno.h"
-#include "kernel/net/socket/socket.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/network/boundary/abi/socket.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #include <stdarg.h>
-#include "kernel/process/signals/signal_abi.h"
+#include "kernel/services/process/boundary/signal_abi.h"
 
 namespace
 {
@@ -113,6 +113,7 @@ extern "C"
   long __xv_getsockname(int, sockaddr *, socklen_t *);
   long __xv_getpeername(int, sockaddr *, socklen_t *);
   long __xv_getsockopt(int, int, int, void *, socklen_t *);
+  long __xv_setsockopt(int, int, int, const void *, socklen_t);
 
   long
   read(int fd, void *buffer, unsigned long length) {
@@ -236,6 +237,11 @@ extern "C"
   getsockopt(int fd, int level, int option, void *value, socklen_t *size) {
     return result(__xv_getsockopt(fd, level, option, value, size));
   }
+
+  int
+  setsockopt(int fd, int level, int option, const void *value, socklen_t size) {
+    return result(__xv_setsockopt(fd, level, option, value, size));
+  }
 }
 
 extern "C" void
@@ -328,9 +334,12 @@ reboot(void) {
   return result(__xv_reboot());
 }
 
-struct xv_scheduler_status;
-extern "C" long __xv_schedctl(unsigned, unsigned, xv_scheduler_status *);
+extern "C" long __xv_schedctl(unsigned, unsigned, void *);
+extern "C" long __xv_getdents64(int, void *, int);
+extern "C" int getdents64(int fd, void *buffer, int count) {
+  return result(__xv_getdents64(fd, buffer, count));
+}
 extern "C" int
-schedctl(unsigned operation, unsigned policy, xv_scheduler_status *status) {
-  return result(__xv_schedctl(operation, policy, status));
+schedctl(unsigned operation, unsigned policy, void *data) {
+  return result(__xv_schedctl(operation, policy, data));
 }

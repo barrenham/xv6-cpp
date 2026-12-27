@@ -1,6 +1,6 @@
-#include "kernel/support/types.h"
-#include "kernel/arch/riscv/riscv.h"
-#include "kernel/memory/layout/memlayout.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/arch/riscv/riscv.h"
+#include "kernel/core/memory/layout/memlayout.h"
 #include "user/runtime/user.h"
 #include "user/runtime/proc.h"
 static void check(bool value, const char *why)

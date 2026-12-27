@@ -2,6 +2,12 @@ module;
 #include <cstring>
 #include <vector>
 module xv.drivers;
+import xv.layer_bridge;
+import xv.lower_messages;
+import xv.device_routes;
+import xv.io;
+
+#include "kernel/lower/drivers/boundary/device_receivers.h"
 namespace
 {
 xv::drivers::EthernetReceiver *receiver;
@@ -48,8 +54,6 @@ public:
 }
 namespace xv::drivers
 {
-void (*test_hotplug)(unsigned, bool) = nullptr;
-void register_network_hotplug(void (*callback)(unsigned, bool)) { test_hotplug = callback; }
 unsigned network_device_count() { return 1; }
 EthernetDevice &network_device(unsigned) { return device; }
 void initialize_network(EthernetReceiver &r, unsigned) { receiver = &r; }
@@ -64,4 +68,13 @@ extern "C" unsigned net_test_frame_count() { return frames.size(); }
 extern "C" unsigned net_test_frame(unsigned index, void *out)
 { if (index >= frames.size()) return 0; const auto &frame = frames[index]; std::memcpy(out,frame.data(),frame.size()); return frame.size(); }
 
-extern "C" void net_test_hotplug(bool present) { xv::drivers::test_hotplug(0, present); }
+extern "C" void net_test_hotplug(bool present) { xv::lower_messages::network_device_changed.publish(0, present); }
+
+extern "C" void
+net_test_wire_routes() {
+  xv::routes::ethernet_count.bind(xv::drivers::network_device_count);
+  xv::routes::ethernet_device.bind(xv::drivers::network_device);
+  xv::routes::ethernet_receiver.bind(xv::drivers::initialize_network);
+  xv::drivers::detail::wire_ethernet_operations();
+  xv::bridge::initialize();
+}

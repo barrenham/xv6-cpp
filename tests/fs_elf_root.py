@@ -83,8 +83,9 @@ def main():
         guest = Guest(args, disk, args.kernel.parent / f'external-root-{args.cpus}cpu.log')
         try:
             guest.expect('external-root: independently loaded init and procfs passed', timeout=60)
-            for kind, path in (('modroot', '/'), ('devfs', '/dev'), ('proc', '/proc'), ('ramfs', '/tmp')):
-                assert f'fsboot: {kind} mounted at {path}, server pid='.encode() in guest.output
+            assert b'fsboot: modroot mounted at /, server pid=' in guest.output
+            for kind, path in (('devfs', '/dev'), ('proc', '/proc'), ('ramfs', '/tmp')):
+                assert f'fsboot: {kind} mounted at {path}, kernel backend'.encode() in guest.output
         finally:
             guest.close()
         assert hashlib.sha256(disk.read_bytes()).digest() == before, 'root plugin touched the unused boot disk'

@@ -2,14 +2,24 @@
 #include <cstdlib>
 #include <cstring>
 #include <thread>
-#include "kernel/net/filter/decoder.h"
-#include "kernel/net/filter/engine.h"
+#include "kernel/services/network/modules/firewall/decoder.h"
+#include "kernel/services/network/modules/firewall/engine.h"
 import xv.net;
 namespace
 {
 using xv::net::filter::Engine;
 using xv::net::filter::Metadata;
 using BuiltinChain = Engine::BuiltinChain;
+struct TestEngine
+{
+  Engine engine;
+  TestEngine()
+  {
+    if (!engine.initialize([] { return std::malloc(4096); }, std::free))
+      std::abort();
+  }
+  ~TestEngine() { engine.clear(std::free); }
+};
 void check(bool okay,const char *why)
 { if (!okay) { std::fprintf(stderr,"firewall FAIL: %s\n",why); std::exit(1); } }
 firewall_request request(const char *name="INPUT")
@@ -19,7 +29,8 @@ int append(Engine &engine,const char *chain,unsigned action,const char *target="
 }
 extern "C" void run_firewall_contracts()
 {
-  Engine engine;
+  TestEngine engine_storage;
+  auto &engine = engine_storage.engine;
   Metadata p{0x0a000202,0x0a00020f,17,9000,2000,2,0,33,true};
   check(engine.accept(BuiltinChain::Input,p),"initial accept policy");
   auto r=request(); r.version=2; check(engine.execute(FW_FLUSH,r)==-22,"version validation");
@@ -68,7 +79,8 @@ extern "C" void run_firewall_contracts()
   for (unsigned i=0;i<32;++i) check(!xv::net::filter::decode(raw,i,2,0,decoded),"truncated decoder input");
 
   // Selecting an OUTPUT entry must not reuse INPUT's policy or counters.
-  Engine directions;
+  TestEngine directions_storage;
+  auto &directions = directions_storage.engine;
   r=request(); r.policy=FW_DROP;
   check(!directions.execute(FW_POLICY,r),"set input-only drop policy");
   check(!directions.accept(BuiltinChain::Input,p) && directions.accept(BuiltinChain::Output,p),"independent builtin entry points");
@@ -93,7 +105,8 @@ extern "C" void run_firewall_contracts()
   check(xv::net::filter::decode(tcp,sizeof(tcp),2,0,decoded) && !decoded.has_ports &&
         decoded.source_port==0 && decoded.destination_port==0,"nontransport metadata clears previous ports");
 
-  Engine expensive;
+  TestEngine expensive_storage;
+  auto &expensive = expensive_storage.engine;
   r=request("A"); check(!expensive.execute(FW_NEW_CHAIN,r),"budget chain A");
   r=request("B"); check(!expensive.execute(FW_NEW_CHAIN,r),"budget chain B");
   for (unsigned i=0;i<FW_MAX_RULES;++i)

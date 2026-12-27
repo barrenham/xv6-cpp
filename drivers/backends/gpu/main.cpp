@@ -1,6 +1,6 @@
 module;
 #include "drivers/sdk/host.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 module xv.drivers;
 import :gpu;
 

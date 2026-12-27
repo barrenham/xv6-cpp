@@ -1,7 +1,7 @@
 module;
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/core/support/placement_new.hpp"
 module xv.userfs.shared;
 
 namespace userfs

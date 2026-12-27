@@ -1,14 +1,13 @@
 module;
 
-#include "kernel/support/types.h"
-#include "kernel/arch/riscv/register_constants.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/arch/riscv/register_constants.h"
 
 module xv.boot;
 
 import xv.arch;
 
 import :state;
-import xv.trap;
 
 namespace xv::boot
 {
@@ -21,7 +20,9 @@ void initialize_timer()
   // Permit supervisor-mode timer programming through the Sstc extension.
   xv::arch::w_menvcfg(xv::arch::r_menvcfg() | MENVCFG_STCE);
   xv::arch::w_mcounteren(xv::arch::r_mcounteren() | 2);
-  xv::arch::w_stimecmp(xv::arch::r_time() + xv::trap::TimerInterval);
+  // Expose the same read-only time counter as clockticks to user code.
+  asm volatile("csrsi scounteren, 2");
+  xv::arch::w_stimecmp(~0UL);
 }
 } // namespace
 
@@ -67,7 +68,7 @@ unsigned long device_tree()
   // enable hardware updates of page table A and D bits
   xv::arch::w_menvcfg(xv::arch::r_menvcfg() | MENVCFG_ADUE);
 
-  // ask for clock interrupts.
+  // Leave timer interrupts disarmed until the supervisor timer service is ready.
   initialize_timer();
 
   // keep each CPU's hartid in its tp register, for cpu_id().

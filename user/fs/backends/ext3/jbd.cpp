@@ -1,4 +1,5 @@
 #include "jbd.h"
+#include "kernel/core/support/placement_new.hpp"
 
 namespace xv::ext3
 {
@@ -172,6 +173,16 @@ Jbd::mount() {
       reset();
       return fail(Error::NoMemory);
     }
+  }
+  if (auto *page = io_.allocate_page())
+    dirty_ = new (page) DirtyTable{};
+  if (dirty_)
+    if (auto *page = io_.allocate_page())
+      undo_ = new (page) UndoTable{};
+  if (!dirty_ || !undo_)
+  {
+    reset();
+    return fail(Error::NoMemory);
   }
   copy(uuid_, data + 48, 16);
   mounted_ = true;
@@ -381,14 +392,14 @@ Jbd::edit(u32 block) {
   }
   for (unsigned i = 0; i < count_; ++i)
   {
-    if (dirty_[i].block == block)
+    if (dirty_->entries[i].block == block)
     {
       if (saving_ && i < saved_count_)
       {
         bool saved = false;
         for (unsigned k = 0; k < undo_count_; ++k)
         {
-          if (undo_[k].index == i)
+          if (undo_->entries[k].index == i)
           {
             saved = true;
           }
@@ -401,12 +412,12 @@ Jbd::edit(u32 block) {
             fail(Error::NoMemory);
             return nullptr;
           }
-          copy(replacement, dirty_[i].bytes, io_.block_size());
-          undo_[undo_count_++] = {i, dirty_[i].bytes};
-          dirty_[i].bytes = replacement;
+          copy(replacement, dirty_->entries[i].bytes, io_.block_size());
+          undo_->entries[undo_count_++] = {i, dirty_->entries[i].bytes};
+          dirty_->entries[i].bytes = replacement;
         }
       }
-      return dirty_[i].bytes;
+      return dirty_->entries[i].bytes;
     }
   }
   if (count_ >= capacity())
@@ -426,7 +437,7 @@ Jbd::edit(u32 block) {
     fail(Error::Io);
     return nullptr;
   }
-  dirty_[count_++] = {block, data};
+  dirty_->entries[count_++] = {block, data};
   return data;
 }
 
@@ -434,9 +445,9 @@ u8 *
 Jbd::staged(u32 block) {
   for (unsigned i = 0; i < count_; ++i)
   {
-    if (dirty_[i].block == block)
+    if (dirty_->entries[i].block == block)
     {
-      return dirty_[i].bytes;
+      return dirty_->entries[i].bytes;
     }
   }
   return nullptr;
@@ -446,9 +457,9 @@ bool
 Jbd::read(u32 block, void *destination) {
   for (unsigned i = 0; i < count_; ++i)
   {
-    if (dirty_[i].block == block)
+    if (dirty_->entries[i].block == block)
     {
-      copy(destination, dirty_[i].bytes, io_.block_size());
+      copy(destination, dirty_->entries[i].bytes, io_.block_size());
       return true;
     }
   }
@@ -472,7 +483,7 @@ void
 Jbd::accept() {
   for (unsigned i = 0; i < undo_count_; ++i)
   {
-    io_.free_page(undo_[i].previous);
+    io_.free_page(undo_->entries[i].previous);
   }
   undo_count_ = 0;
   saving_ = false;
@@ -486,13 +497,13 @@ Jbd::rollback() {
   }
   for (unsigned i = 0; i < undo_count_; ++i)
   {
-    auto &entry = dirty_[undo_[i].index];
+    auto &entry = dirty_->entries[undo_->entries[i].index];
     io_.free_page(entry.bytes);
-    entry.bytes = undo_[i].previous;
+    entry.bytes = undo_->entries[i].previous;
   }
   while (count_ > saved_count_)
   {
-    io_.free_page(dirty_[--count_].bytes);
+    io_.free_page(dirty_->entries[--count_].bytes);
   }
   undo_count_ = 0;
   saving_ = false;
@@ -503,7 +514,7 @@ Jbd::reset() {
   rollback();
   while (count_)
   {
-    io_.free_page(dirty_[--count_].bytes);
+    io_.free_page(dirty_->entries[--count_].bytes);
   }
   for (auto &page : commit_pages_)
   {
@@ -512,6 +523,18 @@ Jbd::reset() {
       io_.free_page(page);
     }
     page = nullptr;
+  }
+  if (dirty_)
+  {
+    dirty_->~DirtyTable();
+    io_.free_page(dirty_);
+    dirty_ = nullptr;
+  }
+  if (undo_)
+  {
+    undo_->~UndoTable();
+    io_.free_page(undo_);
+    undo_ = nullptr;
   }
   mounted_ = false;
   first_ = length_ = start_ = sequence_ = 0;
@@ -549,7 +572,7 @@ Jbd::commit() {
       {
         break;
       }
-      auto &entry = dirty_[done];
+      auto &entry = dirty_->entries[done];
       u32 flags = done == first ? 0 : SameUuid;
       if (be32(entry.bytes) == JournalMagic)
       {
@@ -581,7 +604,7 @@ Jbd::commit() {
     cursor = next(cursor);
     for (unsigned i = first; i < done; ++i)
     {
-      copy(bytes, dirty_[i].bytes, io_.block_size());
+      copy(bytes, dirty_->entries[i].bytes, io_.block_size());
       if (be32(bytes) == JournalMagic)
       {
         put_be32(bytes, 0);
@@ -604,7 +627,7 @@ Jbd::commit() {
   }
   for (unsigned i = 0; i < count_; ++i)
   {
-    if (!io_.write_home(dirty_[i].block, dirty_[i].bytes))
+    if (!io_.write_home(dirty_->entries[i].block, dirty_->entries[i].bytes))
     {
       return fail(Error::Io);
     }
@@ -617,7 +640,7 @@ Jbd::commit() {
   start_ = 0;
   while (count_)
   {
-    io_.free_page(dirty_[--count_].bytes);
+    io_.free_page(dirty_->entries[--count_].bytes);
   }
   return true;
 }

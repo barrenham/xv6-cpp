@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 // Project ABI, version 1. Pixels are little-endian B,G,R,X (0x00RRGGBB).
 inline constexpr unsigned XV_FB_GET_INFO=0x58460001U;
 inline constexpr unsigned XV_FB_DRAW=0x58460002U;

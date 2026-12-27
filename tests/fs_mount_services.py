@@ -13,7 +13,7 @@ import time
 from console_login import login_root, PASSWORD
 
 
-def boot(args, root, data, phase):
+def boot(args, root, data, extra, phase):
     command = [args.qemu, '-machine', 'virt', '-bios', 'none',
                '-kernel', str(args.kernel), '-initrd', str(args.initrd),
                '-m', '128M', '-smp', str(args.cpus), '-nographic',
@@ -24,7 +24,9 @@ def boot(args, root, data, phase):
                '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0']
     if data:
         command += ['-drive', f'file={data},if=none,format=raw,id=x1',
-                    '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1']
+                    '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1',
+                    '-drive', f'file={extra},if=none,format=raw,id=x2',
+                    '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.3']
     process = subprocess.Popen(command, stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                env=dict(os.environ, TMPDIR=str(root.parent)))
@@ -106,18 +108,22 @@ def main():
         directory = Path(directory)
         root = directory / 'root.img'
         shutil.copyfile(args.image, root)
-        data = None
+        data = extra = ext3 = None
         if args.data_format != 'none':
             data = directory / 'data.img'
+            extra = directory / 'extra.img'
+            extra_format = 'xv6' if args.data_format == 'ext3' else 'ext3'
+            ext3 = data if args.data_format == 'ext3' else extra
             manifest = directory / 'empty.tsv'
             manifest.write_text('')
-            subprocess.run([args.mkfs, str(data), '--manifest', str(manifest),
-                            '--filesystem', args.data_format], check=True)
+            for disk, fs_type in ((data, args.data_format), (extra, extra_format)):
+                subprocess.run([args.mkfs, str(disk), '--manifest', str(manifest),
+                                '--filesystem', fs_type], check=True)
         for phase in (('first', 'second') if data else ('first',)):
-            boot(args, root, data, phase)
-        if args.data_format == 'ext3':
+            boot(args, root, data, extra, phase)
+        if ext3:
             checker = shutil.which('e2fsck') or '/usr/sbin/e2fsck'
-            subprocess.run([checker, '-fn', str(data)], check=True)
+            subprocess.run([checker, '-fn', str(ext3)], check=True)
     print(f'userspace mount manager ({args.data_format}, {args.cpus} CPUs): passed')
 
 

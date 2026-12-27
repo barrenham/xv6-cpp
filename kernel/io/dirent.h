@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 // RV64 Linux dirent64 record layout; records are padded to an 8-byte boundary.
 struct linux_dirent64
 {

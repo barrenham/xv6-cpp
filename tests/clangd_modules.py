@@ -19,7 +19,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--clangd', required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-source = root / 'kernel/process/lifecycle/process_manager.cpp'
+source = root / 'kernel/services/process/modules/manager/internal/process_manager.cpp'
 uri = source.as_uri()
 original = source.read_text()
 messages = queue.Queue()
@@ -170,16 +170,16 @@ void xv_clangd_module_probe()
          ['init', 'acquire', 'release', 'holding', 'kind', 'name']),
         (7, 'AddressSpace', 'address_space.cppm',
          ['size', 'copy_in', 'copy_out', 'copy_string', 'resize', 'handle_fault']),
-        (8, 'DescriptorTable', 'process_resources.cppm',
+        (8, 'DescriptorTable', 'table.cppm',
          ['get', 'install', 'take', 'close', 'duplicate', 'close_all']),
-        (9, 'WorkingDirectory', 'process_resources.cppm',
+        (9, 'WorkingDirectory', 'table.cppm',
          ['get', 'duplicate', 'replace', 'clear']),
         (10, 'Inode', 'inode.cppm', ['kind', 'device_major', 'device', 'number', 'size_bytes']),
         (11, 'Buffer', 'block_cache.cppm', ['bytes', 'block_number', 'device']),
     ]:
         namespace = ('sync' if type_name == 'SpinLock' else
-                     'fs' if type_name in ['Inode', 'Buffer'] else
-                     'process' if type_name in ['AddressSpace', 'DescriptorTable', 'WorkingDirectory']
+                     'fs' if type_name in ['Inode', 'Buffer', 'DescriptorTable', 'WorkingDirectory'] else
+                     'process' if type_name in ['AddressSpace']
                      else 'memory')
         value_probe = original + (
             '\nvoid xv_clangd_value_probe()\n{\n'
@@ -224,31 +224,23 @@ void xv_clangd_module_probe()
          ['transfer', 'handle_interrupt', 'initialize', 'irq']),
         (4, 'InterruptController', 'interrupt_controller', 'interrupt_controller.cppm',
          ['initialize_hart', 'enable', 'claim', 'complete', 'set_priority']),
-        (5, 'Process', 'current', 'process.cppm',
-         ['id', 'registers', 'memory', 'files', 'directory', 'is_killed']),
-        (6, 'Scheduler', 'scheduler', 'scheduler.cppm', ['name', 'run', 'yield', 'suspend']),
-        (7, 'ExecutableLoader', 'executable_loader', 'executable_loader.cppm', ['name', 'load']),
         (8, 'BlockCache', 'cache', 'block_cache.cppm', ['read', 'write', 'pin', 'unpin', 'release']),
         (10, 'FileSystem', 'filesystem', 'filesystem.cppm', ['lookup_entry', 'create_at', 'link_at', 'unlink_at', 'read', 'write']),
         (11, 'OpenFileTable', 'files', 'open_file.cppm', ['allocate', 'retain', 'release', 'read', 'write', 'stat', 'ioctl']),
         (12, 'DeviceRegistry', 'devices', 'open_file.cppm', ['attach', 'get']),
         (13, 'TrapController', 'controller', 'trap_controller.cppm',
          ['initialize_hart', 'handle_user', 'handle_kernel', 'prepare_return', 'return_to_user']),
-        (14, 'TickClock', 'clock', 'tick_clock.cppm', ['initialize', 'interrupt', 'uptime', 'pause']),
         (15, 'KernelPageTable', 'kernel_page_table', 'kernel_page_table.cppm',
          ['initialize', 'activate_hart', 'root']),
         (16, 'VirtualFileSystem', 'filesystem', 'vfs.cppm', ['lookup', 'create', 'link', 'unlink', 'mount_service']),
     ]:
         namespace = ('memory' if type_name == 'KernelPageTable' else
-                     'trap' if type_name in ['TrapController', 'TickClock'] else
-                     'process' if type_name in ['Process', 'Scheduler', 'ExecutableLoader'] else
+                     'trap' if type_name in ['TrapController'] else
                      'fs' if type_name in ['BlockCache', 'FileSystem', 'VirtualFileSystem', 'OpenFileTable', 'DeviceRegistry']
                      else 'drivers')
         initializer = f'xv::{namespace}::{service}()'
         if type_name == 'FileSystem':
             initializer = 'xv::fs::filesystem().root()->owner()'
-        if type_name == 'Process':
-            initializer = '*' + initializer
         probe = driver_text + (
             '\nvoid xv_clangd_driver_probe()\n{\n'
             f'  xv::{namespace}::{type_name} &device = {initializer};\n'
@@ -278,31 +270,37 @@ void xv_clangd_module_probe()
     notify('textDocument/didClose', {'textDocument': {'uri': uri}})
     uri = memory_uri
     opened = []
-    for relative in ['kernel/net/dhcp/message.cppm', 'kernel/net/dhcp/message.cpp',
-                     'kernel/net/dhcp/lease.cppm', 'kernel/net/dhcp/lease.cpp',
-                     'kernel/net/dhcp/client.cppm', 'kernel/net/dhcp/client.cpp',
+    private_process_types = {
+        'kernel/services/process/modules/manager/internal/assembly.cpp':
+            ('Process &process', '/modules/lifecycle/internal/descriptor.cppm'),
+        'kernel/services/process/modules/exec/internal/elf_loader.cpp':
+            ('ExecutableLoader &', '/modules/exec/internal/api.cppm'),
+    }
+    for relative in ['kernel/services/network/modules/dhcp/message.cppm', 'kernel/services/network/modules/dhcp/message.cpp',
+                     'kernel/services/network/modules/dhcp/lease.cppm', 'kernel/services/network/modules/dhcp/lease.cpp',
+                     'kernel/services/network/modules/dhcp/client.cppm', 'kernel/services/network/modules/dhcp/client.cpp',
                      'tests/dhcp_contract.cpp', 'user/tests/dhcptest.cpp',
-                     'kernel/net/link/port.cppm', 'kernel/net/bridge/bridge.cppm',
-                     'kernel/net/bridge/bridge.cpp', 'kernel/net/bridge/manager.cpp',
+                     'kernel/services/network/modules/ethernet/port.cppm', 'kernel/services/network/modules/bridge/bridge.cppm',
+                     'kernel/services/network/modules/bridge/bridge.cpp', 'kernel/services/network/modules/bridge/manager.cpp',
                      'tests/bridge_contract.cpp', 'user/tests/bridgetest.cpp',
-                     'kernel/net/interface/configuration.cppm', 'kernel/net/interface/configuration.cpp',
-                     'kernel/net/core/control.cppm', 'kernel/net/core/control.cpp', 'kernel/net/control.h',
-                     'kernel/syscall/sysnetctl.cpp', 'tests/network_control.cpp',
+                     'kernel/services/network/modules/interfaces/configuration.cppm', 'kernel/services/network/modules/interfaces/configuration.cpp',
+                     'kernel/services/network/modules/management/control.cppm', 'kernel/services/network/modules/management/control.cpp', 'kernel/services/network/boundary/abi/netctl.h',
+                     'kernel/lower/syscalls/modules/handlers/sysnetctl.cpp', 'tests/network_control.cpp',
                      'user/apps/network/netctl/netctl.cpp', 'user/tests/netctltest.cpp',
-                     'kernel/net/interface/interface.cppm', 'kernel/net/interface/interface.cpp',
-                     'kernel/net/interface/loopback.cppm', 'kernel/net/interface/loopback.cpp',
-                     'kernel/net/interface/ethernet_interface.cppm', 'kernel/net/interface/ethernet_interface.cpp',
-                     'kernel/net/interface/tunnel.cppm', 'kernel/net/interface/tunnel.cpp',
-                     'kernel/net/ip/routing.cppm', 'kernel/net/ip/routing.cpp',
-                     'kernel/net/core/packet.cpp', 'tests/network_interfaces.cpp', 'user/tests/multinet.cpp',
+                     'kernel/services/network/modules/interfaces/interface.cppm', 'kernel/services/network/modules/interfaces/interface.cpp',
+                     'kernel/services/network/modules/interfaces/loopback.cppm', 'kernel/services/network/modules/interfaces/loopback.cpp',
+                     'kernel/services/network/modules/interfaces/ethernet_interface.cppm', 'kernel/services/network/modules/interfaces/ethernet_interface.cpp',
+                     'kernel/services/network/modules/interfaces/tunnel.cppm', 'kernel/services/network/modules/interfaces/tunnel.cpp',
+                     'kernel/services/network/modules/routing/routing.cppm', 'kernel/services/network/modules/routing/routing.cpp',
+                     'kernel/services/network/shared/packet.cpp', 'tests/network_interfaces.cpp', 'user/tests/multinet.cpp',
                      'kernel/io/object.cppm',
-                     'kernel/fs/file/file_operations.cppm', 'kernel/fs/file/file_operations.cpp',
-                     'kernel/fs/file/open_file.cppm', 'kernel/fs/file/open_file.cpp',
-                     'kernel/net/core/packet.cppm', 'kernel/net/core/service.cpp',
-                     'kernel/net/link/ethernet.cpp', 'kernel/net/link/arp.cpp',
-                     'kernel/net/ip/ipv4.cppm', 'kernel/net/ip/ipv4.cpp', 'kernel/net/ip/icmp.cpp',
-                     'kernel/net/transport/udp.cpp', 'kernel/net/transport/tcp.cppm',
-                     'kernel/net/transport/tcp_protocol.cpp',
+                     'kernel/services/filesystem/modules/file/file_operations.cppm', 'kernel/services/filesystem/modules/file/file_operations.cpp',
+                     'kernel/services/filesystem/modules/file/open_file.cppm', 'kernel/services/filesystem/modules/file/open_file.cpp',
+                     'kernel/services/network/shared/packet.cppm', 'kernel/services/network/internal/stack.cpp',
+                     'kernel/services/network/modules/ethernet/ethernet.cpp', 'kernel/services/network/modules/arp/arp.cpp',
+                     'kernel/services/network/modules/ipv4/ipv4.cppm', 'kernel/services/network/modules/ipv4/ipv4.cpp', 'kernel/services/network/modules/icmp/icmp.cpp',
+                     'kernel/services/network/modules/transport/udp.cpp', 'kernel/services/network/modules/transport/tcp.cppm',
+                     'kernel/services/network/modules/transport/tcp_protocol.cpp',
                      'user/runtime/dns/codec.h', 'user/runtime/dns/codec.cpp',
                      'user/runtime/dns/dns.h', 'user/runtime/dns/resolver.cpp',
                      'user/apps/network/nslookup/nslookup.cpp', 'user/tests/dnstest.cpp',
@@ -311,143 +309,159 @@ void xv_clangd_module_probe()
                      'user/runtime/http/codec.cpp', 'user/runtime/http/client.cpp',
                      'user/apps/network/curl/curl.cpp', 'user/tests/httptest.cpp',
                      'tests/http_contract.cpp',
-                     'kernel/net/transport/retransmission_timer.cppm',
-                     'kernel/net/transport/stream_buffer.cppm', 'kernel/net/transport/congestion.cppm',
-                     'kernel/net/socket/tcp_sender.cpp', 'kernel/net/socket/tcp_receiver.cpp',
+                     'kernel/services/network/modules/transport/retransmission_timer.cppm',
+                     'kernel/services/network/modules/transport/stream_buffer.cppm', 'kernel/services/network/modules/transport/congestion.cppm',
+                     'kernel/services/network/modules/socket/tcp_sender.cpp', 'kernel/services/network/modules/socket/tcp_receiver.cpp',
                      'tests/tcp_contract.cpp', 'tests/tcp_buffers.cpp', 'user/tests/tcpduplex.cpp',
-                     'kernel/net/socket/socket.cppm', 'kernel/net/socket/registry.cpp',
-                     'kernel/net/socket/tcp_socket.cppm', 'kernel/net/socket/tcp_socket.cpp',
-                     'kernel/net/socket/udp_socket.cpp', 'kernel/net/socket/inet_socket.cpp',
-                     'kernel/syscall/syssocket.cpp', 'user/tests/sockettest.cpp',
-                     'kernel/drivers/net/ethernet.cppm',
+                     'kernel/services/network/modules/socket/socket.cppm', 'kernel/services/network/modules/socket/registry.cpp',
+                     'kernel/services/network/modules/socket/tcp_socket.cppm', 'kernel/services/network/modules/socket/tcp_socket.cpp',
+                     'kernel/services/network/modules/socket/udp_socket.cpp', 'kernel/services/network/modules/socket/inet_socket.cpp',
+                     'kernel/lower/syscalls/modules/handlers/syssocket.cpp', 'user/tests/sockettest.cpp',
+                     'kernel/lower/drivers/modules/net/ethernet.cppm',
                      'drivers/backends/e1000/device.cppm',
                      'drivers/backends/e1000/device.cpp',
-                     'kernel/net/net.cppm',
-                     'kernel/net/platform/kernel_platform.cpp',
+                     'kernel/services/network/boundary/net.cppm',
+                     'kernel/services/network/boundary/kernel_routes.cpp',
+                     'kernel/services/network/internal/routes.cppm',
+                     'kernel/services/network/internal/platform/kernel_platform.cpp',
                      'user/tests/nettest.cpp',
                      'tests/network_contract.cpp', 'tests/network_test_device.cpp',
                      'tests/network_test_platform.cpp',
                      'tests/allocator_contract.cpp', 'tests/allocator_test_platform.cpp',
-                     'kernel/memory/address/physical_address.cppm', 'kernel/memory/allocator/allocator_service.cpp',
+                     'kernel/core/memory/address/physical_address.cppm', 'kernel/core/memory/allocator/allocator_service.cpp',
                      'tests/sync_contract.cpp', 'tests/sync_test_platform.cpp',
-                     'kernel/sync/lock.cppm', 'kernel/sync/spin/spinlock.cppm',
-                     'kernel/sync/sleep/sleeplock.cpp', 'kernel/fs/pipe/pipe.cpp',
+                     'kernel/core/sync/lock.cppm', 'kernel/core/sync/spin/spinlock.cppm',
+                     'kernel/core/sync/sleep/sleeplock.cpp', 'kernel/services/filesystem/modules/pipe/pipe.cpp',
                      'tests/driver_test_platform.cpp', 'tests/driver_contract.cpp',
                      'drivers/backends/serial/device.cppm',
-                     'kernel/drivers/tty/core/terminal_output.cppm',
-                     'kernel/drivers/tty/pty/pty.cppm',
-                     'kernel/drivers/tty/pty/pty.cpp',
+                     'kernel/lower/drivers/modules/tty/core/terminal_output.cppm',
+                     'kernel/lower/drivers/modules/tty/pty/pty.cppm',
+                     'kernel/lower/drivers/modules/tty/pty/pty.cpp',
                      'user/apps/terminal/pty/pty.cpp',
                      'user/tests/ptytest.cpp',
                      'user/tests/poll_checks.cpp',
                      'user/tests/nonblock_checks.cpp',
-                     'kernel/syscall/syspoll.cpp',
-                     'kernel/sync/poll_table.cppm',
-                     'kernel/process/wait/poll_entry.cppm',
-                     'kernel/process/wait/poll_wait.cppm',
-                     'kernel/process/wait/poll_wait.cpp',
-                     'kernel/drivers/tty/core/tty.cpp',
-                     'kernel/drivers/tty/core/tty.cppm',
-                     'kernel/drivers/tty/ldisc/line_discipline.cppm',
-                     'kernel/drivers/tty/ldisc/n_tty.cppm',
-                     'kernel/drivers/tty/ldisc/n_tty.cpp',
+                     'kernel/lower/syscalls/modules/handlers/syspoll.cpp',
+                     'kernel/core/sync/poll_table.cppm',
+                     'kernel/services/process/boundary/poll_entry.cppm',
+                     'kernel/services/process/boundary/poll_wait.cppm',
+                     'kernel/services/process/modules/manager/wait/poll_wait.cpp',
+                     'kernel/lower/drivers/modules/tty/core/tty.cpp',
+                     'kernel/lower/drivers/modules/tty/core/tty.cppm',
+                     'kernel/lower/drivers/modules/tty/ldisc/line_discipline.cppm',
+                     'kernel/lower/drivers/modules/tty/ldisc/n_tty.cppm',
+                     'kernel/lower/drivers/modules/tty/ldisc/n_tty.cpp',
                      'user/runtime/termios.cpp',
                      'user/tests/ttytest.cpp',
                      'user/apps/terminal/stty/stty.cpp',
                      'examples/kernel-driver/virtio_block.cpp',
-                     'kernel/drivers/board/qemu_virt.cpp',
+                     'kernel/lower/drivers/modules/board/qemu_virt.cpp',
                      'tests/process_contract.cpp',
-                     'kernel/process/process.cppm',
-                     'kernel/process/groups/process_membership.cppm',
-                     'kernel/process/groups/process_groups.cppm',
-                     'kernel/process/groups/process_groups.cpp',
-                     'kernel/process/signals/pending_signals.cppm',
-                     'kernel/process/signals/process_signals.cpp',
-                     'kernel/process/signals/user_signals.cpp',
+                     'kernel/services/process/boundary/api.cppm',
+                     'kernel/services/process/modules/address_space/internal/api.cppm',
+                     'kernel/services/process/modules/arch/internal/api.cppm',
+                     'kernel/services/process/modules/credentials/internal/api.cppm',
+                     'kernel/services/process/modules/exec/internal/api.cppm',
+                     'kernel/services/process/modules/lifecycle/internal/api.cppm',
+                     'kernel/services/process/modules/lifecycle/internal/threads.cpp',
+                     'kernel/services/process/modules/manager/internal/api.cppm',
+                     'kernel/services/process/modules/manager/internal/assembly.cpp',
+                     'kernel/services/process/modules/manager/families/process_families_manager.cppm',
+                     'kernel/services/process/modules/manager/threads/thread_operations.cpp',
+                     'kernel/services/process/modules/manager/groups/process_membership.cppm',
+                     'kernel/services/process/modules/manager/groups/process_groups.cppm',
+                     'kernel/services/process/modules/manager/groups/process_groups.cpp',
+                     'kernel/services/process/modules/signals/internal/api.cppm',
+                     'kernel/services/process/modules/signals/internal/process_signals.cpp',
+                     'kernel/services/process/modules/signals/internal/user_signals.cpp',
                      'user/runtime/signals.cpp',
                      'user/tests/signal_handlers.cpp',
                      'user/tests/child_signals.cpp',
-                     'kernel/process/signals/signal_delivery.cpp',
+                     'kernel/services/process/modules/manager/signals/signal_delivery.cpp',
                      'tests/signal_checks.cpp',
                      'user/tests/signaltest.cpp',
-                     'kernel/process/groups/group_operations.cpp',
-                     'kernel/process/groups/terminal_control.cpp',
+                     'kernel/services/process/modules/manager/groups/group_operations.cpp',
+                     'kernel/services/process/modules/manager/groups/terminal_control.cpp',
                      'user/tests/fgtest.cpp',
                      'user/tests/jobtest.cpp',
-                     'kernel/process/wait/wait_child.cpp',
+                     'kernel/services/process/modules/manager/families/wait_child.cpp',
                      'user/apps/shell/sh/sh.cpp',
-                     'kernel/process/groups/kernel_platform.cpp',
+                     'kernel/services/process/modules/manager/groups/kernel_platform.cpp',
                      'tests/process_groups_checks.cpp',
                      'tests/process_groups_contract.cpp',
                      'user/tests/grouptest.cpp',
-                     'kernel/process/resources/process_resources.cpp',
-                     'kernel/process/memory/address_space.cpp',
-                     'kernel/process/scheduler/runtime/scheduler_runtime.cpp',
-                     'kernel/process/scheduler/runtime/scheduler_runtime.cppm',
-                     'kernel/process/scheduler/policies/cfs.cppm',
-                     'kernel/process/scheduler/policies/round_robin.cppm',
-                     'kernel/process/scheduler/policies/mlfq.cppm',
-                     'kernel/process/scheduler/runtime/scheduler_context.cppm',
-                     'kernel/process/scheduler/runtime/scheduler_context.cpp',
-                     'kernel/process/arch/cpu.cppm', 'kernel/process/arch/cpu.cpp',
-                     'kernel/process/lifecycle/first_return.cpp',
-                     'kernel/process/wait/sleep.cpp',
-                     'kernel/process/lifecycle/process_manager.cppm',
-                     'kernel/process/storage/process_store.cppm',
-                     'kernel/process/storage/paged_process_store.cpp',
-                     'kernel/process/scheduler/queues/fifo_ready_queue.cpp',
-                     'kernel/process/storage/process_store.cpp',
-                     'kernel/process/scheduler/queues/ready_queue.cpp',
-                     'kernel/process/wait/wait_channels.cpp',
-                     'kernel/process/arch/cpu_affinity.cpp',
+                     'kernel/services/filesystem/modules/descriptors/table.cpp',
+                     'kernel/services/memory/modules/address_space/address_space.cpp',
+                     'kernel/services/scheduler/internal/runtime/scheduler_runtime.cpp',
+                     'kernel/services/scheduler/internal/runtime/scheduler_runtime.cppm',
+                     'kernel/services/scheduler/modules/policies/cfs.cppm',
+                     'kernel/services/scheduler/modules/policies/round_robin.cppm',
+                     'kernel/services/scheduler/modules/policies/mlfq.cppm',
+                     'kernel/services/scheduler/boundary/runtime.cppm',
+                     'kernel/services/scheduler/internal/assembly.cpp',
+                     'kernel/services/scheduler/internal/task.cpp',
+                     'kernel/services/process/modules/arch/internal/execution.cpp',
+                     'kernel/services/process/modules/arch/internal/cpu.cppm', 'kernel/services/process/modules/arch/internal/cpu.cpp',
+                     'kernel/services/process/modules/arch/internal/first_return.cpp',
+                     'kernel/services/process/modules/manager/wait/sleep.cpp',
+                     'kernel/services/process/modules/manager/internal/process_manager.cppm',
+                     'kernel/services/process/modules/manager/storage/process_store.cppm',
+                     'kernel/services/process/modules/manager/storage/paged_process_store.cpp',
+                     'kernel/services/scheduler/modules/queues/fifo_ready_queue.cpp',
+                     'kernel/services/process/modules/manager/storage/process_store.cpp',
+                     'kernel/services/process/modules/manager/wait/wait_channels.cpp',
+                     'kernel/services/process/modules/arch/internal/cpu_affinity.cpp',
                      'tests/process_storage_checks.cpp',
                      'tests/process_storage_test_platform.cpp',
                      'tests/process_storage_contract.cpp',
-                     'kernel/process/storage/kernel_platform.cpp',
-                     'kernel/process/exec/elf_loader.cpp',
+                     'kernel/services/process/modules/manager/storage/kernel_platform.cpp',
+                     'kernel/services/process/modules/exec/internal/elf_loader.cpp',
                      'tests/fs_contract.cpp', 'tests/fs_test_platform.cpp',
-                     'kernel/fs/vfs/vfs.cppm', 'kernel/fs/vfs/vfs.cpp',
+                     'kernel/services/filesystem/modules/vfs/vfs.cppm', 'kernel/services/filesystem/modules/vfs/vfs.cpp',
                                           'user/tests/devfstest.cpp',
                      'user/tests/namedptytest.cpp', 'user/tests/procfstest.cpp',
                      'user/apps/system/ps/ps.cpp', 'user/apps/system/free/free.cpp',
                      'user/runtime/pty.cpp', 'tests/fs_driver_platform.cpp',
-                                                               'kernel/fs/buffer/page_buffer.cppm', 'kernel/fs/buffer/page_buffer.cpp',
+                                                               'kernel/services/filesystem/modules/buffer/page_buffer.cppm', 'kernel/services/filesystem/modules/buffer/page_buffer.cpp',
                      'user/tests/ramfstest.cpp',
-                     'kernel/fs/permissions.cpp', 'kernel/process/credentials/credentials.cppm',
+                     'kernel/services/filesystem/modules/vfs/permissions.cpp', 'kernel/services/process/modules/credentials/internal/api.cppm',
                      'user/runtime/environment.cpp', 'user/runtime/accounts.cpp',
                      'user/apps/shell/sh/environment.cpp', 'user/apps/coreutils/env/env.cpp',
                      'user/apps/accounts/id/id.cpp', 'user/apps/accounts/useradd/useradd.cpp', 'user/apps/accounts/su/su.cpp',
                      'user/apps/filesystem/chmod/chmod.cpp', 'user/apps/filesystem/chown/chown.cpp',
                      'user/tests/envtest.cpp', 'user/tests/permissiontest.cpp',
-                     'kernel/fs/fs.cppm', 'kernel/fs/cache/lru_block_cache.cpp',
-                     'kernel/syscall/syscall.cppm',
-                     'kernel/syscall/arguments.cppm', 'kernel/syscall/handlers.cppm',
-                     'kernel/syscall/syscall.cpp', 'kernel/syscall/arguments.cpp',
-                     'kernel/syscall/sysfile.cpp', 'kernel/syscall/sysproc.cpp',
-                     'kernel/syscall/sysvm.cpp',
+                     'kernel/services/filesystem/boundary/fs.cppm', 'kernel/services/filesystem/modules/cache/lru_block_cache.cpp',
+                     'kernel/lower/syscalls/boundary/syscall.cppm',
+                     'kernel/lower/syscalls/internal/arguments.cppm', 'kernel/lower/syscalls/internal/registry.cppm',
+                     'kernel/lower/syscalls/boundary/syscall.cpp', 'kernel/lower/syscalls/internal/arguments.cpp',
+                     'kernel/lower/syscalls/modules/handlers/sysfile.cpp', 'kernel/lower/syscalls/modules/handlers/sysproc.cpp',
+                     'kernel/lower/syscalls/modules/handlers/sysvm.cpp',
                      'tests/trap_contract.cpp', 'tests/trap_test_platform.cpp',
-                     'kernel/trap/trap.cppm', 'kernel/trap/event/trap_event.cppm',
-                     'kernel/trap/controller/trap_controller.cpp',
-                     'kernel/trap/handlers/system_call.cpp',
-                     'kernel/trap/clock/tick_clock.cpp',
-                     'kernel/memory/paging/kernel_page_table.cppm',
-                     'kernel/memory/paging/kernel_page_table.cpp',
-                     'kernel/support/print.cppm', 'kernel/support/printk.cpp',
-                     'kernel/support/runtime.cppm', 'kernel/support/string.cpp',
-                     'kernel/support/compiler_memory.cpp',
-                     'kernel/arch/arch.cppm', 'kernel/sync/interrupts.cppm',
-                     'kernel/sync/platform/kernel_bridge.cpp',
-                     'kernel/sync/platform/kernel_platform.cpp',
-                     'kernel/memory/paging/user_paging.cppm',
-                     'kernel/process/resources/resource_platform.cppm',
-                     'kernel/process/resources/kernel_platform.cpp',
+                     'kernel/lower/traps/boundary/trap.cppm', 'kernel/lower/traps/modules/event/trap_event.cppm',
+                     'kernel/lower/traps/modules/controller/trap_controller.cpp',
+                     'kernel/lower/traps/modules/handlers/system_call.cpp',
+                     'kernel/services/timer/modules/clock/tick_clock.cpp',
+                     'kernel/core/memory/paging/kernel_page_table.cppm',
+                     'kernel/core/memory/paging/kernel_page_table.cpp',
+                     'kernel/core/support/print.cppm', 'kernel/core/support/printk.cpp',
+                     'kernel/core/support/runtime.cppm', 'kernel/core/support/string.cpp',
+                     'kernel/core/support/compiler_memory.cpp',
+                     'kernel/core/arch/arch.cppm', 'kernel/core/sync/interrupts.cppm',
+                     'kernel/core/sync/platform/kernel_bridge.cpp',
+                     'kernel/core/sync/platform/kernel_platform.cpp',
+                     'kernel/core/memory/paging/user_paging.cppm',
+                     'kernel/services/filesystem/modules/descriptors/platform.cppm',
+                     'kernel/services/filesystem/modules/descriptors/kernel_platform.cpp',
                      'tests/process_test_platform.cpp', 'tests/runtime_contract.cpp',
                      'kernel/boot/boot.cppm', 'kernel/boot/state.cppm',
                      'kernel/boot/start.cpp', 'kernel/boot/entry.cpp',
-                     'kernel/memory/boot/kalloc.cpp',
-                     'kernel/support/stats.cpp',
-                     'kernel/trap/arch/riscv/entry.cpp',
-                     'kernel/trap/arch/riscv/kernel_platform.cpp']:
+                     'kernel/core/memory/boot/kalloc.cpp',
+                     'kernel/core/support/stats.cpp',
+                     'kernel/lower/traps/modules/arch/riscv/entry.cpp',
+                     'kernel/routing/boundary/upper/routes.cppm',
+                     'kernel/routing/modules/bridge/layer_bridge.cpp',
+                     'kernel/routing/boundary/lower/lower_messages.cppm',
+                     'kernel/lower/traps/modules/arch/riscv/kernel_platform.cpp']:
         file = root / relative
         target_uri = file.as_uri()
         notify('textDocument/didOpen', {
@@ -460,22 +474,33 @@ void xv_clangd_module_probe()
         problems = diagnostic['params'].get('diagnostics', [])
         assert not [item for item in problems if item.get('severity') == 1], (relative, problems)
         print(relative + ': prebuilt modules, no errors', flush=True)
-        if relative == 'kernel/trap/arch/riscv/kernel_platform.cpp':
+        if relative in private_process_types:
+            token, module_file = private_process_types[relative]
+            source_text = file.read_text()
+            location = {'textDocument': {'uri': target_uri},
+                        'position': position(source_text, source_text.index(token))}
+            definitions = request('textDocument/definition', location)
+            if not isinstance(definitions, list):
+                definitions = [definitions] if definitions else []
+            targets = [item.get('targetUri', item.get('uri', '')) for item in definitions]
+            assert any(target.endswith(module_file) for target in targets), targets
+        if relative == 'kernel/lower/traps/modules/arch/riscv/kernel_platform.cpp':
             target_text = file.read_text()
-            offset = target_text.index('dispatch();', target_text.index('xv::syscall::'))
+            qualifier = 'xv::lower_messages::'
+            offset = target_text.index(qualifier + 'system_call.publish()') + len(qualifier)
             location = {'textDocument': {'uri': target_uri},
                         'position': position(target_text, offset)}
             hover = request('textDocument/hover', location)
-            assert hover and 'dispatch' in json.dumps(hover), hover
+            assert hover and 'system_call' in json.dumps(hover), hover
             definitions = request('textDocument/definition', location)
-            assert definitions, 'no syscall module definition returned'
+            assert definitions, 'no lower syscall channel definition returned'
             if not isinstance(definitions, list):
                 definitions = [definitions]
             targets = [item.get('targetUri', item.get('uri', ''))
                        for item in definitions]
-            assert any(target.endswith(('/syscall.cppm', '/syscall.cpp'))
+            assert any(target.endswith('/kernel/routing/boundary/lower/lower_messages.cppm')
                        for target in targets), targets
-            print('syscall dispatch hover and module definition: passed', flush=True)
+            print('lower syscall channel hover and module definition: passed', flush=True)
 
         opened.append(target_uri)
     for target_uri in opened:

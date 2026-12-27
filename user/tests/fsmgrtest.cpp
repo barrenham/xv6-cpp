@@ -1,10 +1,10 @@
-#include "kernel/support/types.h"
-#include "kernel/support/param.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/mount.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/param.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/mount.h"
 #include "kernel/io/fs_resources.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "user/runtime/proc.h"
 #include "user/runtime/user.h"
 
@@ -106,16 +106,36 @@ void disk_instance(const char *type, const char *phase)
   constexpr char path[] = "/tmp/mgrdisk", marker[] = "/tmp/mgrdisk/keep";
   check(mkdir(path) == 0 && mount(type, path) == 0, "create optional disk service");
   const char *other = !strcmp(type, "ext3") ? "xv6" : "ext3";
-  check(mount(type, "/tmp/mgr-a") < 0 && mount(other, "/tmp/mgr-b") < 0,
+  constexpr char third[] = "/tmp/mgr-a", third_marker[] = "/tmp/mgr-a/keep";
+  constexpr char spare[] = "/tmp/mgr-b";
+  check(mountfs(type, spare, "1", nullptr) < 0 && mount(other, spare) < 0,
         "mounted disk cannot receive a second write capability");
+  check(mountfs(other, spare, "/dev/zero", nullptr) < 0 &&
+        mountfs(other, spare, "/dev/missing", nullptr) < 0,
+        "select only a registered block device");
+  check(mountfs(other, third, "/dev/vdc", nullptr) == 0, "mount third disk by registered name");
+  check(mountfs(other, spare, "vdc", nullptr) < 0, "both spellings share the disk lease");
   if (!strcmp(phase, "first"))
   {
     int fd = create(marker, "disk-persistent");
     check(fsync(fd) == 0, "flush optional disk data");
     close(fd);
+    fd = create(third_marker, "third-disk-persistent");
+    check(fsync(fd) == 0, "flush third disk data");
+    close(fd);
   }
-  else content(marker, "disk-persistent");
-  check(sync() == 0 && umount(path) == 0, "flush and retire disk instance");
+  content(marker, "disk-persistent");
+  content(third_marker, "third-disk-persistent");
+  check(sync() == 0 && umount(third) == 0 && umount(path) == 0, "flush and retire disk instances");
+  bool remounted_third = false;
+  for (unsigned retry = 0; retry < 100 && !remounted_third; ++retry)
+  {
+    remounted_third = mountfs(other, third, "vdc", nullptr) == 0;
+    if (!remounted_third) pause(1);
+  }
+  check(remounted_third, "third disk lease returns after unmount");
+  content(third_marker, "third-disk-persistent");
+  check(umount(third) == 0, "third disk remount teardown");
   check(mount(other, path) < 0, "wrong disk format rejected");
   bool mounted = false;
   for (unsigned retry = 0; retry < 100 && !mounted; ++retry)
@@ -123,7 +143,7 @@ void disk_instance(const char *type, const char *phase)
     mounted = mount(type, path) == 0;
     if (!mounted) pause(1);
   }
-  check(mounted, "disk lease returns after serving process exits");
+  check(mounted, "disk lease returns after instance teardown");
   content(marker, "disk-persistent");
   check(umount(path) == 0, "remounted disk teardown");
 }
@@ -134,9 +154,9 @@ unsigned memory_providers()
   unsigned count = 0;
   for (char *line = plugins; line && *line;)
   {
-    if (strlen(line) >= 6 && !memcmp(line, "ramfs ", 6))
+    if (strlen(line) >= 10 && !memcmp(line, "rpc-ramfs ", 10))
     {
-      char *state = strchr(line + 6, ' ');
+      char *state = strchr(line + 10, ' ');
       if (state && memcmp(state + 1, "stopped ", 8)) ++count;
     }
     char *next = strchr(line, '\n');
@@ -146,6 +166,11 @@ unsigned memory_providers()
 }
 void cancel_publication(int manager)
 {
+  constexpr char config[] = "abi=1\ntype=rpc-ramfs\nexec=/usr/lib/fsplugins/ramfs.elf\nresource=none\n";
+  int config_fd = open("/etc/fsplugins/rpc-ramfs.conf", O_CREATE | O_WRONLY | O_TRUNC);
+  check(config_fd >= 0 && write(config_fd, config, sizeof(config) - 1) == sizeof(config) - 1,
+        "install legacy RPC mount fixture");
+  close(config_fd);
   unsigned baseline = memory_providers();
   check(mkdir("/tmp/mgr-stop") == 0, "publication fault mountpoint");
   int ready[2], blocked[2], release[2];
@@ -175,7 +200,7 @@ void cancel_publication(int manager)
   if (!requester)
   {
     close(ready[0]); close(blocked[0]); close(release[1]);
-    check(mount("ramfs", "/tmp/mgr-stop/nest") < 0, "manager death wakes pending mount client");
+    check(mount("rpc-ramfs", "/tmp/mgr-stop/nest") < 0, "manager death wakes pending mount client");
     exit(0);
   }
   check(read(blocked[0], &byte, 1) == 1 && kill(manager) == 0,
@@ -192,6 +217,7 @@ void cancel_publication(int manager)
     if (!retired) pause(1);
   }
   check(retired, "unpublished service retires after manager death");
+  check(unlink("/etc/fsplugins/rpc-ramfs.conf") == 0, "remove RPC mount fixture");
 }
 }
 
@@ -204,8 +230,10 @@ extern "C" int main(int argc, char **argv)
     check(argc == 3, "manager identity");
     if (!strcmp(argv[1], "cancel")) cancel_publication(atoi(argv[2]));
     else check(kill(atoi(argv[2])) == 0 && mkdir("/tmp/mgr-stop") == 0, "stop mount manager");
-    check(mount("ramfs", "/tmp/mgr-stop") < 0,
+    check(mount("rpc-ramfs", "/tmp/mgr-stop") < 0,
           "dead manager returns mount failure");
+    check(mount("ramfs", "/tmp/mgr-stop") == 0 && umount("/tmp/mgr-stop") == 0,
+          "kernel backend mounts independently of legacy manager");
     int fd = open("/etc/passwd", O_RDONLY);
     check(fd >= 0, "existing root remains usable after manager death");
     close(fd);

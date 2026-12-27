@@ -21,6 +21,14 @@ Index:
 
 ---
 If:
+  PathMatch: kernel/services/process/.*
+Index:
+  External:
+    File: build/docs/process-functions.idx
+  Background: Build
+
+---
+If:
   PathMatch: examples/kernel-driver/.*
 CompileFlags:
   # Standalone custom commands are absent from the main compilation database.

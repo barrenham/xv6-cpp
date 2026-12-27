@@ -144,4 +144,4 @@ ctest --test-dir build/dev --output-on-failure -R '^(network_contract|dhcp_[15]c
 
 协议字段与流程参照 [RFC 2131](https://www.rfc-editor.org/rfc/rfc2131) 和 [RFC 2132](https://www.rfc-editor.org/rfc/rfc2132)，这是上述范围内的教学客户端。QEMU 接收队列延迟依据其 [E1000 实现](https://github.com/qemu/qemu/blob/v9.2.0/hw/net/e1000.c)。
 
-函数说明见 [客户端状态机](functions/kernel/net/dhcp/client.cpp.md)、[编解码](functions/kernel/net/dhcp/message.cpp.md) 和 [租约事务](functions/kernel/net/dhcp/lease.cpp.md)。
+函数说明见 [客户端状态机](../kernel/services/network/modules/dhcp/client.cpp)、[编解码](../kernel/services/network/modules/dhcp/message.cpp) 和 [租约事务](../kernel/services/network/modules/dhcp/lease.cpp)。

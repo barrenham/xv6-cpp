@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <thread>
-#include "kernel/net/control.h"
+#include "kernel/services/network/boundary/abi/netctl.h"
 import xv.net;
 import xv.drivers;
 extern "C" int net_test_pages();

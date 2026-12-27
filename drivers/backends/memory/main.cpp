@@ -1,5 +1,5 @@
 #include "kernel/io/kmodule_v2.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 
 namespace
 {

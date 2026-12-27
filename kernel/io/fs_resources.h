@@ -7,10 +7,18 @@ namespace xv::fsservice
 inline constexpr unsigned Version = 2;
 inline constexpr unsigned QueryIoctl = 0x58560002U;
 inline constexpr unsigned CloneIoctl = 0x58560003U;
-// Scalar disk index (0 = boot disk, 1 = optional data disk), returns a new fd.
+// Scalar VirtIO disk index, returns a new fd.
 inline constexpr unsigned StorageIoctl = 0x58560004U;
 inline constexpr unsigned ManagerIoctl = 0x58560005U;
+// StorageName pointer with a NUL-terminated registered block device name.
+inline constexpr unsigned NamedStorageIoctl = 0x58560008U;
+struct StorageName
+{
+  char text[32]{};
+};
 inline constexpr unsigned PayloadSize = 512;
+// Stable device identity ranges for devfs node lookup.
+inline constexpr unsigned VolumeIndexBase = 16384;
 enum class Operation : unsigned
 {
   Device = 1,
@@ -32,7 +40,8 @@ enum class Operation : unsigned
   ReadExec,
   EndExec,
   FileCache,
-  ThreadAfter
+  ThreadAfter,
+  DeviceByIndex
 };
 
 struct Device

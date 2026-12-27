@@ -1,12 +1,14 @@
 module;
+#include "kernel/io/scheduler_task.h"
 #include <atomic>
 #include <cstdlib>
-#include "kernel/support/param.h"
+#include "kernel/core/support/param.h"
 #include "tests/process_storage_test_hooks.h"
 
 module xv.process;
-import :storage_platform;
-import :cpu;
+import :manager.storage.platform;
+import :arch.internal.cpu;
+import xv.scheduler;
 
 namespace
 {
@@ -25,9 +27,26 @@ void arm_deadline_timer(unsigned long)
 {
 }
 
-unsigned long scheduling_time()
+xv::scheduling::Task *create_scheduling_task(xv::scheduling::Execution execution)
 {
-  return 0;
+  auto *page = allocate_process_page();
+  return page ? xv::scheduling::construct_task(page, execution) : nullptr;
+}
+
+void destroy_scheduling_task(xv::scheduling::Task &task)
+{
+  xv::scheduling::destroy_task(task);
+  free_process_page(&task);
+}
+
+bool scheduling_task_retirable(const xv::scheduling::Task &task)
+{
+  return xv::scheduling::task_inactive(task);
+}
+
+void pin_scheduling_task(xv::scheduling::Task &task, int hart)
+{
+  xv::scheduling::set_task_affinity(task, hart);
 }
 
 void *allocate_process_page()

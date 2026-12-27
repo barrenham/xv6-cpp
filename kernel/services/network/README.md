@@ -1,0 +1,25 @@
+# 网络服务
+
+```text
+network/
+├── boundary/          对外服务、内核路由注册和用户 ABI
+├── internal/          模块内请求、协议栈组装和内核环境适配
+├── modules/           各网络子模块的实现
+└── shared/            报文页、地址值类型和网络字节序
+```
+
+从 [对外路由绑定](boundary/kernel_routes.cpp) 可以找到 socket 和网络管理请求的入口。用户程序与系统调用共用 [ABI 头文件](boundary/abi/)。上下层以太网路由在 [内核设备路由契约](../../routing/boundary/contracts/device_routes.inc) 中定义。
+
+[模块内路由](internal/routes.cppm) 定义同步请求的传递方式，[协议栈组装](internal/stack.cpp) 将请求接到各子模块实例。每个子模块的 C++ 分区和实现放在同一目录下。
+
+| 子模块 | 所有的状态或处理职责 |
+| --- | --- |
+| [socket](modules/socket/) | socket 注册、端口和连接状态 |
+| [transport](modules/transport/) | TCP、UDP 报文的编解码与传输算法 |
+| [ipv4](modules/ipv4/) · [icmp](modules/icmp/) | IPv4 报文和分片重组、ICMP 应答 |
+| [routing](modules/routing/) | 网络路由表、下一跳与源地址选择 |
+| [interfaces](modules/interfaces/) | 接口登记、地址配置、回环和隧道 |
+| [ethernet](modules/ethernet/) · [arp](modules/arp/) · [bridge](modules/bridge/) | 以太帧分派、邻居解析和二层转发 |
+| [dhcp](modules/dhcp/) · [firewall](modules/firewall/) · [management](modules/management/) | 租约、过滤规则和管理命令 |
+
+内核与原生协议栈测试共用 [源码清单](../../../cmake/net-modules.cmake)。

@@ -1,6 +1,7 @@
 module;
 #include <string>
 module xv.drivers;
+import xv.routes;
 
 namespace xv::drivers
 {
@@ -41,6 +42,11 @@ public:
 CharacterDevice &console()
 {
   return capture;
+}
+
+extern "C" void bind_print_capture()
+{
+  xv::routes::console_put_sync.bind([](int byte) { capture.put_sync(byte); });
 }
 
 extern "C" const char *captured_print()

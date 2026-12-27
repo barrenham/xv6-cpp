@@ -1,13 +1,13 @@
-#include "kernel/fs/image_paths.h"
-#include "kernel/support/param.h"
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/image_paths.h"
+#include "kernel/core/support/param.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/runtime/user.h"
 #include "user/fs/backends/xv6/format.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/syscall/syscall.h"
-#include "kernel/memory/layout/memlayout.h"
-#include "kernel/arch/riscv/riscv.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/lower/syscalls/boundary/syscall.h"
+#include "kernel/core/memory/layout/memlayout.h"
+#include "kernel/core/arch/riscv/riscv.h"
 
 extern "C" {
 

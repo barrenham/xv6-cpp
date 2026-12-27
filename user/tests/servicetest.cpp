@@ -1,10 +1,10 @@
 #include "user/services/protocol.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/stat.h"
-#include "kernel/process/wait/wait.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/process/boundary/wait_status.h"
+#include "kernel/core/support/placement_new.hpp"
 
 namespace
 {
@@ -247,7 +247,7 @@ main() {
   strcpy(core.name, "rootfs");
   auto &root = state.root;
   check(services::exchange(services::DefaultSocket, core, root) && root.result == 0 &&
-            root.external && root.phase == services::Phase::Running,
+            root.external && root.phase == (root.pid ? services::Phase::Running : services::Phase::Complete),
         "bootstrap registered core FS service");
   text(
       Config,

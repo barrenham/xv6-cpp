@@ -1,4 +1,4 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
 
 static void check(bool ok, const char *message)

@@ -7,7 +7,7 @@
 
 ## 红黑树基础
 
-`kernel/support/rb_tree.h` 提供不依赖标准库、异常、RTTI 或堆的侵入式
+`kernel/core/support/rb_tree.h` 提供不依赖标准库、异常、RTTI 或堆的侵入式
 `xv::support::RbTree<Node, Compare>`。节点继承 `RbLinks<Node>`，生命周期与存储由调用方管理。
 接口包含插入、按节点删除、精确查找、lower_bound、首尾、前驱/后继和根指针交换。
 重复键插入返回 false；删除要求节点确实属于当前树，节点不能同时使用同一套链接加入多棵树。

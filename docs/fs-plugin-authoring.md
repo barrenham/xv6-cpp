@@ -152,7 +152,7 @@ python3 tools/update_rootfs.py --seed build/hello-seed.img --image TARGET.img \
 
 QEMU 仍以 `-kernel kernel.elf` 引导；`-initrd` 提供用户态 fsboot ELF 及附加的不可变资产。
 内核资产目录仅提供字节和受控 fexecve，不识别任何文件系统格式。
-引导 `boot.cfg` 的 `root=auto` 逐个执行块后端的探测入口；`root=TYPE` 可选择任意已打包插件，
+引导 `boot.cfg` 的 `root=auto` 探测指定卷上的内置 ext3 或 xv6，`root_source=/dev/vda1` 可选择根分区。`root=TYPE` 可选择已打包插件，
 包括无磁盘源的根服务。块设备根使用内核预先交付的系统盘 fd3；清单中的 block source 用于根发布后的运行时挂载。
 其余配置如 `init=/sbin/init`、`mount=proc:/proc:0555` 控制后续启动。
 根插件必须提供 init 和后续 ELF/配置需要的文件，以及 /dev、/proc、/tmp 挂载点。
@@ -172,7 +172,7 @@ python3 tools/pack_boot_assets.py --extend build/dev/user/image/_fsboot \
 
 ## 注册契约
 
-低层 `xv::userfs::Registration` 定义在 [protocol.h](../kernel/fs/userfs/protocol.h)：
+低层 `xv::userfs::Registration` 定义在 [protocol.h](../kernel/services/filesystem/modules/userfs/protocol.h)：
 
 - size/version 标识完整结构及公共协议版本；不匹配则注册失败。
 - type 是唯一的类型名称标识，可以存在多个同名实例，注册不自动挂载。

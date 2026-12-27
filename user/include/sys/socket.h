@@ -1,6 +1,6 @@
 #pragma once
 #include <sys/types.h>
-#include "kernel/net/socket/socket.h"
+#include "kernel/services/network/boundary/abi/socket.h"
 typedef unsigned short sa_family_t;
 
 #ifdef __cplusplus

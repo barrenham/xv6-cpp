@@ -1,6 +1,6 @@
-#include "kernel/support/types.h"
-#include "kernel/process/wait/wait.h"
-#include "kernel/fs/poll.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/process/boundary/wait_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "user/runtime/user.h"
 
 static volatile sig_atomic_t first, second, depth, deepest, mode;

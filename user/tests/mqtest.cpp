@@ -1,6 +1,6 @@
-#include "kernel/support/types.h"
-#include "kernel/fs/poll.h"
-#include "kernel/process/signals/signal_abi.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/process/boundary/signal_abi.h"
 #include "user/runtime/user.h"
 #include <mqueue.h>
 

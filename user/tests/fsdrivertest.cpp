@@ -1,6 +1,6 @@
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/fs/sdk/include/xvfs/ext3.h"
 #include "examples/fs-plugin/driver.h"
 

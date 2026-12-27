@@ -1,6 +1,6 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
 #include "user/runtime/accounts.h"
 #include "user/runtime/password_hash.h"

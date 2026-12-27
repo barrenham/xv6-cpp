@@ -44,17 +44,16 @@ with tempfile.TemporaryDirectory(prefix='xv-system-extensions-') as temporary:
         tasks = [line.split() for line in listing.splitlines()
                  if re.match(r'^\s*\d+\s+\d+\s+[A-Z?]\s+', line)]
         for name in ('ext3.elf', 'devfs.elf', 'procfs.elf', 'ramfs.elf'):
-            own = [task for task in tasks if task[-1] == name]
-            assert len(own) == 3 and len({task[0] for task in own}) == 1, (name, own)
-            assert len({task[1] for task in own}) == 3, own
+            assert all(task[-1] != name for task in tasks), (name, tasks)
+        providers = guest.command('cat /proc/fsplugins')
+        for name in ('ext3', 'devfs', 'proc', 'ramfs'):
+            assert f'{name} 0 mounted' in providers, providers
         guest.command('mkdir /tmp/worker-options')
         guest.command('mount -t ramfs -o workers=0 /tmp/worker-options', failure=True)
         guest.command('mount -t ramfs -o read-workers=2 /tmp/worker-options', failure=True)
-        mounted = guest.command('mount -t ramfs -o workers=1 /tmp/worker-options')
-        provider = re.search(r'server pid=(\d+)', mounted).group(1)
-        listing = guest.command('env NO_COLOR=1 ps -T ' + provider, 'CPU_MS')
-        assert len([line for line in listing.splitlines()
-                    if re.match(r'^\s*' + provider + r'\s+\d+\s+', line)]) == 2, listing
+        guest.command('mount -t ramfs -o workers=1 /tmp/worker-options')
+        mounted = guest.command('cat /proc/fsplugins')
+        assert mounted.count('ramfs 0 mounted') == providers.count('ramfs 0 mounted') + 1, mounted
         guest.command('umount /tmp/worker-options')
         guest.command('rm /tmp/worker-options')
         print(guest.command('/usr/tests/fsworkertest', 'fsworkertest: PASS', timeout=60))

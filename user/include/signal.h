@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/process/signals/signal_abi.h"
+#include "kernel/services/process/boundary/signal_abi.h"
 #ifdef __cplusplus
 extern "C"
 {

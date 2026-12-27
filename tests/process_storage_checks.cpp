@@ -1,5 +1,5 @@
 module;
-#include "kernel/process/scheduler/policies/scheduling_policy.h"
+#include "kernel/services/scheduler/internal/task.h"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -10,16 +10,52 @@ module;
 #include "tests/process_storage_test_hooks.h"
 
 module xv.process;
-import :store;
-import :cpu;
-import :paged_store;
-import :fifo_queue;
-import :policy_queue;
-import :wait_channels;
-import :poll;
+import :manager;
+import :manager.storage;
+import :arch;
+import :arch.internal.cpu;
+import :manager.storage.paged;
+import xv.scheduler;
+import :manager.wait;
+import :poll_wait;
 
 namespace xv::process::test
 {
+template <typename Queue>
+class ProcessQueue
+{
+public:
+  ProcessQueue() = default;
+  explicit ProcessQueue(xv::scheduling::Kind kind) : queue_(kind) {}
+
+  void initialize() { queue_.initialize(); }
+  bool change_policy(xv::scheduling::Kind kind) { return queue_.change_policy(kind); }
+  xv::scheduling::Kind policy_kind() const { return queue_.policy_kind(); }
+  void policy_snapshot(unsigned &kind, unsigned long &changes,
+                       unsigned long &waiting, unsigned long &running)
+  {
+    queue_.policy_snapshot(kind, changes, waiting, running);
+  }
+
+
+  void enqueue(Process &process) { queue_.enqueue(*process.scheduling_task()); }
+  void start(Process &process) { queue_.start(*process.scheduling_task()); }
+  void stop(Process &process) { queue_.stop(*process.scheduling_task()); }
+  bool tick(Process &process) { return queue_.tick(*process.scheduling_task(), 1); }
+
+  Process *take(int hart)
+  {
+    auto *task = queue_.take(hart);
+    return task ? static_cast<Process *>(task->execution.token) : nullptr;
+  }
+
+private:
+  Queue queue_;
+};
+
+using FifoReadyQueue = ProcessQueue<xv::scheduler::FifoReadyQueue>;
+using PolicyReadyQueue = ProcessQueue<xv::scheduler::PolicyReadyQueue>;
+
 // Backend lock primitives are protected so alternative storage implementations
 // can use the exact same process lifetime protocol without exposing Process data.
 class Access : public ProcessStore
@@ -88,7 +124,7 @@ void policy_queues()
     auto *unbound = store.allocate();
     ready.enqueue(*unbound);
     Access::unlock(*unbound);
-    check(ready.take(*cpu_at(1)) == unbound,
+    check(ready.take(1) == unbound,
           "policy queue skips pinned work without taking process lock");
     Access::lock(*unbound);
     ready.start(*unbound);
@@ -107,15 +143,47 @@ void policy_queues()
     }
     ready.stop(*unbound);
     store.release(unbound);
-    check(ready.take(*cpu_at(0)) == pinned,
+    check(ready.take(0) == pinned,
           "policy queue leaves pinned entity available");
     Access::lock(*pinned);
     ready.start(*pinned);
     ready.stop(*pinned);
     store.release(pinned);
-    check(!ready.take(*cpu_at(0)) && store.count() == 0 && xv_storage_live_pages() == 0,
+    check(!ready.take(0) && store.count() == 0 && xv_storage_live_pages() == 0,
           "policy queue preserves descriptor ownership and complete reclamation");
   }
+}
+
+void task_tokens()
+{
+  PagedProcessStore store;
+  store.initialize();
+  auto *task = store.allocate(41);
+  check(task, "allocate token owner");
+  const auto old = task->task_token();
+  const auto execution = ExecutionStateManager::token(*task);
+  check(ExecutionStateManager::borrow(*task, execution) != nullptr, "borrow live execution record");
+  store.release(task);
+
+  task = store.allocate(41);
+  check(task && task->task_token() != old, "PID reuse issues a new token");
+  check(!ExecutionStateManager::borrow(*task, execution), "stale execution token rejected");
+  const auto current = task->task_token();
+  Access::unlock(*task);
+  check(!store.find_token(old), "stale process token rejected after PID reuse");
+  auto *found = store.find_token(current);
+  check(found == task, "current token returns a locked descriptor");
+  store.release(found);
+
+  auto *kernel = store.allocate_kernel_execution(-41);
+  check(kernel, "allocate kernel token owner");
+  const auto kernel_token = kernel->task_token();
+  Access::unlock(*kernel);
+  auto *kernel_found = store.find_token(kernel_token);
+  check(kernel_found == kernel, "kernel token returns a locked descriptor");
+  store.release(kernel_found);
+  check(!store.find_token(kernel_token), "retired kernel token has no owner");
+  check(!store.count() && xv_storage_live_pages() == 0, "token retirement frees backing storage");
 }
 
 void pid_index()
@@ -198,6 +266,25 @@ void pid_index()
         "concurrent PID lookup/reuse/removal has no leaks");
 }
 
+void kernel_execution()
+{
+  PagedProcessStore store;
+  store.initialize();
+  auto *task = store.allocate_kernel_execution(-1);
+  check(task && task->id() == 0 && task->thread_id() == -1 && task->kernel_stack() &&
+            task->scheduling_task() && !task->user_address_space(),
+        "kernel execution has a scheduler identity and no user process resources");
+  Access::unlock(*task);
+  Count count;
+  ByAddress by_address(task);
+  store.visit(count);
+  check(!store.count() && !count.count && !store.find(by_address) && !store.find_pid(-1),
+        "kernel execution is absent from the process registry");
+  Access::lock(*task);
+  store.release(task);
+  check(!xv_storage_live_pages(), "unregistered execution can release its storage");
+}
+
 void basic()
 {
   PagedProcessStore store;
@@ -223,10 +310,10 @@ void basic()
     auto *found = store.find(key);
     check(found == process, "addresses remain stable across growth");
     Access::unlock(*found);
-    check(ready.take(*cpu_at(0)) == process,
+    check(ready.take(0) == process,
           "FIFO order independent of registry order");
   }
-  check(ready.take(*cpu_at(0)) == nullptr, "empty queue");
+  check(ready.take(0) == nullptr, "empty queue");
   for (auto *process : processes)
   {
     Access::lock(*process);
@@ -235,10 +322,10 @@ void basic()
   check(store.count() == 0 && xv_storage_live_pages() == 0,
         "descriptors and stacks are fully reclaimed");
 
-  for (int budget = 0; budget <= 1; ++budget)
+  for (int budget = 0; budget <= 2; ++budget)
   {
     xv_storage_fail_after(budget);
-    check(!store.allocate(), "descriptor/stack allocation failure is recoverable");
+    check(!store.allocate(), "descriptor, stack, or scheduler task allocation failure is recoverable");
     check(store.count() == 0 && xv_storage_live_pages() == 0,
           "failed growth leaves no partial node or leaked stack");
   }
@@ -263,10 +350,10 @@ void affinity()
   auto *second = store.allocate();
   ready.enqueue(*second);
   Access::unlock(*second);
-  check(ready.take(*cpu_at(1)) == second,
+  check(ready.take(1) == second,
         "ineligible head does not block another hart");
-  check(ready.take(*cpu_at(1)) == nullptr, "pinned process stays queued");
-  check(ready.take(*cpu_at(0)) == first, "eligible hart claims pinned process");
+  check(ready.take(1) == nullptr, "pinned process stays queued");
+  check(ready.take(0) == first, "eligible hart claims pinned process");
   Access::lock(*first);
   store.release(first);
   Access::lock(*second);
@@ -556,10 +643,17 @@ void poll_subscriptions()
   }
   xv_storage_fail_after(0);
   {
-    PollWait failed(*first, waits);
+    auto *reserved = PollWait::open(*first, waits);
+    check(reserved && xv_storage_live_pages() == baseline, "first routed poll uses reserved storage");
+    check(!PollWait::open(*first, waits), "nested routed poll reports exhausted storage");
+    PollWait::close(*reserved);
+
+    auto *handle = PollWait::open(*first, waits);
+    check(handle == reserved, "closing a routed poll makes its reservation reusable");
+    auto &failed = *handle;
     failed.watch(&a);
     failed.watch(&b);
-    check(failed.table() && !failed.failed() && xv_storage_live_pages() == baseline,
+    check(!failed.failed() && xv_storage_live_pages() == baseline,
           "small polls and RPC waits survive zero allocation budget");
     int pool_channels[6];
     for (auto &channel : pool_channels)
@@ -577,8 +671,18 @@ void poll_subscriptions()
     int extra[PollWait::InlineSubscriptions];
     for (auto &channel : extra) failed.watch(&channel);
     check(failed.failed(), "large poll expansion failure is reported");
+    PollWait::close(failed);
   }
   xv_storage_fail_after(-1);
+  {
+    auto *first_wait = PollWait::open(*first, waits);
+    auto *nested = PollWait::open(*first, waits);
+    check(first_wait && nested && xv_storage_live_pages() == baseline + 1,
+          "nested routed polls obtain independent storage");
+    PollWait::close(*nested);
+    PollWait::close(*first_wait);
+    check(xv_storage_live_pages() == baseline, "nested waits reclaim their backing pages");
+  }
   std::atomic<bool> stop{false};
   std::thread notifier(
       [&]
@@ -653,7 +757,7 @@ void concurrent()
         {
           while (consumed.load() < Total)
           {
-            if (auto *process = ready.take(*cpu_at(i)))
+            if (auto *process = ready.take(i))
             {
               Access::lock(*process);
               store.release(process);
@@ -682,6 +786,8 @@ extern "C" int run_process_storage_contracts()
   xv::process::test::policy_queues();
   xv::process::test::basic();
   xv::process::test::pid_index();
+  xv::process::test::task_tokens();
+  xv::process::test::kernel_execution();
   xv::process::test::foreign_release();
   xv::process::test::affinity();
   xv::process::test::duplicate();

@@ -1,8 +1,8 @@
-#include "kernel/support/types.h"
-#include "kernel/support/param.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/param.h"
 #include "user/fs/backends/xv6/format.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "user/runtime/user.h"
 #include "user/runtime/directory.h"
 

@@ -1,8 +1,8 @@
 #include "user/runtime/user.h"
 #include "user/runtime/threads/internal.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/process/wait/wait.h"
-#include "kernel/process/signals/signal.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/process/boundary/wait_status.h"
+#include "kernel/services/process/boundary/signal.h"
 
 extern "C" long __xv_thread_create(unsigned long, unsigned long, unsigned long,
                                    unsigned long);

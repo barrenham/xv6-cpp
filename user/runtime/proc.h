@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "user/runtime/user.h"
 namespace proc
 {

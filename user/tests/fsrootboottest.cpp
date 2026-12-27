@@ -1,10 +1,10 @@
-#include "kernel/support/types.h"
-#include "kernel/support/placement_new.hpp"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/tty/termios.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/placement_new.hpp"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/io/termios.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 import xv.userfs;
 import xv.userfs.block;
 import xv.userfs.ext3;
@@ -50,7 +50,7 @@ void worker(int ready)
 }
 void device_worker(int ready)
 {
-  userfs::DeviceBackend backend(4);
+  userfs::DeviceBackend backend(userfs::DeviceBackend::ResourceChannel::from_descriptor(4));
   close(4);
   require(backend.ready(), "clone device resources");
   int endpoint = userfs::register_backend("devfs", backend);

@@ -1,4 +1,4 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
 #include "user/runtime/ui.h"
 static char output[4096];

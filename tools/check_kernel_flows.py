@@ -59,7 +59,7 @@ def main():
             assert item.get('review'), ('missing review', source)
             assert digest(source) == item['sha256'], ('stale review', source)
             reviews[source] = item
-    expected = {p for p in actual if not p.startswith(('kernel/boot/', 'kernel/net/'))}
+    expected = {p for p in actual if not p.startswith(('kernel/boot/', 'kernel/services/network/'))}
     assert expected == reviews.keys(), ('review scope mismatch', expected ^ reviews.keys())
     for prefix, before in manifest['preserved_subtrees'].items():
         after = {str(p.relative_to(ROOT)): digest(str(p.relative_to(ROOT)))
@@ -101,7 +101,7 @@ def main():
     assert len(graph_keys) == len(set(graph_keys)), 'duplicate graph registration'
     registered = {b['usr'] for b in bindings}
     unregistered = {(r['source'], (r['info'].get('containerName') or '') + r['info']['name'])
-                    for r in records + extra if not r['source'].startswith('kernel/net/')
+                    for r in records + extra if not r['source'].startswith('kernel/services/network/')
                     and re.search(r'\w+Flow::\w*Graph::run', r['raw'])
                     and r['info']['usr'] not in registered}
     assert not unregistered, ('unregistered graph runner', unregistered)
@@ -110,7 +110,7 @@ def main():
     for graph in network['graph_definitions']:
         assert graph['source'] in actual, graph
     declared = Counter((str(p.relative_to(ROOT)), name)
-                       for p in (ROOT / 'kernel/net').rglob('*')
+                       for p in (ROOT / 'kernel/services/network').rglob('*')
                        if p.is_file() and p.suffix in SUFFIXES
                        for name in re.findall(r'\busing\s+(\w*Graph)\s*=\s*(?:xv::)?flow::graph\s*<', p.read_text()))
     assert declared == Counter((g['source'], g['graph']) for g in network['graph_definitions']), 'network graph definitions changed'
@@ -122,7 +122,7 @@ def main():
     assert non_network_declarations == len(graph_keys) + alternatives, 'unregistered graph definition or conditional variant'
     result = dict(
         source_files=len(actual), reviewed_non_network_non_boot=len(reviews),
-        preserved_network_source_files=sum(p.startswith('kernel/net/') for p in actual),
+        preserved_network_source_files=sum(p.startswith('kernel/services/network/') for p in actual),
         excluded_boot_source_files=sum(p.startswith('kernel/boot/') for p in actual),
         graphs=len(graph_keys), additional_conditional_graph_definitions=alternatives, original_entries=sum(len(e['bindings']) for e in coverage['entries']),
         internal_bindings=len(bindings) - sum(len(e['bindings']) for e in coverage['entries']),

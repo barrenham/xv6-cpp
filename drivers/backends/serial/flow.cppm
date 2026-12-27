@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/flow.h"
-#include "kernel/fs/io_status.h"
+#include "kernel/core/support/flow.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
 module xv.drivers:uart_flow;
 import :uart;
 import :platform;

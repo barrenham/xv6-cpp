@@ -1,6 +1,6 @@
 #include "user/runtime/user.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 
 namespace
 {

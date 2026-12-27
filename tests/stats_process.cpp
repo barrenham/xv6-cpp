@@ -3,6 +3,7 @@ module;
 #include <cstdlib>
 #include <cstring>
 module xv.process;
+import xv.routes;
 extern "C" int xv_test_interrupt_depth();
 namespace
 {
@@ -35,3 +36,7 @@ extern "C" void stats_copy_result(int value) { copy_result = value; }
 extern "C" unsigned stats_copy_calls() { return calls; }
 extern "C" unsigned long stats_copy_count() { return last_count; }
 extern "C" bool stats_copy_user() { return last_user; }
+extern "C" void wire_stats_routes()
+{
+  xv::routes::process_copy_out.bind(xv::process::copy_out);
+}

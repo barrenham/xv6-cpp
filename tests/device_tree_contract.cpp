@@ -1,4 +1,4 @@
-#include "kernel/hardware/device_tree.h"
+#include "kernel/lower/hardware/boundary/device_tree.h"
 #include <cassert>
 #include <fstream>
 #include <iterator>
@@ -12,14 +12,17 @@ main(int argc, char **argv) {
   std::ifstream input(argv[1], std::ios::binary);
   std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(input)), {});
   assert(!bytes.empty());
-  static xv::hardware::Description tree;
+  static xv::hardware::Device first[xv::hardware::DevicesPerBank]{};
+  static xv::hardware::Device second[xv::hardware::DevicesPerBank]{};
+  static xv::hardware::Region regions[xv::hardware::MaxRegions]{};
+  static xv::hardware::Description tree(first, second, regions);
   assert(xv::hardware::discover(bytes.data(), bytes.size(), tree));
   assert(tree.plic.bytes && tree.rtc.bytes && tree.pci.configuration.bytes);
   assert(tree.finisher.address == 0x100000 && tree.finisher.bytes == 0x1000);
   unsigned virtio = 0, serial = 0;
   for (unsigned i = 0; i < tree.devices_count; ++i)
   {
-    const auto &device = tree.devices[i];
+    const auto &device = tree.device(i);
     if (device.kind == xv::hardware::DeviceKind::Virtio)
     {
       assert(device.registers.address == 0x10001000UL + virtio * 4096);
@@ -43,8 +46,8 @@ main(int argc, char **argv) {
   }
   for (unsigned i = 1; i < tree.regions_count; ++i)
   {
-    assert(tree.regions[i - 1].address + tree.regions[i - 1].bytes <
-           tree.regions[i].address);
+    assert(tree.region(i - 1).address + tree.region(i - 1).bytes <
+           tree.region(i).address);
   }
   auto word = [](const unsigned char *p) {
     return (unsigned(p[0]) << 24) | (unsigned(p[1]) << 16) | (unsigned(p[2]) << 8) |
@@ -92,14 +95,14 @@ main(int argc, char **argv) {
   auto *interrupt = property(changed, "virtio_mmio@10001000", "interrupts");
   interrupt[3] = 45;
   assert(xv::hardware::discover(changed.data(), changed.size(), tree));
-  assert(tree.devices[0].irq == 45);
+  assert(tree.device(0).irq == 45);
   changed = bytes;
   auto *reg = property(changed, "virtio_mmio@10001000", "reg");
   reg[5] = 0x00;
   reg[6] = 0x90;
   reg[7] = 0x00;
   assert(xv::hardware::discover(changed.data(), changed.size(), tree));
-  assert(tree.devices[7].registers.address == 0x10009000UL && tree.devices[7].irq == 1);
+  assert(tree.device(7).registers.address == 0x10009000UL && tree.device(7).irq == 1);
   changed = bytes;
   interrupt = property(changed, "virtio_mmio@10001000", "interrupts");
   interrupt[0] = 0xff;

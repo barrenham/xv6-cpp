@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <vector>
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "user/fs/backends/ext3/volume.h"
 import xv.userfs.ext3;
 using namespace xv::ext3;

@@ -88,6 +88,11 @@ void sleep()
   interrupt = true;
 }
 
+void sleep_until(void *, xv::sync::SpinLock &, unsigned long)
+{
+  interrupt = true;
+}
+
 void wake(void *)
 {
 }

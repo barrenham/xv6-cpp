@@ -2,7 +2,7 @@
 #include "application.h"
 #include "user/services/protocol.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 
 namespace
 {

@@ -1,14 +1,14 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/fs/image_paths.h"
+#include "kernel/services/filesystem/boundary/abi/image_paths.h"
 // init: The initial user-level program
 
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "user/runtime/accounts.h"
-#include "kernel/tty/termios.h"
+#include "kernel/io/termios.h"
 
 extern "C"
 {

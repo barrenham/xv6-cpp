@@ -7,7 +7,7 @@
 ## 选择与初始化
 
 ```sh
-conda activate OS-LAB
+conda activate os-lab
 cmake --preset dev                       # 默认 CFS
 cmake --build --preset dev
 cmake --preset cfs                       # 单独的 CFS 构建目录
@@ -19,19 +19,18 @@ cmake --build --preset mlfq
 ```
 
 也可以配置 `-DXV_SCHEDULER=cfs|round-robin|mlfq`（旧值 `fair` 兼容映射到 `cfs`）。无效配置被 CMake 拒绝。
-`SchedulerKind` 与 `initialize(SchedulerKind)` 提供内核启动时的显式选择；
-无参数 `initialize()` 使用构建默认值。无效枚举或重复初始化返回 false，不更换已选择实现。
+`xv::scheduler::initialize()` 使用构建选定的默认策略。
 启动初始化使用 CAS 串行并以 release 发布；其他 hart 仍通过原有启动屏障等待整个内核准备完成。
 允许运行时切换，见下文 `schedctl`。启动输出 `scheduler: ...` 可核对初始选择，
-`configured_scheduler_kind()` 在初始化后返回实际选择。
+运行时选择可通过 `schedctl show` 查看。
 
 ## 类与模块职责
 
-- `runtime/scheduler_runtime.cppm/.cpp` 的 `SchedulerRuntime` 实现公开 Scheduler 接口，运行共用选取/切换循环。
+- `internal/runtime/scheduler_runtime.cppm/.cpp` 运行就绪任务选择循环，通过上层路由请求进程模块执行任务。
 - `policies/cfs.cppm` 的 `CfsPolicy` 固定公平模式，`policies/mlfq.cppm` 的 `MlfqPolicy` 固定反馈模式；二者继承策略队列适配器。
 - `policies/round_robin.cppm` 的 `RoundRobinPolicy` 使用共用策略队列的 FIFO 模式，保留每次时钟请求让出的行为。
 - `policies/scheduling_policy.h` 保留可独立测试的共享算法和记账代码；三个模块入口不复制这些算法。
-- `runtime/scheduler_context.cppm/.cpp` 负责进程锁、Running/current、swtch 和 TLB fencing。
+- 进程模块的 `modules/arch/execution.cpp` 负责进程锁、运行状态、上下文切换和 TLB fence。
 
 实际运行机制已统一命名为 SchedulerRuntime；策略目录下的 round_robin 只表示轮转策略。
 
@@ -39,7 +38,7 @@ cmake --build --preset mlfq
 
 `scheduling_policy.h` 的 `RunQueue` 不依赖 Process、锁、分配器或寄存器，
 只接收实体和时间戳。`PolicyReadyQueue` 将它接入实际内核，并使用 `r_time()` 计时。
-实体嵌入 Process，不额外分配节点，描述符在排队和运行期间不能回收。
+调度实体由调度模块单独分配，经不透明句柄关联进程。排队和运行期间保留调度实体，回收进程时一并释放。
 
 公平策略用红黑树按虚拟运行时间排序，以入队序号打破相同运行时间的平局。
 虚拟运行时间累计实际执行区间，而不是调度次数；短暂运行后主动阻塞或让出也会记账。

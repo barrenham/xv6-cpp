@@ -1,6 +1,6 @@
 #pragma once
-#include "kernel/support/types.h"
-#include "kernel/tty/termios.h"
+#include "kernel/core/support/types.h"
+#include "kernel/io/termios.h"
 #include "user/runtime/user.h"
 
 namespace terminal_proxy

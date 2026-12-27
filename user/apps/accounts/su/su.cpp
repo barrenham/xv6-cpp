@@ -1,7 +1,7 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/fs/image_paths.h"
-#include "kernel/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/image_paths.h"
+#include "kernel/core/support/types.h"
 #include "user/runtime/user.h"
 #include "user/runtime/accounts.h"
 

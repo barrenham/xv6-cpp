@@ -16,6 +16,7 @@ from lsp import Client
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "docs/functions/catalog.json"
 OUTPUT = ROOT / "build/docs"
+PROCESS_DOCS = ROOT / "docs/functions/process"
 
 
 def tokens(text):
@@ -99,10 +100,82 @@ def yaml_symbol(entry, info):
     return "\n".join(rows)
 
 
+def process_blocks(path):
+    text = path.read_text()
+    sections = re.split(r'<a id="([^"]+)"></a>', text)
+    blocks = {}
+    for anchor, section in zip(sections[1::2], sections[2::2]):
+        matches = re.findall(r"```doxygen\n(.*?)\n```", section, re.S)
+        if anchor in blocks or len(matches) != 1:
+            raise ValueError(f"{path}: expected one block for {anchor}")
+        block = matches[0]
+        directive = re.search(r"^@(fn|var) (.+)$", block, re.M)
+        brief = re.search(r"^@brief (.+(?:\n(?![@\n])[^\n]+)*)", block, re.M)
+        if not brief:
+            raise ValueError(f"{path}: missing @brief for {anchor}")
+        blocks[anchor] = (directive[0] if directive else None, " ".join(brief[1].splitlines()),
+                          re.sub(r"^@(fn|var) .+\n?", "", block, flags=re.M))
+    return blocks
+
+
+def build_process(clangd):
+    """Resolve the current process map without depending on the legacy whole-kernel inventory."""
+    catalog = json.loads((PROCESS_DOCS / "catalog.json").read_text())
+    chinese = process_blocks(PROCESS_DOCS / "api.zh-CN.md")
+    english = process_blocks(PROCESS_DOCS / "api.en.md")
+    anchors = [entry["anchor"] for entry in catalog]
+    if len(anchors) != len(set(anchors)) or chinese.keys() != english.keys() or set(anchors) != chinese.keys():
+        raise ValueError("process documentation anchors differ between catalog, Chinese and English")
+    symbols, records, ids = [], [], set()
+    by_probe = {}
+    for entry in catalog:
+        source = ROOT / entry["source"]
+        if not source.is_file() or not 1 <= entry["line"] <= len(source.read_text().splitlines()):
+            raise ValueError(f"{entry['anchor']}: invalid source location")
+        if chinese[entry["anchor"]][0] != english[entry["anchor"]][0]:
+            raise ValueError(f"{entry['anchor']}: Doxygen declarations differ")
+        if entry.get("usr"):
+            by_probe.setdefault(entry["probe"], []).append(entry)
+
+    with Client(clangd, ROOT) as client:
+        for source, entries in by_probe.items():
+            client.open(source, strict=Path(source).suffix != ".h")
+            uri = (ROOT / source).as_uri()
+            for entry in entries:
+                anchor = entry["anchor"]
+                query = {"textDocument": {"uri": uri}, "position": entry["selection"]}
+                result = client.request("textDocument/symbolInfo", query) or []
+                resolved = [info for info in result if info.get("usr") == entry["usr"]]
+                if len(resolved) != 1:
+                    raise ValueError(f"{anchor}: compiler symbol binding changed")
+                info = resolved[0]
+                if (info.get("containerName") or "") + info["name"] != entry["qualified"]:
+                    raise ValueError(f"{anchor}: compiler resolved a different declaration")
+                if info["id"] in ids:
+                    raise ValueError(f"{anchor}: duplicate compiler symbol ID")
+                ids.add(info["id"])
+                documentation = chinese[anchor][2] + "\n@note English: " + english[anchor][1]
+                symbols.append(yaml_symbol(dict(entry, documentation=documentation), info))
+                records.append(dict(entry, id=info["id"], zh=chinese[anchor][1], en=english[anchor][1]))
+            client.notify("textDocument/didClose", {"textDocument": {"uri": uri}})
+
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for name, value in (("process-functions.idx", "\n".join(symbols) + "\n"),
+                        ("process-symbols.json", json.dumps(records, ensure_ascii=False, indent=2) + "\n")):
+        temporary = OUTPUT / (name + ".tmp")
+        temporary.write_text(value)
+        temporary.replace(OUTPUT / name)
+    print(f"Generated {len(symbols)} compiler bindings for {len(catalog)} bilingual process API entries")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clangd", required=True)
+    parser.add_argument("--scope", choices=("kernel", "process"), default="kernel")
     args = parser.parse_args()
+    if args.scope == "process":
+        build_process(args.clangd)
+        return
     entries = list(load_entries())
     OUTPUT.mkdir(parents=True, exist_ok=True)
     files, records, symbols = {}, [], []

@@ -1,0 +1,8 @@
+add_subdirectory(memory)
+add_subdirectory(process)
+add_subdirectory(sandbox)
+add_subdirectory(scheduler)
+add_subdirectory(timer)
+add_subdirectory(volume)
+add_subdirectory(filesystem)
+add_subdirectory(network)

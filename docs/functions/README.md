@@ -19,6 +19,14 @@
 
 ## 工具与产物
 
+进程服务的[中文 API](process/api.zh-CN.md)和[英文 API](process/api.en.md)共用同一份[符号映射表](process/catalog.json)。在 dev 构建完成后生成进程专用索引：
+
+```sh
+python tools/clangd_docs/build.py --scope process --clangd "$CONDA_PREFIX/bin/clangd"
+```
+
+命令重新核对编译器符号身份，并生成 `build/docs/process-functions.idx`。重启 clangd 后，在进程服务文件中可悬浮查看中文说明和英文摘要。
+
 | 路径 | 职责 |
 | --- | --- |
 | `docs/functions/kernel/` | 独立 Doxygen Markdown 与逐文件导航 |

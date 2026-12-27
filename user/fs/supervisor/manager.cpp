@@ -4,8 +4,8 @@ module;
 #include "user/fs/supervisor/workspace.h"
 #include "kernel/io/fs_mount.h"
 #include "kernel/io/fs_resources.h"
-#include "kernel/fs/poll.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/process/boundary/wait_status.h"
 module xv.userfs.manager;
 import xv.userfs.catalog;
 import xv.userfs.launcher;

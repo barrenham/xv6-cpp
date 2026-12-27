@@ -1,4 +1,4 @@
-#include "kernel/syscall/syscall.h"
+#include "kernel/lower/syscalls/boundary/syscall.h"
 .global sched_yield
 sched_yield:
  li a7, SYS_sched_yield
@@ -343,6 +343,12 @@ __xv_getsockopt:
  ecall
  ret
 
+.global __xv_setsockopt
+__xv_setsockopt:
+ li a7, SYS_setsockopt
+ ecall
+ ret
+
 .global netctl
 netctl:
  li a7, SYS_netctl
@@ -471,8 +477,7 @@ mountinfo:
 
 .global clockticks
 clockticks:
- li a7, SYS_clockticks
- ecall
+ rdtime a0
  ret
 
 .global __xv_lseek
@@ -505,8 +510,8 @@ lstat:
  ecall
  ret
 
-.global getdents64
-getdents64:
+.global __xv_getdents64
+__xv_getdents64:
  li a7, SYS_getdents64
  ecall
  ret
@@ -673,5 +678,41 @@ __xv_reboot:
 .global __xv_schedctl
 __xv_schedctl:
  li a7, SYS_schedctl
+ ecall
+ ret
+
+.global pluginctl
+pluginctl:
+ li a7, SYS_pluginctl
+ ecall
+ ret
+
+.global sysexctl
+sysexctl:
+ li a7, SYS_sysexctl
+ ecall
+ ret
+
+.global routeinfo
+routeinfo:
+ li a7, SYS_routeinfo
+ ecall
+ ret
+
+.global sandboxctl
+sandboxctl:
+ li a7, SYS_sandboxctl
+ ecall
+ ret
+
+.global sysexcall
+sysexcall:
+ mv a7, a0
+ mv a0, a1
+ mv a1, a2
+ mv a2, a3
+ mv a3, a4
+ mv a4, a5
+ mv a5, a6
  ecall
  ret

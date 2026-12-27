@@ -1,9 +1,9 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "kernel/io/fs_mount.h"
 #include "kernel/io/fs_resources.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/io_status.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "user/runtime/user.h"
 
 namespace

@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "kernel/io/fs_resources.h"
 #include "user/fs/sdk/include/xvfs/resources.h"
 #include "user/runtime/user.h"
@@ -11,17 +11,21 @@ export namespace userfs
 class Resources final
 {
 public:
-
-  explicit Resources(int descriptor)
-      : descriptor_(ioctl(descriptor, xv::fsservice::CloneIoctl, 0)) {}
-  ~Resources() { if (descriptor_ >= 0) close(descriptor_); }
+  struct Channel
+  {
+    unsigned long handle = 0;
+    int (*query)(unsigned long, xv::fsservice::Query &) = nullptr;
+    void (*close)(unsigned long) = nullptr;
+  };
+  static Channel from_descriptor(int descriptor);
+  explicit Resources(Channel channel) : channel_(channel) {}
+  ~Resources() { if (channel_.close) channel_.close(channel_.handle); }
   Resources(const Resources &) = delete;
   Resources &operator=(const Resources &) = delete;
-  bool ready() const { return descriptor_ >= 0; }
+  bool ready() const { return channel_.query != nullptr; }
   int exchange(xv::fsservice::Query &request)
   {
-    return descriptor_ >= 0 && ioctl(descriptor_, xv::fsservice::QueryIoctl,
-        reinterpret_cast<unsigned long>(&request)) >= 0 ? request.result : -1;
+    return ready() && channel_.query(channel_.handle, request) >= 0 ? request.result : -1;
   }
 
   template <class Record>
@@ -44,7 +48,7 @@ public:
 
 private:
 
-  int descriptor_;
+  Channel channel_;
 };
 } // namespace userfs
 

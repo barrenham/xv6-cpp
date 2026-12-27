@@ -1,8 +1,8 @@
-#include "kernel/support/types.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/io_status.h"
-#include "kernel/fs/poll.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/process/boundary/wait_status.h"
 #include "user/runtime/user.h"
 
 static volatile sig_atomic_t notifications;

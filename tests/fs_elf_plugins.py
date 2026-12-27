@@ -215,7 +215,10 @@ def main():
             guest.command('cd /')
             processes = guest.command('ps')
             for executable in ('devfs.elf', 'procfs.elf', 'ramfs.elf'):
-                assert executable in processes, (executable, processes)
+                assert executable not in processes, (executable, processes)
+            providers = guest.command('cat /proc/fsplugins')
+            for filesystem in ('devfs', 'proc', 'ramfs'):
+                assert f'{filesystem} 0 mounted' in providers, providers
             guest.command('cat /data/mod-keep', 'KEEP_PRIVATE')
             guest.command('mkdir /tmp/mod')
             guest.command('mount -t sdkmod -o SDK_OPTIONS /tmp/mod')

@@ -25,6 +25,11 @@ SECTIONS
     *(.srodata .srodata.*) /* do not need to distinguish this from .rodata */
     . = ALIGN(16);
     *(.rodata .rodata.*)
+    . = ALIGN(8);
+    xv_syscall_plugins_begin = .;
+    KEEP(*(.xv.syscall_plugins))
+    xv_syscall_plugins_end = .;
+    ASSERT(xv_syscall_plugins_end > xv_syscall_plugins_begin, "no boot syscall plugins")
   }
 
   .data : {

@@ -20,15 +20,15 @@ flowchart TD
 
 | 文件 | 职责与依赖 |
 | --- | --- |
-| `kernel/net/filter/control.h` | 操作码和固定布局值对象；无用户指针，不包含内核对象 |
+| `kernel/services/network/boundary/abi/firewall.h` | 操作码和固定布局值对象；无用户指针，不包含内核对象 |
 | `user/apps/network/iptables/iptables.cpp` | 文本语法、CIDR/端口检查、网卡名解析和规则展示 |
-| `kernel/syscall/sysnetctl.cpp` | 用户地址检查、凭据检查和请求复制；不知道如何匹配数据包 |
-| `kernel/net/filter/hook.cppm` | `FilterHook` 和 `PacketFilter` 抽象；IPv4 只依赖它 |
-| `kernel/net/filter/filter.cppm`、`filter.cpp` | `Firewall` 服务，组合解析器、规则核心和自旋锁 |
-| `kernel/net/filter/metadata.h` | 解析器与规则核心共用的报文值对象；不依赖管理 ABI 或引擎 |
-| `kernel/net/filter/decoder.h` | 仅依赖元数据，把完整 IPv4 数据报转为 `Metadata` |
-| `kernel/net/filter/engine.h` | 无动态分配的规则核心；不访问驱动、用户内存、文件系统或锁 |
-| `kernel/net/core/service.cpp` | 创建静态防火墙实例，初始化并注入 IPv4 层，提供管理入口 |
+| `kernel/lower/syscalls/modules/handlers/sysnetctl.cpp` | 用户地址检查、凭据检查和请求复制；不知道如何匹配数据包 |
+| `kernel/services/network/modules/firewall/hook.cppm` | `FilterHook` 和 `PacketFilter` 抽象；IPv4 只依赖它 |
+| `kernel/services/network/modules/firewall/filter.cppm`、`filter.cpp` | `Firewall` 服务，组合解析器、规则核心和自旋锁 |
+| `kernel/services/network/modules/firewall/metadata.h` | 解析器与规则核心共用的报文值对象；不依赖管理 ABI 或引擎 |
+| `kernel/services/network/modules/firewall/decoder.h` | 仅依赖元数据，把完整 IPv4 数据报转为 `Metadata` |
+| `kernel/services/network/modules/firewall/engine.h` | 无动态分配的规则核心；不访问驱动、用户内存、文件系统或锁 |
+| `kernel/services/network/internal/stack.cpp` | 创建静态防火墙实例，初始化并注入 IPv4 层，提供管理入口 |
 
 更换驱动不会影响规则核心；增加过滤入口只需适配 `PacketFilter`；改写命令行不会改变收发路径。测试可以直接给 `Engine` 传入元数据，也可以给 IPv4 注入独立的过滤实现。共享的管理结构用于表达规则，不绑定具体系统调用实现。
 

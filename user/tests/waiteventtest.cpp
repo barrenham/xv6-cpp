@@ -1,6 +1,6 @@
-#include "kernel/support/types.h"
-#include "kernel/process/signals/signal.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/process/boundary/signal.h"
+#include "kernel/services/process/boundary/wait_status.h"
 #include "user/runtime/user.h"
 
 namespace

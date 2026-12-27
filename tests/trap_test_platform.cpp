@@ -11,13 +11,17 @@ module;
 #include <sys/wait.h>
 #include <unistd.h>
 #include "native_wait.h"
-#include "kernel/trap/arch/riscv/entry.h"
+#include "kernel/lower/traps/modules/arch/riscv/entry.h"
 
 module xv.trap;
 import :platform;
+import xv.timer;
+import xv.routes;
 
 namespace xv::trap::test
 {
+using xv::timer::TickClock;
+using xv::timer::TimerInterval;
 static_assert(TrapCause(8).kind() == CauseKind::UserSystemCall);
 static_assert(TrapCause(TrapCause::InterruptBit | 8).kind() == CauseKind::Other);
 static_assert(TrapCause(TrapCause::InterruptBit | 9).kind() ==
@@ -46,6 +50,7 @@ struct State
   TrapEvent event{TrapCause(8), 0x1000, 0, 0x9000};
   bool has_process = true;
   bool preempt = true;
+  bool irq_wakes_process = false;
   bool interrupts = false;
   bool resolve_success = true;
   bool exec_in_syscall = false;
@@ -290,11 +295,16 @@ void interrupt_contract()
   check(state.external == 1 && state.accounted_external == 1 && state.yields == 0 &&
             state.syscalls == 0,
         "external user interrupt dispatches without a forced yield");
+  reset(TrapCause::InterruptBit | 9);
+  state.irq_wakes_process = true;
+  ::usertrap();
+  check(state.external == 1 && state.yields == 1 && state.prepared_pc == 0x1000,
+        "external IRQ gives awakened work a scheduling opportunity after device completion");
   reset(TrapCause::InterruptBit | 5);
   current_time = TimerInterval;
-  const auto before = clock().uptime();
+  const auto before = xv::routes::timer_uptime.send();
   ::usertrap();
-  check(clock().uptime() == before + 1 && state.accounted_timer == 1 &&
+  check(xv::routes::timer_uptime.send() == before + 1 && state.accounted_timer == 1 &&
             state.accounted_user && state.yields == 1 &&
             state.deadline == current_time + TimerInterval,
         "timer interrupt counts, rearms and requests preemption");
@@ -378,12 +388,12 @@ void return_contract()
 
 void deadline_interrupt_contract()
 {
-  const auto before = clock().uptime();
+  const auto before = xv::routes::timer_uptime.send();
   reset(TrapCause::InterruptBit | 5);
   current_time = 5 * TimerInterval + 10000;
   state.preempt = false;
   ::usertrap();
-  check(clock().uptime() == before && state.accounted_timer == 0 &&
+  check(xv::routes::timer_uptime.send() == before && state.accounted_timer == 0 &&
             state.accounted_deadline == 1 && state.scheduler_ticks == 0 &&
             state.yields == 1 && state.deadline == 6 * TimerInterval,
         "deadline IRQ wakes promptly without advancing uptime or policy tick");
@@ -466,7 +476,7 @@ void deliver_signals()
   }
 }
 
-bool interrupted()
+extern "C" bool xv_test_timer_interrupted()
 {
   return killed();
 }
@@ -563,10 +573,11 @@ void dispatch_system_call()
   }
 }
 
-void dispatch_external_interrupt()
+bool dispatch_external_interrupt()
 {
   ++test::state.external;
   test::log("external");
+  return test::state.irq_wakes_process;
 }
 
 bool resolve_page_fault(Word address, MemoryAccess access)
@@ -623,12 +634,12 @@ void restore_kernel(const TrapEvent &event)
   std::_Exit(43);
 }
 
-int hart_id()
+extern "C" int xv_test_timer_hart_id()
 {
   return test::current_hart;
 }
 
-Word time()
+extern "C" Word xv_test_timer_time()
 {
   return test::current_time.load();
 }
@@ -637,29 +648,29 @@ void service_timer_devices(bool)
 {
 }
 
-void arm_timer(Word deadline)
+bool dispatch_timer_clock()
+{
+  return xv::routes::timer_interrupt.from_lower();
+}
+
+extern "C" void xv_test_timer_arm_timer(Word deadline)
 {
   test::state.deadline = deadline;
   test::log("arm");
 }
 
-void prepare_interruptible_sleep(void *channel)
-{
-  prepare_sleep(channel);
-}
-
-void prepare_sleep(void *channel)
+extern "C" void xv_test_timer_prepare_interruptible_sleep(void *channel)
 {
   xv_test_prepare_sleep(channel);
   ++test::registrations;
 }
 
-void sleep()
+extern "C" void xv_test_timer_sleep()
 {
   xv_test_sleep();
 }
 
-void wakeup(void *channel)
+extern "C" void xv_test_timer_wakeup(void *channel)
 {
   ++test::wakeups;
   xv_test_wakeup(channel);
@@ -669,7 +680,8 @@ void wakeup(void *channel)
 extern "C" int run_trap_contracts()
 {
   using namespace xv::trap;
-  initialize();
+  xv::timer::wire_routes();
+  xv::timer::initialize();
   test::dispatch_contract();
   test::syscall_contract();
   test::signal_contract();

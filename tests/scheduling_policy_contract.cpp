@@ -1,4 +1,4 @@
-#include "kernel/process/scheduler/policies/scheduling_policy.h"
+#include "kernel/services/scheduler/modules/policies/scheduling_policy.h"
 #include <cstdio>
 #include <cstdlib>
 #include <vector>

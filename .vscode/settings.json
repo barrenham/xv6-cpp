@@ -1,8 +1,8 @@
 {
-  "clangd.path": "/home/barrenham/miniconda3/envs/OS-LAB/bin/clangd",
+  "clangd.path": "/home/barrenham/miniconda3/envs/os-lab/bin/clangd",
   "clangd.arguments": [
     "--background-index",
-    "--query-driver=/home/barrenham/miniconda3/envs/OS-LAB/bin/g++,/home/barrenham/miniconda3/envs/OS-LAB/bin/clang++"
+    "--query-driver=/home/barrenham/miniconda3/envs/os-lab/bin/g++,/home/barrenham/miniconda3/envs/os-lab/bin/clang++"
   ],
   "cmake.useCMakePresets": "always",
   "C_Cpp.intelliSenseEngine": "disabled",

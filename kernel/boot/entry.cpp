@@ -1,6 +1,6 @@
 import xv.boot;
 
-#include "kernel/support/param.h"
+#include "kernel/core/support/param.h"
 
 // Symbols referenced by entry.S retain C linkage.
 extern "C"

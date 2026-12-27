@@ -1,5 +1,5 @@
 #include "user/fs/backends/ext4/volume.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>

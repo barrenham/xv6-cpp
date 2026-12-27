@@ -1,9 +1,9 @@
 #include "user/runtime/ui.h"
 #include "backend.h"
 #include "application.h"
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 import xv.userfs;
 
 namespace

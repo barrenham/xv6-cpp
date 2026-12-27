@@ -1,7 +1,7 @@
 #pragma once
 #include "buffer.h"
-#include "kernel/fs/stat.h"
-#include "kernel/support/param.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/core/support/param.h"
 
 namespace vim
 {

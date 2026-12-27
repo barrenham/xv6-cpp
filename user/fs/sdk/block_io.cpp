@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/io/block.h"
 #include "kernel/io/fs_service.h"
 #include "kernel/io/fs_resources.h"

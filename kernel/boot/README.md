@@ -11,7 +11,7 @@ entry.S: _entry（设置每核启动栈）
   → xv::boot::enter（机器态）
   → mret
   → xv::boot::run（监管态）
-  → xv::process::scheduler().run()
+  → 调度入口路由 → SchedulerRuntime::run()
 ```
 
 - `start.cpp`：保存引导核收到的设备树地址，配置特权级、异常/中断委派、
@@ -28,4 +28,4 @@ entry.S: _entry（设置每核启动栈）
 
 临时启动栈仍为每 hart 4 KiB，完成初始化后从内存服务取得默认 2 MiB 的可增长调度栈。
 `enter_scheduler_stack` 切换 SP 并尾调用 `scheduler_on_stack`，此后调度与空闲中断使用
-新栈；调度栈初始提交 32 KiB，容量与进程内核栈由同一构建参数控制。无全局构造函数。
+新栈。调度栈初始提交 16 KiB，容量与进程内核栈由同一构建参数控制。无全局构造函数。

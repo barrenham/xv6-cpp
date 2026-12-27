@@ -1,7 +1,7 @@
 module;
 #include "user/runtime/user.h"
 #include "user/fs/supervisor/workspace.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "kernel/io/boot_assets.h"
 #include "kernel/io/dirent.h"
 module xv.userfs.catalog;

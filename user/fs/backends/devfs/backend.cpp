@@ -1,8 +1,8 @@
 module;
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "kernel/io/fs_resources.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/fs/backends/xv6/format.h"
 module xv.userfs.devfs;
 import xv.userfs;
@@ -30,12 +30,14 @@ void DeviceBackend::name(unsigned number, char *out)
   *out = 0;
 }
 
-bool DeviceBackend::device(unsigned index, Attributes &out, char *name)
+bool DeviceBackend::device(unsigned index, Attributes &out, char *name, bool identity)
 {
   xv::fsservice::Device record{};
-  if (resources_.query(xv::fsservice::Operation::Device, index, record) != 1)
+  const auto operation = identity ? xv::fsservice::Operation::DeviceByIndex
+                                  : xv::fsservice::Operation::Device;
+  if (resources_.query(operation, index, record) != 1)
     return false;
-  out = {DeviceBase + index, 0, 0, 0, record.mode,
+  out = {DeviceBase + record.index, 0, 0, 0, record.mode,
          record.block ? unsigned(T_BLOCK) : unsigned(T_DEVICE), 1,
          record.major, record.minor};
   if (name) strcpy(name, record.name);
@@ -63,8 +65,8 @@ int DeviceBackend::getattr(unsigned node, Attributes &out)
     out = {node, 0, 0, 0, 0755, T_DIR, 2};
     return 0;
   }
-  if (node >= DeviceBase && node < DeviceBase + 32)
-    return device(node - DeviceBase, out) ? 0 : -1;
+  if (node >= DeviceBase)
+    return device(node - DeviceBase, out, nullptr, true) ? 0 : -1;
   if (node >= PtyBase && node < PtyBase + 64)
     return pty(node - PtyBase, out, false) ? 0 : -1;
   return -1;
@@ -78,13 +80,12 @@ int DeviceBackend::lookup(unsigned parent, const char *entry, Attributes &out)
   if (parent == Root)
   {
     if (!strcmp(entry, "pts")) return getattr(Pts, out);
-    for (unsigned index = 0; index < 32; ++index)
+    for (unsigned index = 0; ; ++index)
     {
       char name[32];
       if (!device(index, out, name)) return -1;
       if (!strcmp(entry, name)) return 0;
     }
-    return -1;
   }
   unsigned number;
   return decimal(entry, number) && pty(number, out, true) ? 0 : -1;
@@ -105,7 +106,7 @@ int DeviceBackend::readdir(unsigned parent, unsigned long offset, Entry &out)
       strcpy(out.name, "pts");
       if (getattr(Pts, out.attributes) < 0) return -1;
     }
-    else if (offset >= 35 || !device(offset - 3, out.attributes, out.name)) return 0;
+    else if (offset - 3 > 0xffffffffUL || !device(offset - 3, out.attributes, out.name)) return 0;
   }
   else
   {

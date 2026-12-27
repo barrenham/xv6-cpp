@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Boot private diagnostic kernels for critical-section stack fault boundaries."""
 from qemu_boot import bootstrap_args
+from kernel_probe_build import build_kernel_probe
 import argparse
-import json
 import os
 from pathlib import Path
 import selectors
 import shutil
-import shlex
 import subprocess
 import tempfile
 import time
@@ -19,10 +18,6 @@ parser.add_argument('--kernel', required=True, type=Path)
 parser.add_argument('--image', required=True, type=Path)
 a = parser.parse_args()
 build = a.kernel.resolve().parent
-commands = json.loads((build / 'compile_commands.json').read_text())
-compile = next(item for item in commands if item['file'].endswith('/trap/arch/riscv/kernel_platform.cpp'))
-link = subprocess.check_output([a.ninja, '-C', str(build), '-t', 'commands', 'kernel.elf'], text=True).splitlines()[-1]
-link = shlex.split(link.split(' && ')[1])
 expectations = {1: b'kernel stack locked growth: OK', 2: b'kernel stack: protection fault',
                 3: b'kernel stack: emergency frames exhausted', 4: b'kernel stack: guard overflow',
                 5: b'kernel virtual pool: 1000 stacks, fragmentation and reuse OK',
@@ -33,17 +28,7 @@ with tempfile.TemporaryDirectory(prefix='vm-stack-', dir=build) as temporary:
     image = root / 'fs.img'
     shutil.copyfile(a.image, image)
     for mode, expected in expectations.items():
-        command = shlex.split(compile['command'])
-        original = command[command.index('-o') + 1]
-        obj = root / f'probe-{mode}.o'
-        kernel = root / f'probe-{mode}.elf'
-        assert '-DXV_VM_SELF_TEST=0' in command, 'diagnostic compile definition missing'
-        command[command.index('-DXV_VM_SELF_TEST=0')] = f'-DXV_VM_SELF_TEST={mode}'
-        command[command.index('-o') + 1] = str(obj)
-        subprocess.run(command, cwd=compile['directory'], check=True)
-        command = [str(obj) if item == original else item for item in link]
-        command[command.index('-o') + 1] = str(kernel)
-        subprocess.run(command, cwd=compile['directory'], check=True)
+        kernel = build_kernel_probe(build, a.ninja, root, mode)
         # 1000 stacks also fit when each reservation uses the supported 64 MiB
         # capacity (32 leaf-table pages plus the initial data-page suffix per stack).
         ram = '256M' if mode == 5 else '128M'

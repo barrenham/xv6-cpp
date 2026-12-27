@@ -2,10 +2,11 @@ module;
 #include "user/runtime/ui.h"
 #include "user/runtime/user.h"
 #include "user/fs/supervisor/workspace.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/image_paths.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/image_paths.h"
+#include "kernel/services/filesystem/boundary/abi/mount.h"
 #include "user/services/protocol.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/services/process/boundary/wait_status.h"
 module xv.userfs.bootstrap;
 import xv.userfs.catalog;
 import xv.userfs.launcher;
@@ -23,7 +24,7 @@ struct Mount
 
 struct Configuration
 {
-  char root[32] = "auto", init[128] = XV_INIT_PATH;
+  char root[32] = "auto", root_source[32]{}, init[128] = XV_INIT_PATH;
   Mount mounts[16]{};
   unsigned count = 0;
 };
@@ -107,6 +108,12 @@ configuration(Configuration &out) {
       }
       strcpy(out.root, value);
     }
+    else if (!strcmp(line, "root_source"))
+    {
+      if (!*value || strlen(value) >= sizeof(out.root_source))
+        return false;
+      strcpy(out.root_source, value);
+    }
     else if (!strcmp(line, "init"))
     {
       if (*value != '/' || strlen(value) >= sizeof(out.init))
@@ -171,6 +178,11 @@ bundled(const char *type, catalog::Plugin &out) {
   return false;
 }
 
+bool disk_backend(const char *type)
+{
+  return !strcmp(type, "ext3") || !strcmp(type, "xv6") || !strcmp(type, "ext4");
+}
+
 int
 initialize(const char *path) {
   int pid = fork();
@@ -224,42 +236,43 @@ run() {
     fatal("invalid boot plugin configuration");
   }
   auto &root = storage->plugin;
-  bool selected = false;
-  if (strcmp(config->root, "auto"))
+  int root_pid = 0;
+  if (!strcmp(config->root, "auto") || disk_backend(config->root))
   {
-    selected = bundled(config->root, root);
+    close(3);
+    if (mountfs(config->root, "/", config->root_source, nullptr) < 0)
+    {
+      fatal("cannot mount in-kernel root backend");
+    }
+    mount_info mounted{};
+    if (mountinfo(0, &mounted) != 1) fatal("cannot describe root backend");
+    ui::info("fsboot: %s mounted at /, kernel backend\n", mounted.type);
   }
   else
   {
-    for (unsigned i = 0; catalog::bundled(i, root); ++i)
+    if (!bundled(config->root, root))
     {
-      if (root.resource == catalog::Resource::Block && launcher::probe(root, 3) == 0)
-      {
-        selected = true;
-        break;
-      }
+      fatal("no root filesystem plugin matches the configuration");
     }
+    int source;
+    if (root.resource == catalog::Resource::Block && !config->root_source[0])
+      source = 3;
+    else
+    {
+      if (root.resource == catalog::Resource::Block)
+        close(3);
+      source = launcher::source(root, config->root_source);
+    }
+    if ((root.resource == catalog::Resource::File ||
+         root.resource == catalog::Resource::Block) && source < 0)
+    {
+      fatal("root source unavailable");
+    }
+    root_pid = launcher::start(root, root.type, "/", source, true, root.mode);
+    if (source >= 0 && source != 3) close(source);
+    close(3);
+    if (root_pid < 0) fatal("cannot mount root plugin");
   }
-  if (!selected)
-  {
-    fatal("no root filesystem plugin recognized the source");
-  }
-  int root_source =
-      root.resource == catalog::Resource::Block ? 3 : launcher::source(root);
-  if (root.resource == catalog::Resource::File && root_source < 0)
-  {
-    fatal("root source unavailable");
-  }
-  int root_pid = launcher::start(root, root.type, "/", root_source, true, root.mode);
-  if (root_source >= 0 && root_source != 3)
-  {
-    close(root_source);
-  }
-  if (root_pid < 0)
-  {
-    fatal("cannot mount root plugin");
-  }
-  close(3);
   if (chdir("/") < 0)
   {
     fatal("cannot select root cwd");
@@ -269,6 +282,17 @@ run() {
   {
     auto &plugin = storage->plugin;
     const auto &entry = config->mounts[i];
+    const bool memory = !strcmp(entry.type, "ramfs");
+    if (memory || disk_backend(entry.type) || !strcmp(entry.type, "devfs") ||
+        !strcmp(entry.type, "proc") || !strcmp(entry.type, "procfs"))
+    {
+      char mode[] = "mode=0000";
+      for (unsigned i = 0; i < 4; ++i) mode[8 - i] = '0' + ((entry.mode >> (3 * i)) & 7);
+      if (mountfs(entry.type, entry.path, nullptr, memory ? mode : nullptr) < 0)
+        fatal("cannot mount in-kernel boot backend");
+      ui::info("fsboot: %s mounted at %s, kernel backend\n", entry.type, entry.path);
+      continue;
+    }
     if (!bundled(entry.type, plugin))
     {
       fatal("boot mount plugin missing");

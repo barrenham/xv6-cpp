@@ -1,6 +1,6 @@
 #include "application.h"
 #include "editor.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 #include "user/runtime/ui.h"
 
 extern "C" int

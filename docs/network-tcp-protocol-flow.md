@@ -5,10 +5,10 @@
 
 ## 从哪里读
 
-- [tcp.cppm](../kernel/net/transport/tcp.cppm)：保留 TcpProtocol 类及其私有 ReceiveFlow/TransmitFlow 声明。
-- [tcp_protocol.cpp](../kernel/net/transport/tcp_protocol.cpp)：业务入口和上下文组装。
-- [receive.cppm](../kernel/net/transport/tcp_protocol/receive.cppm)：接收上下文、校验条件、接收器调用和 RST 动作。
-- [transmit.cppm](../kernel/net/transport/tcp_protocol/transmit.cppm)：发送上下文、路由和分配条件、TCP 编码与 IPv4 发送动作。
+- [tcp.cppm](../kernel/services/network/modules/transport/tcp.cppm)：保留 TcpProtocol 类及其私有 ReceiveFlow/TransmitFlow 声明。
+- [tcp_protocol.cpp](../kernel/services/network/modules/transport/tcp_protocol.cpp)：业务入口和上下文组装。
+- [receive.cppm](../kernel/services/network/modules/transport/tcp_protocol/receive.cppm)：接收上下文、校验条件、接收器调用和 RST 动作。
+- [transmit.cppm](../kernel/services/network/modules/transport/tcp_protocol/transmit.cppm)：发送上下文、路由和分配条件、TCP 编码与 IPv4 发送动作。
 
 动作和条件按接收、发送分组在 `transport/tcp_protocol/` 子目录，避免每个节点单独一个文件。
 这两个文件是 `xv.net` 的内部接口分区，登记在 `cmake/net-modules.cmake`，由内核与原生测试共同编译；

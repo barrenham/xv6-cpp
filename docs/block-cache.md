@@ -45,7 +45,7 @@ LruBlockCache 用一把全局自旋锁保护整个缓存的身份、引用数和
 
 线性基线保留旧的全局锁、线性查询与双向 LRU，只加入同样的统计、明确的未分配状态和相同的锁竞争测量方法。探测次数在一轮扫描结束后汇总，避免基线逐节点更新统计而新版只更新一次，造成不公平的计时差异。
 
-[基线补丁](block-cache-linear-baseline.patch) 仅供隔离构建；[构建工具](../tools/build_cache_baseline.py) 会复制源码到指定目录并在那里应用，不改开发目录的实现。
+以下命令记录了原有对照实验。基线补丁与实验时的缓存实现和源码路径配套，当前内核版本无法直接应用该补丁。[基线补丁](block-cache-linear-baseline.patch) · [隔离构建工具](../tools/build_cache_baseline.py)
 
 ```sh
 python tools/build_cache_baseline.py --output build/cache-linear --native

@@ -2,8 +2,8 @@ module;
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "kernel/fs/poll.h"
-#include "kernel/net/errno.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/network/boundary/abi/errno.h"
 module xv.net;
 import :registry;
 import :loopback;
@@ -30,10 +30,11 @@ struct LocalStack
   RoutingTable routes{interfaces};
   Ipv4Layer ip{interfaces, routes};
   LoopbackInterface loopback;
-  IcmpProtocol icmp{ip};
-  UdpProtocol udp{ip, icmp};
-  TcpProtocol tcp{ip};
-  SocketRegistry sockets{ip, udp, tcp};
+  Ipv4Services ipv4 = Ipv4Services::connect(ip);
+  IcmpProtocol icmp{ipv4};
+  UdpProtocol udp{ipv4, icmp.unreachable_route()};
+  TcpProtocol tcp{ipv4};
+  SocketRegistry sockets{ipv4, udp.send_route(), tcp.send_route()};
 
   LocalStack()
   {

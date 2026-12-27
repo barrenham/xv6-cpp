@@ -4,6 +4,7 @@
 import xv.print;
 extern "C" const char *captured_print();
 extern "C" void reset_print();
+extern "C" void bind_print_capture();
 
 static void check(const char *expected)
 {
@@ -18,6 +19,7 @@ static void check(const char *expected)
 
 int main()
 {
+  bind_print_capture();
   xv::print::initialize();
   xv::print::printk("plain text");
   check("plain text");

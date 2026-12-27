@@ -11,11 +11,11 @@
 3. 最后进入类对应的子目录：内部 `.cppm` 定义 `Owner::SomeFlow`、Context、具名动作/条件和 Graph。
    一个文件聚合相关流程，不为每个节点创建独立文件。
 
-例如 `TcpProtocol` 在 [tcp.cppm](../kernel/net/transport/tcp.cppm) 中仍是完整的协议类，
+例如 `TcpProtocol` 在 [tcp.cppm](../kernel/services/network/modules/transport/tcp.cppm) 中仍是完整的协议类，
 私有声明 `ReceiveFlow` 和 `TransmitFlow`。它的入口仍在
-[tcp_protocol.cpp](../kernel/net/transport/tcp_protocol.cpp)，实际节点与图分别在
-[tcp_protocol/receive.cppm](../kernel/net/transport/tcp_protocol/receive.cppm) 和
-[tcp_protocol/transmit.cppm](../kernel/net/transport/tcp_protocol/transmit.cppm)。
+[tcp_protocol.cpp](../kernel/services/network/modules/transport/tcp_protocol.cpp)，实际节点与图分别在
+[tcp_protocol/receive.cppm](../kernel/services/network/modules/transport/tcp_protocol/receive.cppm) 和
+[tcp_protocol/transmit.cppm](../kernel/services/network/modules/transport/tcp_protocol/transmit.cppm)。
 
 ```mermaid
 classDiagram
@@ -40,33 +40,33 @@ Flow 是原类的私有嵌套类型。它能访问原类私有状态，因此不
 
 | 原类 / 主体接口 | 已声明的处理流程 | 节点所在子目录 |
 | --- | --- | --- |
-| `TcpProtocol` / `transport/tcp.cppm` | TCP 校验、接收器分派、RST，路由、编码和发送 | [transport/tcp_protocol](../kernel/net/transport/tcp_protocol/) |
-| `UdpProtocol` / `transport/udp.cppm` | UDP 校验、接收器分派、ICMP 不可达和发送 | [transport/udp](../kernel/net/transport/udp/) |
-| `TcpSocket` / `socket/tcp_socket.cppm` | 主动/被动/同时握手、接收、窗口、ACK、发送循环、重传、persist、FIN、定时回收，以及 connect/listen/accept/read/write/poll/shutdown/close | [socket/tcp](../kernel/net/socket/tcp/) |
-| `SocketRegistry`、`InetSocket` / `socket/registry.cppm` | 对象创建与失败销毁、连接/监听分派、绑定和自动绑定 | [socket/registry](../kernel/net/socket/registry/) |
-| `DatagramSocket` / `socket/udp_socket.cppm` | connect、发送、匹配入队、接收等待和复制 | [socket/udp](../kernel/net/socket/udp/) |
-| `Ipv4Layer` / `ip/ipv4.cppm` | 接收、目的分类、INPUT、引导分派、普通发送与 DHCP 引导发送 | [ip/ipv4](../kernel/net/ip/ipv4/) |
-| `Ipv4Reassembly` / `ip/reassembly.cppm` | 片段检查、重组槽操作、等待/拒绝/完成与首部修复 | [ip/reassembly](../kernel/net/ip/reassembly/) |
-| `IcmpProtocol` / `ip/icmp.cppm` | Echo 应答和端口不可达应答 | [ip/icmp](../kernel/net/ip/icmp/) |
-| `RoutingTable` / `ip/routing.cppm` | 路由有效性、逐项选路、手工增删、租约匹配和整组替换 | [ip/routing](../kernel/net/ip/routing/) |
-| `AddressConfiguration` / `interface/address_configuration.cppm` | 静态地址增删、租约安装/移除和代次更新 | [interface/address](../kernel/net/interface/address/) |
-| `NetworkInterface`、`InterfaceRegistry` / `interface/interface.cppm` | 入站计数/交付/丢弃、登记检查、启动添加、运行期发布/撤销及封存 | [interface/registry](../kernel/net/interface/registry/) |
-| `EthernetInterface` / `interface/ethernet_interface.cppm` | 普通发送、广播/邻居选择和引导发送 | [interface/ethernet](../kernel/net/interface/ethernet/) |
-| `LoopbackInterface` / `interface/loopback.cppm` | 入队和最多 64 次出队交付循环 | [interface/loopback](../kernel/net/interface/loopback/) |
-| `IpInIpInterface`、`IpInIpProtocol` / `interface/tunnel.cppm` | 封装/失败恢复、匹配/解封、隧道登记和接收分派 | [interface/tunnel](../kernel/net/interface/tunnel/) |
-| `EthernetLayer` / `link/ethernet.cppm` | 长度/网桥/目的筛选、协议扫描、设备发送和首部回滚 | [link/ethernet](../kernel/net/link/ethernet/) |
-| `ArpCache` / `link/arp.cppm` | 缓存命中或排队、请求、学习、逐项刷新、重试和超时 | [link/arp](../kernel/net/link/arp/) |
-| `BridgeInterface`、`BridgeManager` / `bridge/bridge.cppm` | 帧校验、学习/选出口、逐项克隆转发/本地交付，以及成员变更与管理命令 | [bridge/forward](../kernel/net/bridge/forward/)、[bridge/manager](../kernel/net/bridge/manager/) |
-| `DhcpManager` / `dhcp/client.cppm` | 管理命令、请求发送、Offer/ACK/NAK、安装/回滚/Decline、续租/重绑定/过期 | [dhcp/flows](../kernel/net/dhcp/flows/) |
-| `DhcpCodec` / `dhcp/message.cppm` | 编码、带 overload 的解码、TLV 迭代与租约校验 | [dhcp/flows](../kernel/net/dhcp/flows/) |
-| `Firewall` / `filter/filter.cppm`，`filter::Engine` / `filter/engine.h` | hook 映射、元数据解码、管理命令和规则解释器 | [filter/flows](../kernel/net/filter/flows/) |
-| `NetworkManager` / `core/control.cppm` | 管理请求、查询序列化、修改分派和锁外失效通知 | [core/control](../kernel/net/core/control/) |
-| `TcpCongestion`、`RetransmissionTimer` / 对应原 `transport/*.cppm` | 重复 ACK、恢复/慢启动/拥塞避免，以及 RTT 采样与计时更新 | [transport/algorithms](../kernel/net/transport/algorithms/) |
-| `TcpPageBuffer`、`TcpSendBuffer`、`TcpReceiveBuffer` / `transport/stream_buffer.cppm` | 页初始化、追加，以及 FIN/字节插入/连续前沿推进 | [transport/algorithms](../kernel/net/transport/algorithms/) |
-| 服务组装入口 / `net.cppm` | 初始化与定时处理顺序；保留 constinit 服务对象 | [core/service.cpp](../kernel/net/core/service.cpp) |
+| `TcpProtocol` / `modules/transport/tcp.cppm` | TCP 校验、接收器分派、RST，路由、编码和发送 | [transport/tcp_protocol](../kernel/services/network/modules/transport/tcp_protocol/) |
+| `UdpProtocol` / `modules/transport/udp.cppm` | UDP 校验、接收器分派、ICMP 不可达和发送 | [transport/udp](../kernel/services/network/modules/transport/udp/) |
+| `TcpSocket` / `modules/socket/tcp_socket.cppm` | 主动/被动/同时握手、接收、窗口、ACK、发送循环、重传、persist、FIN、定时回收，以及 connect/listen/accept/read/write/poll/shutdown/close | [socket/tcp](../kernel/services/network/modules/socket/tcp/) |
+| `SocketRegistry`、`InetSocket` / `modules/socket/registry.cppm` | 对象创建与失败销毁、连接/监听分派、绑定和自动绑定 | [socket/registry](../kernel/services/network/modules/socket/registry/) |
+| `DatagramSocket` / `modules/socket/udp_socket.cppm` | connect、发送、匹配入队、接收等待和复制 | [socket/udp](../kernel/services/network/modules/socket/udp/) |
+| `Ipv4Layer` / `modules/ipv4/ipv4.cppm` | 接收、目的分类、INPUT、引导分派、普通发送与 DHCP 引导发送 | [ip/ipv4](../kernel/services/network/modules/ipv4/flows/) |
+| `Ipv4Reassembly` / `modules/ipv4/reassembly.cppm` | 片段检查、重组槽操作、等待/拒绝/完成与首部修复 | [ip/reassembly](../kernel/services/network/modules/ipv4/reassembly/) |
+| `IcmpProtocol` / `modules/icmp/icmp.cppm` | Echo 应答和端口不可达应答 | [ip/icmp](../kernel/services/network/modules/icmp/flows/) |
+| `RoutingTable` / `modules/routing/routing.cppm` | 路由有效性、逐项选路、手工增删、租约匹配和整组替换 | [ip/routing](../kernel/services/network/modules/routing/flows/) |
+| `AddressConfiguration` / `modules/interfaces/address_configuration.cppm` | 静态地址增删、租约安装/移除和代次更新 | [interface/address](../kernel/services/network/modules/interfaces/address/) |
+| `NetworkInterface`、`InterfaceRegistry` / `modules/interfaces/interface.cppm` | 入站计数/交付/丢弃、登记检查、启动添加、运行期发布/撤销及封存 | [interface/registry](../kernel/services/network/modules/interfaces/registry/) |
+| `EthernetInterface` / `modules/interfaces/ethernet_interface.cppm` | 普通发送、广播/邻居选择和引导发送 | [interface/ethernet](../kernel/services/network/modules/interfaces/ethernet/) |
+| `LoopbackInterface` / `modules/interfaces/loopback.cppm` | 入队和最多 64 次出队交付循环 | [interface/loopback](../kernel/services/network/modules/interfaces/loopback/) |
+| `IpInIpInterface`、`IpInIpProtocol` / `modules/interfaces/tunnel.cppm` | 封装/失败恢复、匹配/解封、隧道登记和接收分派 | [interface/tunnel](../kernel/services/network/modules/interfaces/tunnel/) |
+| `EthernetLayer` / `modules/ethernet/ethernet.cppm` | 长度/网桥/目的筛选、协议扫描、设备发送和首部回滚 | [link/ethernet](../kernel/services/network/modules/ethernet/flows/) |
+| `ArpCache` / `modules/arp/arp.cppm` | 缓存命中或排队、请求、学习、逐项刷新、重试和超时 | [link/arp](../kernel/services/network/modules/arp/flows/) |
+| `BridgeInterface`、`BridgeManager` / `modules/bridge/bridge.cppm` | 帧校验、学习/选出口、逐项克隆转发/本地交付，以及成员变更与管理命令 | [bridge/forward](../kernel/services/network/modules/bridge/forward/)、[bridge/manager](../kernel/services/network/modules/bridge/manager/) |
+| `DhcpManager` / `modules/dhcp/client.cppm` | 管理命令、请求发送、Offer/ACK/NAK、安装/回滚/Decline、续租/重绑定/过期 | [dhcp/flows](../kernel/services/network/modules/dhcp/flows/) |
+| `DhcpCodec` / `modules/dhcp/message.cppm` | 编码、带 overload 的解码、TLV 迭代与租约校验 | [dhcp/flows](../kernel/services/network/modules/dhcp/flows/) |
+| `Firewall` / `modules/firewall/filter.cppm`，`filter::Engine` / `modules/firewall/engine.h` | hook 映射、元数据解码、管理命令和规则解释器 | [filter/flows](../kernel/services/network/modules/firewall/flows/) |
+| `NetworkManager` / `modules/management/control.cppm` | 管理请求、查询序列化、修改分派和锁外失效通知 | [管理流程](../kernel/services/network/modules/management/flows/) |
+| `TcpCongestion`、`RetransmissionTimer` / 对应原 `modules/transport/*.cppm` | 重复 ACK、恢复/慢启动/拥塞避免，以及 RTT 采样与计时更新 | [transport/algorithms](../kernel/services/network/modules/transport/algorithms/) |
+| `TcpPageBuffer`、`TcpSendBuffer`、`TcpReceiveBuffer` / `modules/transport/stream_buffer.cppm` | 页初始化、追加，以及 FIN/字节插入/连续前沿推进 | [transport/algorithms](../kernel/services/network/modules/transport/algorithms/) |
+| 服务组装入口 / `internal/stack.cpp` | 初始化与定时处理顺序；保留 constinit 服务对象 | [stack.cpp](../kernel/services/network/internal/stack.cpp) |
 
 纯头文件的过滤器核心仍能脱离 C++ Modules 单独编译。它的类继续定义在原头文件，私有流程定义在
-`filter/flows/*.h`。没有为了统一文件后缀破坏它原有的无分配、无锁纯规则核心边界。
+`modules/firewall/flows/*.h`。没有为了统一文件后缀破坏它原有的无分配、无锁纯规则核心边界。
 
 完整类清单、实际图定义位置及保留原语的逐类理由见
 [迁移覆盖清单](network-flow-coverage.json)。抽象接收契约、Packet、ConfigurationGuard、

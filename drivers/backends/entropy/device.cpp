@@ -1,7 +1,7 @@
 module;
-#include "kernel/support/flow.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/io_status.h"
+#include "kernel/core/support/flow.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
 module xv.drivers;
 import :entropy;
 import :platform;

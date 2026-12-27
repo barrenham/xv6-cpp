@@ -1,10 +1,11 @@
 module;
+#include "kernel/io/filesystem_types.h"
 #include "tests/process_test_hooks.h"
 
-module xv.process;
-import :resource_platform;
+module xv.fs;
+import :descriptor_platform;
 
-namespace xv::process::detail
+namespace xv::fs::detail
 {
 xv::fs::File *retain_file(xv::fs::File *file)
 {
@@ -33,4 +34,4 @@ void release_inode(xv::fs::Inode *node)
 {
   test_resource_fail(message);
 }
-} // namespace xv::process::detail
+} // namespace xv::fs::detail

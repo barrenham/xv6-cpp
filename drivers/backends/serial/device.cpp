@@ -1,5 +1,5 @@
 module;
-#include "kernel/fs/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
 
 module xv.drivers;
 import :uart_flow;

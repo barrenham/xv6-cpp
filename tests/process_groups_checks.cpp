@@ -7,8 +7,8 @@ module;
 #include <vector>
 
 module xv.process;
-import :groups;
-import :group_platform;
+import :manager.groups;
+import :manager.groups.platform;
 
 namespace xv::process::group_test
 {

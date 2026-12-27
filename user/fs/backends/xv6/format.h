@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 // On-disk file system format.
 // Used by the xv6 userspace backend, filesystem tools and compatibility tests.
 

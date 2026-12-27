@@ -62,9 +62,7 @@ public:
 private:
 
   struct InitializeFlow;
-  struct TransmitFlow;
-  struct InterruptFlow;
-  void reclaim();
+  void reclaim_tx();
 
   struct TxDescriptor
   {
@@ -94,7 +92,9 @@ private:
   alignas(128) RxDescriptor rx_[Count]{};
   void *transmitted_[Count]{};
   void *received_[Count]{};
-  unsigned tx_tail_ = 0, rx_next_ = 0;
+  unsigned tx_head_ = 0, tx_tail_ = 0, tx_pending_ = 0;
+  unsigned rx_next_ = 0;
+  bool tx_irq_enabled_ = false, discarding_rx_ = false;
   EthernetReceiver *receiver_ = nullptr;
   bool ready_ = false;
 };

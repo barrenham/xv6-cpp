@@ -1,7 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "kernel/net/control.h"
+#include "kernel/services/network/boundary/abi/netctl.h"
 import xv.net;
 import xv.drivers;
 extern "C" int net_test_pages();
@@ -67,7 +67,7 @@ struct Fixture
   xv::net::LoopbackInterface loop;
   xv::net::EthernetInterface port{2,"dhcp"};
   xv::net::LeaseConfiguration configuration{interfaces,routes,loop};
-  xv::net::DhcpManager dhcp{interfaces,ip,configuration};
+  xv::net::DhcpManager dhcp{interfaces, xv::net::Ipv4Services::connect(ip), configuration};
   xv::net::NetworkManager manager{interfaces,routes,loop,nullptr,&dhcp};
   Media media,other_media; Probe probe;
   xv::net::EthernetInterface other{3,"other"};

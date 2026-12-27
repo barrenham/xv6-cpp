@@ -21,6 +21,7 @@ add_library(sdk STATIC
   "${XVFS_KIT_ROOT}/user/fs/sdk/thread_pool.cpp"
   "${XVFS_KIT_ROOT}/user/fs/sdk/shared_storage.cpp"
   "${XVFS_KIT_ROOT}/user/fs/sdk/dispatch.cpp"
+  "${XVFS_KIT_ROOT}/user/fs/sdk/dispatch_request.cpp"
   "${XVFS_KIT_ROOT}/user/fs/sdk/plugin.cpp"
   "${XVFS_KIT_ROOT}/user/fs/sdk/block_io.cpp")
 target_sources(sdk PUBLIC FILE_SET sdk_modules TYPE CXX_MODULES

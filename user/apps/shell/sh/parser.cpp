@@ -2,15 +2,15 @@
 #include "application.h"
 // Shell.
 
-#include "kernel/support/types.h"
-#include "kernel/support/param.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/param.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/io_status.h"
-#include "kernel/fs/poll.h"
-#include "kernel/tty/termios.h"
-#include "kernel/process/signals/signal.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/io/termios.h"
+#include "kernel/services/process/boundary/signal.h"
+#include "kernel/services/process/boundary/wait_status.h"
 #include "environment.h"
 #include "editor.h"
 

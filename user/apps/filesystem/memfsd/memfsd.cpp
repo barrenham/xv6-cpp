@@ -2,7 +2,7 @@
 #include "application.h"
 #include "backend.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 
 extern "C" int
 app_main(int argc, char **argv) {

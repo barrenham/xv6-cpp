@@ -3,6 +3,6 @@ drivers/vblk.elf
 drivers/serial.elf
 drivers/rng.elf
 drivers/mem.elf
-drivers/gpu.elf
-drivers/input.elf
+drivers/gpu.elf optional
+drivers/input.elf optional
 drivers/e1000.elf

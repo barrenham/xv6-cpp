@@ -1,5 +1,5 @@
 module;
-#include "kernel/support/flow.h"
+#include "kernel/core/support/flow.h"
 
 module xv.drivers;
 import :e1000;
@@ -9,6 +9,22 @@ namespace xv::drivers
 {
 
 namespace flow = xv::flow;
+
+namespace
+{
+constexpr unsigned InterruptCause = 0x00c0;
+constexpr unsigned InterruptMaskSet = 0x00d0;
+constexpr unsigned InterruptMaskClear = 0x00d8;
+constexpr unsigned TransmitTail = 0x3818;
+constexpr unsigned ReceiveTail = 0x2818;
+constexpr unsigned TxDone = 1U << 0;
+constexpr unsigned RxOverrun = 1U << 6;
+constexpr unsigned RxTimer = 1U << 7;
+constexpr unsigned DescriptorDone = 1U << 0;
+constexpr unsigned EndOfPacket = 1U << 1;
+constexpr unsigned MaxFrame = 1514;
+constexpr unsigned EthernetHeader = 14;
+}
 
 struct E1000::InitializeFlow
 {
@@ -31,7 +47,7 @@ struct E1000::InitializeFlow
 
   static void
   reset(Context &c) noexcept {
-    c.owner.registers_.write32(0xd8, ~0U);
+    c.owner.registers_.write32(InterruptMaskClear, ~0U);
     c.owner.registers_.write32(0, c.owner.registers_.read32(0) | (1U << 26));
     unsigned tries = 100000;
     while ((c.owner.registers_.read32(0) & (1U << 26)) && --tries)
@@ -47,8 +63,8 @@ struct E1000::InitializeFlow
 
   static void
   mac(Context &c) noexcept {
-    c.owner.registers_.write32(0xd8, ~0U);
-    c.owner.registers_.read32(0xc0);
+    c.owner.registers_.write32(InterruptMaskClear, ~0U);
+    c.owner.registers_.read32(InterruptCause);
     for (unsigned word = 0; word < 3; ++word)
     {
       c.owner.registers_.write32(0x14, 1 | (word << 8));
@@ -101,12 +117,12 @@ struct E1000::InitializeFlow
     c.owner.registers_.write32(0x3804, tx >> 32);
     c.owner.registers_.write32(0x3808, sizeof(c.owner.tx_));
     c.owner.registers_.write32(0x3810, 0);
-    c.owner.registers_.write32(0x3818, 0);
+    c.owner.registers_.write32(TransmitTail, 0);
     c.owner.registers_.write32(0x2800, rx);
     c.owner.registers_.write32(0x2804, rx >> 32);
     c.owner.registers_.write32(0x2808, sizeof(c.owner.rx_));
     c.owner.registers_.write32(0x2810, 0);
-    c.owner.registers_.write32(0x2818, Count - 1);
+    c.owner.registers_.write32(ReceiveTail, Count - 1);
     c.owner.registers_.write32(0x5400, unsigned(c.owner.mac_[0]) |
                                            (unsigned(c.owner.mac_[1]) << 8) |
                                            (unsigned(c.owner.mac_[2]) << 16) |
@@ -128,7 +144,7 @@ struct E1000::InitializeFlow
     detail::io_barrier();
     c.owner.ready_ = true;
     c.owner.registers_.write32(0x100, 2 | (1 << 15) | (1 << 26));
-    c.owner.registers_.write32(0xd0, (1 << 7) | 1);
+    c.owner.registers_.write32(InterruptMaskSet, RxTimer | RxOverrun);
   }
   struct Lock;
   struct Reset;
@@ -156,149 +172,6 @@ struct E1000::InitializeFlow
           flow::node<Start, flow::action<&start>, flow::stop>>>;
 };
 
-struct E1000::TransmitFlow
-{
-  struct Context
-  {
-    E1000 &owner;
-    void *page;
-    unsigned length;
-    TxDescriptor *descriptor = nullptr;
-    bool result = false;
-  };
-
-  static void
-  reclaim(Context &c) noexcept {
-    c.owner.reclaim();
-    c.descriptor = &c.owner.tx_[c.owner.tx_tail_];
-  }
-
-  static bool
-  space(Context &c) noexcept {
-    return !c.owner.transmitted_[c.owner.tx_tail_] &&
-           (c.owner.tx_tail_ + 1) % Count != c.owner.registers_.read32(0x3810);
-  }
-
-  static void
-  prepare(Context &c) noexcept {
-    c.descriptor->address = reinterpret_cast<unsigned long>(c.page);
-    c.descriptor->length = c.length;
-    c.descriptor->command = 1 | 2 | 8;
-    c.descriptor->status = 0;
-    c.owner.transmitted_[c.owner.tx_tail_] = c.page;
-  }
-
-  static void
-  publish(Context &c) noexcept {
-    detail::io_barrier();
-    c.owner.tx_tail_ = (c.owner.tx_tail_ + 1) % Count;
-    c.owner.registers_.write32(0x3818, c.owner.tx_tail_);
-    c.result = true;
-  }
-  struct Reclaim;
-  struct Prepare;
-  struct Publish;
-  using Graph = flow::graph<
-      Reclaim,
-      flow::types<flow::node<Reclaim, flow::action<&reclaim>,
-                             flow::branch<flow::condition<&space>, flow::go<Prepare>,
-                                          flow::stop>>,
-                  flow::node<Prepare, flow::action<&prepare>, flow::go<Publish>>,
-                  flow::node<Publish, flow::action<&publish>, flow::stop>>>;
-};
-
-struct E1000::InterruptFlow
-{
-  struct Context
-  {
-    E1000 &owner;
-    RxDescriptor *descriptor = nullptr;
-    unsigned status = 0, length = 0;
-    void *page = nullptr;
-  };
-
-  static void
-  acknowledge(Context &c) noexcept {
-    c.owner.registers_.read32(0xc0);
-  }
-
-  static void
-  inspect(Context &c) noexcept {
-    c.owner.lock_.acquire();
-    c.owner.reclaim();
-    c.descriptor = &c.owner.rx_[c.owner.rx_next_];
-    c.status = __atomic_load_n(&c.descriptor->status, __ATOMIC_ACQUIRE);
-  }
-
-  static bool
-  done(Context &c) noexcept {
-    return c.status & 1;
-  }
-
-  static void
-  unlock(Context &c) noexcept {
-    c.owner.lock_.release();
-  }
-
-  static void
-  replace(Context &c) noexcept {
-    detail::io_barrier();
-    c.length = c.descriptor->length;
-    bool valid =
-        (c.status & 2) && !c.descriptor->errors && c.length >= 14 && c.length <= 1514;
-    c.page = nullptr;
-    if (valid)
-    {
-      auto *replacement = detail::allocate_dma_page();
-      if (replacement)
-      {
-        c.page = c.owner.received_[c.owner.rx_next_];
-        c.owner.received_[c.owner.rx_next_] = replacement;
-        c.descriptor->address = reinterpret_cast<unsigned long>(replacement);
-      }
-    }
-  }
-
-  static void
-  publish(Context &c) noexcept {
-    c.descriptor->status = 0;
-    c.descriptor->errors = 0;
-    detail::io_barrier();
-    c.owner.registers_.write32(0x2818, c.owner.rx_next_);
-    c.owner.rx_next_ = (c.owner.rx_next_ + 1) % Count;
-    c.owner.lock_.release();
-  }
-
-  static bool
-  deliverable(Context &c) noexcept {
-    return c.page != nullptr;
-  }
-
-  static void
-  deliver(Context &c) noexcept {
-    c.owner.receiver_->receive_frame(c.page, c.length);
-  }
-  struct Acknowledge;
-  struct Inspect;
-  struct Unlock;
-  struct Replace;
-  struct Publish;
-  struct Deliver;
-  using Graph = flow::graph<
-      Acknowledge,
-      flow::types<
-          flow::node<Acknowledge, flow::action<&acknowledge>, flow::go<Inspect>>,
-          flow::node<Inspect, flow::action<&inspect>,
-                     flow::branch<flow::condition<&done>, flow::go<Replace>,
-                                  flow::go<Unlock>>>,
-          flow::node<Unlock, flow::action<&unlock>, flow::stop>,
-          flow::node<Replace, flow::action<&replace>, flow::go<Publish>>,
-          flow::node<Publish, flow::action<&publish>,
-                     flow::branch<flow::condition<&deliverable>, flow::go<Deliver>,
-                                  flow::go<Inspect>>>,
-          flow::node<Deliver, flow::action<&deliver>, flow::go<Inspect>>>>;
-};
-
 void
 E1000::initialize() {
   InitializeFlow::Context context{*this};
@@ -306,37 +179,111 @@ E1000::initialize() {
 }
 
 void
-E1000::reclaim() {
-  for (unsigned i = 0; i < Count; ++i)
+E1000::reclaim_tx() {
+  // Descriptors complete in ring order. Stop at the first device-owned entry.
+  while (tx_pending_ &&
+         (__atomic_load_n(&tx_[tx_head_].status, __ATOMIC_ACQUIRE) & DescriptorDone))
   {
-    if (transmitted_[i] && (__atomic_load_n(&tx_[i].status, __ATOMIC_ACQUIRE) & 1))
-    {
-      detail::free_dma_page(transmitted_[i]);
-      transmitted_[i] = nullptr;
-    }
+    detail::free_dma_page(transmitted_[tx_head_]);
+    transmitted_[tx_head_] = nullptr;
+    tx_head_ = (tx_head_ + 1) % Count;
+    --tx_pending_;
+  }
+  if (tx_irq_enabled_ && tx_pending_ < Count / 2)
+  {
+    registers_.write32(InterruptMaskClear, TxDone);
+    tx_irq_enabled_ = false;
   }
 }
 
 bool
 E1000::transmit(void *page, unsigned length) {
-  if (!ready_ || !page || length < 14 || length > 1514)
-  {
+  if (!page || length < EthernetHeader || length > MaxFrame)
     return false;
-  }
+
   xv::sync::ScopedLock guard(lock_);
-  TransmitFlow::Context context{*this, page, length};
-  (void)TransmitFlow::Graph::run<0>(context);
-  return context.result;
+  if (!ready_)
+    return false;
+  reclaim_tx();
+  if (tx_pending_ == Count - 1)
+    return false;
+
+  auto &descriptor = tx_[tx_tail_];
+  descriptor.address = reinterpret_cast<unsigned long>(page);
+  descriptor.length = length;
+  descriptor.command = 1 | 2 | 8; // EOP, insert FCS, report descriptor status.
+  descriptor.status = 0;
+  transmitted_[tx_tail_] = page;
+  tx_tail_ = (tx_tail_ + 1) % Count;
+  ++tx_pending_;
+
+  // Leave completion interrupts masked for small bursts. The next TX or RX
+  // reclaims them. Request an interrupt when TX alone builds up a backlog.
+  if (!tx_irq_enabled_ && tx_pending_ >= Count / 2)
+  {
+    registers_.write32(InterruptMaskSet, TxDone);
+    tx_irq_enabled_ = true;
+  }
+  detail::io_barrier();
+  registers_.write32(TransmitTail, tx_tail_);
+  return true;
 }
 
 void
 E1000::handle_interrupt() {
-  if (!ready_)
+  struct Frame
   {
-    return;
+    void *page;
+    unsigned length;
+  };
+  Frame frames[Count];
+  unsigned count = 0;
+  EthernetReceiver *receiver;
+  {
+    xv::sync::ScopedLock guard(lock_);
+    if (!ready_)
+      return;
+    registers_.read32(InterruptCause);
+    reclaim_tx();
+    receiver = receiver_;
+
+    unsigned drained = 0, tail = rx_next_;
+    while (drained < Count)
+    {
+      auto &descriptor = rx_[rx_next_];
+      auto status = __atomic_load_n(&descriptor.status, __ATOMIC_ACQUIRE);
+      if (!(status & DescriptorDone))
+        break;
+
+      detail::io_barrier();
+      unsigned length = descriptor.length;
+      const bool last = status & EndOfPacket;
+      if (last && !discarding_rx_ && !descriptor.errors &&
+          length >= EthernetHeader && length <= MaxFrame)
+      {
+        if (auto *replacement = detail::allocate_dma_page())
+        {
+          frames[count++] = {received_[rx_next_], length};
+          received_[rx_next_] = replacement;
+          descriptor.address = reinterpret_cast<unsigned long>(replacement);
+        }
+      }
+      discarding_rx_ = !last;
+      descriptor.status = 0;
+      descriptor.errors = 0;
+      tail = rx_next_;
+      rx_next_ = (rx_next_ + 1) % Count;
+      ++drained;
+    }
+    if (drained)
+    {
+      detail::io_barrier();
+      registers_.write32(ReceiveTail, tail);
+    }
   }
-  InterruptFlow::Context context{*this};
-  (void)InterruptFlow::Graph::run<0>(context);
+
+  for (unsigned i = 0; i < count; ++i)
+    receiver->receive_frame(frames[i].page, frames[i].length);
 }
 } // namespace xv::drivers
 
@@ -364,7 +311,7 @@ E1000::shutdown(bool surprise) {
   ready_ = false;
   if (!surprise)
   {
-    registers_.write32(0xd8, ~0U);
+    registers_.write32(InterruptMaskClear, ~0U);
     registers_.write32(0x100, 0);
     registers_.write32(0x400, 0);
     registers_.write32(0, registers_.read32(0) | (1U << 26));
@@ -376,7 +323,7 @@ E1000::shutdown(bool surprise) {
     {
       return false;
     }
-    registers_.read32(0xc0);
+    registers_.read32(InterruptCause);
   }
   detail::io_barrier();
   for (unsigned i = 0; i < Count; ++i)

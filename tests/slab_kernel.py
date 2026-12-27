@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Measure real slab implementations against page allocation in a private RISC-V kernel."""
 from qemu_boot import bootstrap_args
+from kernel_probe_build import build_kernel_probe
 import argparse
 import json
 import os
 from pathlib import Path
 import re
 import selectors
-import shlex
 import shutil
 import subprocess
 import tempfile
@@ -19,20 +19,10 @@ p.add_argument('--kernel', required=True, type=Path)
 p.add_argument('--image', required=True, type=Path)
 a = p.parse_args()
 build = a.kernel.resolve().parent
-commands = json.loads((build / 'compile_commands.json').read_text())
-source = next(c for c in commands if c['file'].endswith('/trap/arch/riscv/kernel_platform.cpp'))
-link = shlex.split(subprocess.check_output(['ninja', '-C', str(build), '-t', 'commands', 'kernel.elf'], text=True).splitlines()[-1].split(' && ')[1])
 with tempfile.TemporaryDirectory(prefix='slab-kernel-', dir=build) as tmp:
     root = Path(tmp)
-    compile = shlex.split(source['command'])
-    original = compile[compile.index('-o') + 1]
-    obj, kernel, image = root/'probe.o', root/'kernel.elf', root/'fs.img'
-    compile[compile.index('-o') + 1] = str(obj)
-    compile[compile.index('-DXV_VM_SELF_TEST=0')] = '-DXV_VM_SELF_TEST=7'
-    subprocess.run(compile, cwd=source['directory'], check=True)
-    link = [str(obj) if part == original else part for part in link]
-    link[link.index('-o') + 1] = str(kernel)
-    subprocess.run(link, cwd=source['directory'], check=True)
+    kernel = build_kernel_probe(build, 'ninja', root, 7)
+    image = root / 'fs.img'
     shutil.copyfile(a.image, image)
     guest = subprocess.Popen([a.qemu, '-machine', 'virt', '-bios', 'none', '-kernel', str(kernel), *bootstrap_args(a.kernel),
         '-m', '128M', '-smp', '1', '-nographic', '-snapshot', '-global', 'virtio-mmio.force-legacy=false',

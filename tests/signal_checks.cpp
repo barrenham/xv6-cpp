@@ -4,7 +4,7 @@ module;
 #include <thread>
 #include <atomic>
 #include <vector>
-#include "kernel/process/signals/signal.h"
+#include "kernel/services/process/boundary/signal.h"
 
 module xv.process;
 import :signals;

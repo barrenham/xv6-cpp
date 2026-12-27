@@ -13,28 +13,28 @@ target_compile_definitions(driver_options INTERFACE
 
 add_library(device_sdk STATIC
   sdk/host_state.cpp sdk/runtime.cpp sdk/driver_platform.cpp sdk/sync_platform.cpp
-  "${PROJECT_SOURCE_DIR}/kernel/sync/spin/spinlock.cpp"
-  "${PROJECT_SOURCE_DIR}/kernel/sync/sleep/sleeplock.cpp")
+  "${PROJECT_SOURCE_DIR}/kernel/core/sync/spin/spinlock.cpp"
+  "${PROJECT_SOURCE_DIR}/kernel/core/sync/sleep/sleeplock.cpp")
 target_link_libraries(device_sdk PUBLIC driver_options)
 set_property(TARGET device_sdk PROPERTY CXX_SCAN_FOR_MODULES ON)
-set(driver_interface_root "${PROJECT_SOURCE_DIR}/kernel/drivers")
-set(sync_interface_root "${PROJECT_SOURCE_DIR}/kernel/sync")
+set(driver_interface_root "${PROJECT_SOURCE_DIR}/kernel/lower/drivers")
+set(sync_interface_root "${PROJECT_SOURCE_DIR}/kernel/core/sync")
 target_sources(device_sdk PUBLIC FILE_SET sdk_modules TYPE CXX_MODULES
   BASE_DIRS "${PROJECT_SOURCE_DIR}"
   FILES
-    "${driver_interface_root}/drivers.cppm"
-    "${driver_interface_root}/device.cppm"
-    "${driver_interface_root}/serial/serial_port.cppm"
-    "${driver_interface_root}/tty/core/terminal_output.cppm"
-    "${driver_interface_root}/console/character_device.cppm"
-    "${driver_interface_root}/block/block_device.cppm"
-    "${driver_interface_root}/net/ethernet.cppm"
-    "${driver_interface_root}/interrupt/interrupt_controller.cppm"
-    "${driver_interface_root}/interrupt/interrupt_router.cppm"
-    "${driver_interface_root}/tty/ldisc/line_discipline.cppm"
-    "${driver_interface_root}/platform/platform.cppm"
+    "${driver_interface_root}/boundary/drivers.cppm"
+    "${driver_interface_root}/boundary/device.cppm"
+    "${driver_interface_root}/modules/serial/serial_port.cppm"
+    "${driver_interface_root}/modules/tty/core/terminal_output.cppm"
+    "${driver_interface_root}/modules/console/character_device.cppm"
+    "${driver_interface_root}/modules/block/block_device.cppm"
+    "${driver_interface_root}/modules/net/ethernet.cppm"
+    "${driver_interface_root}/modules/interrupt/interrupt_controller.cppm"
+    "${driver_interface_root}/modules/interrupt/interrupt_router.cppm"
+    "${driver_interface_root}/modules/tty/ldisc/line_discipline.cppm"
+    "${driver_interface_root}/internal/platform/platform.cppm"
     "${CMAKE_CURRENT_SOURCE_DIR}/sdk/virtio.cppm"
-    "${driver_interface_root}/mmio.cppm"
+    "${driver_interface_root}/internal/mmio.cppm"
     "${sync_interface_root}/sync.cppm"
     "${sync_interface_root}/lock.cppm"
     "${sync_interface_root}/spin/spinlock.cppm"

@@ -1,6 +1,6 @@
 module;
-#include "kernel/support/types.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 #include "user/fs/backends/xv6/volume.h"
 export module xv.userfs.xv6;
 export import xv.userfs;

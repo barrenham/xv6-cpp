@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise POSIX IPC and FS bulk transfers using a disposable root disk."""
+"""Exercise POSIX IPC and resident FS I/O using a disposable root disk."""
 import argparse
 from pathlib import Path
 import re
@@ -32,16 +32,12 @@ def main():
                 if len(rows) != 3:
                     raise AssertionError('missing benchmark rows')
                 for batch, size, ticks, rpc, copied, waits, payload in rows:
-                    # Reads may hit/coalesce in the unified page cache. Every
-                    # write still reaches the backend; misses must preserve bulk
-                    # transfers rather than expanding a 16 KiB request per page.
-                    maximum = int(size) // int(batch)
-                    minimum = int(size) // (2 * int(batch))
-                    if int(payload) != 16384 or not minimum <= int(rpc) <= maximum:
-                        raise AssertionError('bulk transport did not coalesce requests: ' + str(rows))
+                    # Resident requests enter the backend without an IPC copy or wait.
+                    if not 0 < int(payload) <= 16384 or not int(rpc) or int(copied) or int(waits):
+                        raise AssertionError('unexpected resident I/O counters: ' + str(rows))
         finally:
             guest.close()
-    print('POSIX IPC and shared FS transport: PASS')
+    print('POSIX IPC and resident FS I/O: PASS')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 #pragma once
 #include "user/runtime/user.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 namespace userfs::detail
 {
 template <class T> class Workspace

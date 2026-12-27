@@ -1,8 +1,9 @@
-#include "kernel/support/types.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/poll.h"
-#include "kernel/net/errno.h"
+#include "kernel/core/support/types.h"
+#include "kernel/io/time.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/network/boundary/abi/errno.h"
 #include "user/runtime/user.h"
 namespace
 {
@@ -58,6 +59,18 @@ extern "C" int main(int argc, char **argv)
   int duplicate = dup(udp); check(duplicate >= 0, "dup socket");
   check(fcntl(duplicate, F_SETFL, 0) == 0 && !(fcntl(udp, F_GETFL)&O_NONBLOCK), "shared status flags");
   close(duplicate);
+  const timeval invalid_timeout{0, 1000000};
+  const timeval timeout{0, 25000};
+  check(setsockopt(udp, SOL_SOCKET, SO_RCVTIMEO, &invalid_timeout, sizeof(invalid_timeout)) < 0 &&
+        errno == EINVAL, "invalid receive timeout");
+  check(setsockopt(udp, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0,
+        "set receive timeout");
+  const auto begin = clockticks();
+  check(recv(udp, received, sizeof(received), 0) < 0 && errno == EAGAIN &&
+        clockticks() - begin >= 250000, "blocking UDP receive expires with EAGAIN");
+  const timeval disable_timeout{};
+  check(setsockopt(udp, SOL_SOCKET, SO_RCVTIMEO, &disable_timeout, sizeof(disable_timeout)) == 0,
+        "clear receive timeout");
   int child = fork(); check(child >= 0, "fork socket");
   if (!child) { check(write(udp, sent, 31) == 31 && read(udp, received, sizeof(received)) == 31, "inherited UDP"); exit(0); }
   wait_ok(child);

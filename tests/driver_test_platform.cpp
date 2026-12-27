@@ -1,14 +1,14 @@
 module;
-#include "kernel/hardware/pci.h"
+#include "kernel/lower/hardware/boundary/pci.h"
 
 #include <cstdio>
 #include "kernel/io/framebuffer.h"
 #include "kernel/io/keyboard.h"
 #include <functional>
-#include "kernel/tty/termios.h"
-#include "kernel/fs/io_status.h"
-#include "kernel/fs/poll.h"
-#include "kernel/fs/io_status.h"
+#include "kernel/io/termios.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
+#include "kernel/services/filesystem/boundary/abi/io_status.h"
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -641,14 +641,10 @@ class FakeController final : public InterruptController
 {
 public:
 
-  unsigned next = 0;
-  unsigned completed = 0;
-  unsigned completions = 0;
   bool forbid_initialize = false;
   unsigned priorities = 0;
   unsigned enabled = 0;
   int last_hart = -1;
-  int *phase = nullptr;
 
   const char *
   name() const override {
@@ -681,88 +677,70 @@ public:
   }
 
   unsigned
-  claim(int hart) override {
-    check(hart == last_hart, "claim hart");
-    return next;
+  claim(int) override {
+    std::_Exit(98);
   }
 
   void
-  complete(int hart, unsigned irq) override {
-    check(hart == last_hart, "completion hart");
-    if (phase)
-    {
-      check(*phase == 1, "completion follows handler");
-      *phase = 2;
-    }
-    ++completions;
-    completed = irq;
-  }
-};
-
-class FakeInterrupt final : public InterruptDevice
-{
-public:
-
-  unsigned source;
-  int &phase;
-
-  FakeInterrupt(unsigned irq, int &phase) : source(irq), phase(phase) {
-  }
-
-  const char *
-  name() const override {
-    return "test IRQ source";
-  }
-
-  void
-  initialize() override {
-  }
-
-  unsigned
-  irq() const override {
-    return source;
-  }
-
-  void
-  handle_interrupt() override {
-    check(phase == 0, "single dispatch");
-    phase = 1;
+  complete(int, unsigned) override {
+    std::_Exit(98);
   }
 };
 
 void
 interrupt_contract() {
   FakeController controller;
-  int phase = 0;
-  FakeInterrupt device(10, phase);
-  InterruptDevice *sources[] = {&device};
-  InterruptRouter router(controller, sources, 1);
+  InterruptRouter::Source sources[2]{};
+  sources[0].irq = 10;
+  sources[1].irq = 11;
+  InterruptRouter router(controller);
+  router.configure(sources, 2);
   router.initialize();
   router.initialize_hart(2);
-  check(controller.priorities == (1U << 10) && controller.enabled == (1U << 10),
+  const unsigned mask = (1U << 10) | (1U << 11);
+  check(controller.priorities == mask && controller.enabled == mask,
         "router configures its sources");
-  controller.next = 10;
-  controller.phase = &phase;
-  check(router.dispatch(2) == 0 && phase == 2, "known interrupt dispatch");
-  controller.phase = nullptr;
-  controller.next = 31;
-  check(router.dispatch(2) == 31 && controller.completed == 31,
-        "unknown IRQ completed");
-  controller.completed = 0;
-  controller.next = 0;
-  check(router.dispatch(2) == 0 && controller.completed == 0,
-        "spurious IRQ not completed");
-  check(controller.completions == 2, "each nonzero claim completes exactly once");
+
+  InterruptRouter::Handler first, second, unrelated;
+  unsigned first_calls = 0, second_calls = 0, unrelated_calls = 0;
+  auto count_call = [](void *context) { ++*static_cast<unsigned *>(context); };
+  check(router.dispatch(10), "known IRQ before a driver binds");
+  check(!router.register_handler(31, first, &first_calls, count_call),
+        "reject a handler for an unknown IRQ");
+  check(router.register_handler(10, first, &first_calls, count_call) &&
+            router.register_handler(10, second, &second_calls, count_call) &&
+            router.register_handler(11, unrelated, &unrelated_calls, count_call),
+        "register shared and unrelated IRQ handlers");
+  check(router.dispatch(10) && first_calls == 1 && second_calls == 1 &&
+            unrelated_calls == 0,
+        "dispatch calls every handler on the selected line only");
+  router.unregister_handler(first);
+  check(router.dispatch(10) && first_calls == 1 && second_calls == 2,
+        "unbinding one handler preserves the other");
+  check(router.register_handler(11, first, &first_calls, count_call) &&
+            router.register_handler(11, first, &first_calls, count_call) &&
+            router.dispatch(11) && first_calls == 2 && unrelated_calls == 1,
+        "a detached handler can be registered on another line without duplicates");
+  router.unregister_handler(second);
+  check(router.dispatch(10) && second_calls == 2, "detached line stays known");
+  check(!router.dispatch(31) && !router.dispatch(0), "unknown and spurious IRQs");
+  router.unregister_handler(first);
+  router.unregister_handler(unrelated);
+
   FakeController guarded;
   guarded.forbid_initialize = true;
-  InterruptDevice *duplicates[] = {&device, &device};
-  InterruptDevice *missing[] = {nullptr};
+  InterruptRouter::Source invalid_sources[2]{};
+  invalid_sources[0].irq = 10;
+  invalid_sources[1].irq = 10;
   expect_panic([&] {
-    InterruptRouter invalid(guarded, duplicates, 2);
+    InterruptRouter invalid(guarded);
+    invalid.configure(invalid_sources, 2);
     invalid.initialize();
   });
+  invalid_sources[1].irq = 0;
   expect_panic([&] {
-    InterruptRouter invalid(guarded, missing, 1);
+    InterruptRouter invalid(guarded);
+    invalid.configure(invalid_sources, 2);
     invalid.initialize();
   });
 
@@ -1512,8 +1490,8 @@ wake_one_process(void *channel) {
 }
 
 void *
-pin_controlling_terminal(void *(*pin)(void *)) {
-  return test::controlling_tty ? pin(test::controlling_tty) : nullptr;
+pin_controlling_terminal() {
+  return test::controlling_tty ? static_cast<Tty *>(test::controlling_tty)->pin_terminal() : nullptr;
 }
 
 int

@@ -1,4 +1,4 @@
-#include "kernel/syscall/syscall.h"
+#include "kernel/lower/syscalls/boundary/syscall.h"
 .text
 .global signal_register_probe
 signal_register_probe:

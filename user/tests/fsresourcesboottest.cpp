@@ -1,4 +1,4 @@
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 #include "kernel/io/fs_resources.h"
 #include "user/runtime/user.h"
 

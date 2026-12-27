@@ -25,7 +25,7 @@ classDiagram
 | --- | --- |
 | `IoObject` | 多态 read/write/poll/stat/close；默认 stat 不支持、默认无附加能力 |
 | `Buffer` | 用户地址与本次 I/O 的非阻塞要求 |
-| `Metadata` | 内核中的 stat 数据；ABI 定义在 `kernel/io/stat.h`，旧 `kernel/fs/stat.h` 兼容转引 |
+| `Metadata` | 内核中的 stat 数据；ABI 定义在 `kernel/io/stat.h`，旧 `kernel/services/filesystem/boundary/abi/stat.h` 兼容转引 |
 | `DeviceControl` | 独立 ioctl 能力，提供给设备节点和匿名字符端点 |
 | `Socket` | 独立网络能力及 I/O 后端，包含 bind/connect/listen/accept 等操作 |
 | `query<Interface>` | 按 Interface::Id 查询真实能力基类子对象；不支持时返回 nullptr，无 RTTI |
@@ -70,7 +70,7 @@ backend->close()：可睡眠、可析构内置后端
 
 `fs_contract` 增加通用后端探针，验证虚调用、元数据、设备控制能力、非阻塞标志、非最后引用不关闭，以及阻塞 close 期间的槽位保留和表锁释放；原有共享偏移测试外，增加独立 open 偏移测试。
 
-集成验证包括完整 `usertests -q`、原生文件系统/进程/网络契约，以及单核/五核 PTY、poll、非阻塞和 socket 通信。函数说明仍在 [IoObject 文档](functions/kernel/io/object.cppm.md)、[后端实现](functions/kernel/fs/file/file_operations.cpp.md) 与 [File 管理](functions/kernel/fs/file/open_file.cpp.md)，不注入源码。
+集成验证包括完整 `usertests -q`、原生文件系统/进程/网络契约，以及单核/五核 PTY、poll、非阻塞和 socket 通信。函数说明仍在 [IoObject 文档](functions/kernel/io/object.cppm.md)、[后端实现](functions/kernel/services/filesystem/modules/file/file_operations.cpp.md) 与 [File 管理](functions/kernel/services/filesystem/modules/file/open_file.cpp.md)，不注入源码。
 
 设备命名空间、挂载边界与启动注册规则见 [VFS 与 devfs](devfs.md)。
 

@@ -1,6 +1,6 @@
 #include "user/runtime/ui.h"
 #include "user/runtime/user.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 #include "user/fs/backends/ext3/format.h"
 import xv.userfs.plugin;
 import xv.userfs.ext4;

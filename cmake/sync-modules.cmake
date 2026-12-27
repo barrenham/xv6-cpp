@@ -1,6 +1,6 @@
 function(xv_add_sync_modules target)
   target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/..")
-  set(module_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/sync")
+  set(module_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../kernel/core/sync")
   target_sources(${target} PRIVATE
     FILE_SET sync_modules TYPE CXX_MODULES
     BASE_DIRS "${module_root}"

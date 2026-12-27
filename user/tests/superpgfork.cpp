@@ -1,7 +1,7 @@
 // User-superpage tests ported from MIT's 2025 pgtbltest.
 // A failed first fork child is propagated as failure instead of success.
-#include "kernel/support/types.h"
-#include "kernel/arch/riscv/riscv.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/arch/riscv/riscv.h"
 #include "user/runtime/user.h"
 
 extern "C" {

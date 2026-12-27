@@ -110,15 +110,15 @@ def main():
                 del buffers[oldest]
         # Same symbol at its declaration and in different module consumers.
         checks = [
-            ("kernel/process/wait/wait_channels.cppm", "void prepare(", "prepare(",
+            ("kernel/services/process/modules/manager/wait/wait_channels.cppm", "void prepare(", "prepare(",
              "xv::process::WaitChannels::prepare"),
-            ("kernel/process/wait/sleep.cpp", "wait_channels().prepare(", "prepare(",
+            ("kernel/services/process/modules/manager/wait/sleep.cpp", "wait_channels().prepare(", "prepare(",
              "xv::process::WaitChannels::prepare"),
-            ("kernel/process/lifecycle/process_manager.cpp", "waits_.wake(channel)", "wake(",
+            ("kernel/services/process/modules/manager/process_manager.cpp", "waits_.wake(channel)", "wake(",
              "xv::process::WaitChannels::wake"),
-            ("kernel/syscall/sysproc.cpp", "xv::trap::clock().pause(count)", "pause(",
+            ("kernel/lower/syscalls/modules/handlers/sysproc.cpp", "xv::trap::clock().pause(count)", "pause(",
              "xv::trap::TickClock::pause"),
-            ("kernel/fs/platform/kernel_platform.cpp", "xv::process::wakeup(channel)", "wakeup(",
+            ("kernel/services/filesystem/internal/platform/kernel_platform.cpp", "xv::process::wakeup(channel)", "wakeup(",
              "xv::process::wakeup"),
         ]
         by_name = {entry["qualified"]: entry for entry in entries}

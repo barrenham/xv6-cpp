@@ -7,7 +7,8 @@
 ```mermaid
 flowchart TD
   U[用户 socket / read / write / poll] --> F[DescriptorTable 与 File]
-  F --> S[xv.io::IoObject / xv.net::Socket]
+  F --> R[内核服务路由]
+  R --> S[xv.net::Socket]
   S --> US[DatagramSocket]
   S --> TS[TcpSocket]
   US --> UDP[UdpProtocol]
@@ -21,24 +22,21 @@ flowchart TD
   IF --> TUN[IpInIpInterface]
   IF --> ARP[EthernetInterface / ArpCache]
   ARP --> ETH[EthernetLayer / EthernetProtocol]
-  ETH --> E[EthernetDevice / E1000]
+  ETH --> BR[上下层桥接路由]
+  BR --> E[EthernetDevice / E1000]
 ```
 
 | 模块/目录 | 责任 |
 | --- | --- |
-| `kernel/io/object.cppm` (`xv.io`) | 与具体设备无关的 read/write/poll/close 能力，File 持有后端 |
-| `kernel/net/core/` | Endpoint、地址值类型、网络序字节工具、唯一拥有权 Packet、服务组装 |
-| `kernel/net/link/` | Ethernet EtherType 分派、ARP 邻居缓存/请求/回复/待解析队列 |
-| `kernel/net/interface/` | 接口注册、可选地址、以太/回环/IP-in-IP 多态实现 |
-| `kernel/net/filter/` | IPv4 过滤 hook、独立规则核心、边界解析与管理服务 |
-| `kernel/net/ip/` | IPv4 首部验证、最长前缀选路、有限分片重组、ICMP |
-| `kernel/net/transport/` | UDP/TCP 校验与报文编码、重传计时器 |
-| `kernel/net/socket/` | 抽象 Socket、InetSocket 共性、具体 TCP/UDP socket 与注册表 |
-| `kernel/net/platform/` | 页分配、单调时间、用户复制、可中断等待 |
-| `kernel/syscall/syssocket.cpp` | socket ABI 校验、地址转换、File 安装和失败回滚 |
+| `kernel/io/object.cppm` (`xv.io`) | 通用 read/write/poll/close 契约和以太网设备接口 |
+| [`boundary/`](../kernel/services/network/boundary/) | 对外服务绑定与 socket、网络管理、防火墙 ABI |
+| [`internal/`](../kernel/services/network/internal/) | 组装协议栈、绑定模块内请求、适配内存和等待服务 |
+| [`modules/`](../kernel/services/network/modules/) | Socket、TCP/UDP、IPv4、ICMP、选路、接口、链路层和管理子模块 |
+| [`shared/`](../kernel/services/network/shared/) | 地址值类型、网络字节序及报文页所有权 |
+| `kernel/lower/syscalls/modules/handlers/syssocket.cpp` | socket ABI 校验、地址转换、File 安装和失败回滚 |
 | `drivers/backends/e1000/` | 独立内核态 ELF，硬件 DMA 收发及完成页回收，不知道 TCP 或用户描述符 |
 
-`EthernetProtocol`、`IpProtocol`、`DatagramSink`、`TcpSegmentSink` 明确每层接收契约，通过虚接口按 EtherType/IP 协议号分派；具体协议由启动服务静态装配。`Socket` 通过 `IoObject` 接入 File，TCP 与 UDP 独立实现传输语义，文件系统不依赖 TCP 状态机。
+`EthernetProtocol`、`IpProtocol`、`DatagramSink`、`TcpSegmentSink` 明确每层接收契约，通过虚接口按 EtherType/IP 协议号分派；具体协议由启动服务静态装配。File 持有 IPv4 socket 的不透明句柄。系统调用通过桥接发布 `net_create_socket`、`net_socket_connect`、`net_socket_send` 等请求。文件服务通过上层路由发布 `net_socket_read`、`net_socket_write`、`net_socket_poll` 和 `net_socket_close`。这些路由可以在系统中用 `routectl list net` 查看。
 
 `Packet` 独占一个物理页，禁止复制，允许移动。默认析构归还页面；成功交给 DMA、ARP 待解析队列或 socket 接收队列时显式 `release()`。错误分支自然析构，避免遗漏释放。具体 socket 由物理页 placement 构造；TCP 独立申请 RX 页，中途失败会归还两阶段已申请资源。
 
@@ -51,9 +49,17 @@ flowchart TD
 类的 `.cppm` 接口、私有流程类型与各层迁移入口见
 [网络声明式流程](network-flows.md)。现有类继续持有状态和依赖，节点负责连接具名业务阶段。
 
+## 模块内服务
+
+内核通过已注册的网络服务路由和以太网桥接路由访问 `net`。内核构建中的 `xv.net` 只导出启动接线入口，协议类型由各自的模块分区持有。原生契约测试使用测试构建导出的协议类型组装独立的协议栈。
+
+内部请求由 `xv.net:internal_routes` 定义，绑定到所属栈实例的接收对象。以太帧按 EtherType 进入 ARP 或 IPv4，IPv4 按协议号向 ICMP、UDP、TCP 或隧道提交报文。传输层通过内部请求向 socket 层交付数据，也通过 IPv4 的服务请求发包。IPv4 再向路由表查询下一跳，并调用选定接口的发送服务。DHCP 引导报文和 IPv4 过滤也经过内部请求。
+
+收发请求同步返回，报文借用原来的 `Packet`，下游只有在队列或 DMA 接管页时才移交所有权。接口、DHCP、IPv4 重组和 socket 分别提供计时服务。网络计时任务按原顺序逐个处理，最后再处理一次接口，覆盖协议定时任务刚排入的报文。
+
 ## 模块维护约定
 
-- 新功能沿现有层次接入：协议处理留在协议层，管理请求在控制边界转换，对象创建与依赖注入集中在 `core/service.cpp`。
+- 新功能沿现有层次接入：协议处理留在协议层，管理请求在控制边界转换，对象创建与依赖注入集中在 `internal/stack.cpp`。
 - 接口只暴露调用者需要的能力。可以独立计算或解析的逻辑依赖值对象，避免把驱动、系统调用和完整服务实现带入依赖。
 - 同一含义沿用现有术语；新增内部参数使用完整名称表达端口、接口及长度。固定布局用户 ABI 保持兼容，在边界处转换。
 - 报文页面的借用、移动、释放和队列接管须清楚；持锁范围与锁外复制、回调、发送分开表达。
@@ -121,7 +127,7 @@ cmake --build build/dev --target qemu
 
 ## Socket 用户接口
 
-包含 `user/runtime/user.h` 即获得 `kernel/net/socket/socket.h` 中的 ABI。`sockaddr_in` 为 16 字节，IPv4 和端口使用网络字节序，借助 `htonl/htons/ntohl/ntohs` 转换。
+包含 `user/runtime/user.h` 即获得 `kernel/services/network/boundary/abi/socket.h` 中的 ABI。`sockaddr_in` 为 16 字节，IPv4 和端口使用网络字节序，借助 `htonl/htons/ntohl/ntohs` 转换。
 
 ```cpp
 int fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -171,7 +177,9 @@ TCP 覆盖 SYN-SENT、SYN-RECEIVED、ESTABLISHED、FIN-WAIT-1/2、CLOSING、CLOS
 
 独立 `RetransmissionTimer` 保存 SRTT、RTTVAR 和 RTO，采用 alpha1/8、beta1/4、Karn 采样约束及指数退避，RTO 为1..60秒。网络超时改由可调度的 net-timers 内核任务按下一绝对截止时间服务；硬件中断只投递等待通知，最多六次重传后给出超时错误。项目 TIME_WAIT 保留30秒，FIN_WAIT2也有30秒清理边界。
 
-锁顺序：驱动先释放设备锁再回调协议；回环接口先取出并解锁再分派；SocketRegistry 使用统一条件锁保护 socket 状态及监听子连接。用户地址复制在注册锁外完成；睡眠在锁内登记等待、解锁后执行。RX IRQ 路径仍可处理收到的协议报文；超时、重传、零窗口探测和定时回收由内核任务执行。逐 socket 的 timer 锁区间之间允许中断与调度。详见 [截止时间队列](deadline-timers.md)。
+E1000 按环顺序回收完成的发送描述符，发送积压达到半环时开启 TX 完成中断。收到 RX 中断时，驱动批量补充接收描述符，一次更新 RX 尾寄存器，再释放设备锁并向协议层交付数据。中断唤醒等待进程时，PLIC 完成该中断后会给调度器一次运行机会。
+
+驱动先释放设备锁再回调协议，回环接口先取出并解锁再分派。SocketRegistry 的条件锁保护 socket 状态及监听子连接。用户地址复制在注册锁外完成，数据报发送根据锁内取得的地址快照在锁外发包。睡眠在锁内登记等待、解锁后执行。RX IRQ 可处理收到的协议报文，超时、重传、零窗口探测和定时回收由内核任务执行。逐 socket 的 timer 锁区间之间允许中断与调度。详见 [截止时间队列](deadline-timers.md)。
 
 ## 资源边界与后续范围
 
@@ -182,16 +190,17 @@ TCP 覆盖 SYN-SENT、SYN-RECEIVED、ESTABLISHED、FIN-WAIT-1/2、CLOSING、CLOS
 | 启动期 PCI E1000 | 最多4块 |
 | 每以太接口 ARP 邻居 / 待解析报文 | 16 / 8 |
 | IPv4 重组槽 / 回环队列 | 4 / 16 |
-| socket 注册表 | 64个对象，含未接受和关闭中的 TCP |
+| socket 注册表 | 随已分配的 socket 对象增长，含未接受和关闭中的 TCP |
+| 用户态打开文件 | 每进程 16 个文件描述符，全局 100 个打开文件对象，socket 与普通文件共享 |
 | TCP backlog / 每连接 RX / TX | 8 / 16 KiB / 16 KiB |
 | TCP 在途数据 / MSS 上限 | 受对端窗口和 NewReno 拥塞窗口共同限制 / 1460 字节 |
 | UDP socket 接收队列 / 出站负载 | 16报 / 最多4042字节，另受出口 MTU 限制（MTU1500时1472字节） |
 
-TCP 使用 16 KiB 收发环、乱序重排、累计 ACK、NewReno 拥塞控制、快速重传和 RTO/persist 计时，连接状态与测试见 [TCP 说明](network-tcp.md)。TIME_WAIT 对象继续占用注册槽，关闭中的连接由注册表维护至回收。IPv6、组播、出站 IPv4 分片和消息向量尚未实现。
+TCP 使用 16 KiB 收发环、乱序重排、累计 ACK、NewReno 拥塞控制、快速重传和 RTO/persist 计时，连接状态与测试见 [TCP 说明](network-tcp.md)。TIME_WAIT 等关闭中的连接留在注册表，由定时任务维护至回收。IPv6、组播、出站 IPv4 分片和消息向量尚未实现。
 
 协议核对依据：[IPv4 RFC791](https://www.rfc-editor.org/rfc/rfc791.html)、[ICMP RFC792](https://www.rfc-editor.org/rfc/rfc792.html)、[TCP RFC9293](https://www.rfc-editor.org/rfc/rfc9293.html)、[重传计时 RFC6298](https://www.rfc-editor.org/rfc/rfc6298.html)。这些来源用于核对协议字段和行为，不表示本教学子集实现了全部标准要求。
 
-函数级 Doxygen 位于 [网络总导航](functions/kernel/README.md#net)，可从 [IP](functions/kernel/net/ip/ipv4.cpp.md)、[TCP socket](functions/kernel/net/socket/tcp_socket.cpp.md)、[UDP socket](functions/kernel/net/socket/udp_socket.cpp.md)、[文件流](functions/kernel/io/object.cppm.md) 进入。索引生成和原生 hover 边界见 [工具说明](functions/README.md)。
+源码可从 [IP](../kernel/services/network/modules/ipv4/ipv4.cpp)、[TCP socket](../kernel/services/network/modules/socket/tcp_socket.cpp)、[UDP socket](../kernel/services/network/modules/socket/udp_socket.cpp)、[文件 I/O 契约](../kernel/io/object.cppm) 进入。
 
 用户态域名解析与 `nslookup` 已实现，支持 DHCP DNS、IPv4 A/CNAME、UDP 与 TCP 回退，见 [DNS 说明](network-dns.md)。
 
@@ -199,7 +208,7 @@ HTTP 用户态客户端与 `curl` 已实现，支持流式响应、分块解码�
 
 UDP 的端口占用、接收队列和生命周期统一由 socket 管理。fork 共享 File 引用，close/exit 经描述符表回收；不再有独立 PID 端口表、网络继承/退出回调或旧 bind(port)/send/recv/unbind 系统调用。旧编号 30–33 为空，不重新分配现有系统调用编号。UDP 68 继续由内核 DHCP 保留。
 
-配置访问由 `ConfigurationGuard` 统一保护。Guard 在检查配置锁 owner 前先关闭本地中断，避免检查期间被抢占并迁移 CPU；每个 Guard 独立配对恢复关中断计数，只有实际 acquire 的实例负责 release。支持嵌套调用、调用前已关中断和借用已有配置锁。临界区仍禁止睡眠、发包回调及反向获取 ARP/设备锁，锁外快照的对象存活和代次校验另行维护。见 [独立函数说明](functions/kernel/net/interface/configuration.cppm.md)。
+配置访问由 `ConfigurationGuard` 统一保护。Guard 在检查配置锁 owner 前先关闭本地中断，避免检查期间被抢占并迁移 CPU；每个 Guard 独立配对恢复关中断计数，只有实际 acquire 的实例负责 release。支持嵌套调用、调用前已关中断和借用已有配置锁。临界区仍禁止睡眠、发包回调及反向获取 ARP/设备锁，锁外快照的对象存活和代次校验另行维护。见 [配置锁实现](../kernel/services/network/modules/interfaces/configuration.cppm)。
 
 `network_contract` 包含针对配置 Guard 的确定性测试：另一线程持锁时，归属查询必须已经处于关中断作用域；还验证竞争互斥、嵌套、已有中断禁用作用域、借用手工持锁和提前返回的计数恢复。宿主机用线程局部计数模拟关中断，实际内核中断恢复另由单核/五核 QEMU 网络回归覆盖。
 

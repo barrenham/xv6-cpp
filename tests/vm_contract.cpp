@@ -1,5 +1,5 @@
-#include "kernel/arch/riscv/register_constants.h"
-#include "kernel/memory/layout/memlayout.h"
+#include "kernel/core/arch/riscv/register_constants.h"
+#include "kernel/core/memory/layout/memlayout.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -9,6 +9,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 import xv.memory;
+import xv.memory_routes;
+import xv.process;
 using namespace xv::memory;
 static void check(bool value, const char *message)
 {
@@ -312,6 +314,8 @@ extern void virtual_address_pool_contracts();
 int main(int argc, char **argv)
 {
   check(argc == 2, "allocator argument");
+  xv::process::initialize_address_space_routes();
+  xv::routes::wire_mapping_operations();
   constexpr unsigned long bytes = 64UL * 1024 * 1024;
   auto *arena = mmap(reinterpret_cast<void *>(KERNBASE), bytes, PROT_READ | PROT_WRITE,
                      MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);

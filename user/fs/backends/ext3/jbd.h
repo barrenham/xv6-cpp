@@ -80,13 +80,18 @@ private:
   {
     u32 block = 0;
     u8 *bytes = nullptr;
-  } dirty_[MaxDirty]{};
+  };
 
   struct Undo
   {
     unsigned index = 0;
     u8 *previous = nullptr;
-  } undo_[MaxDirty]{};
+  };
+  struct DirtyTable { Dirty entries[MaxDirty]; };
+  struct UndoTable { Undo entries[MaxDirty]; };
+  static_assert(sizeof(DirtyTable) <= 4096 && sizeof(UndoTable) <= 4096);
+  DirtyTable *dirty_ = nullptr;
+  UndoTable *undo_ = nullptr;
   struct Revocations;
   JournalIo &io_;
   unsigned count_ = 0, undo_count_ = 0, saved_count_ = 0;

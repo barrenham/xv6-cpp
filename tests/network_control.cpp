@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <thread>
-#include "kernel/net/control.h"
+#include "kernel/services/network/boundary/abi/netctl.h"
 #include "native_wait.h"
 import xv.sync;
 import xv.net;

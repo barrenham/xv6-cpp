@@ -1,6 +1,6 @@
 module;
 #include "volume.h"
-#include "kernel/fs/userfs/protocol.h"
+#include "kernel/services/filesystem/boundary/abi/userfs_protocol.h"
 export module xv.userfs.ext4;
 export import xv.userfs;
 

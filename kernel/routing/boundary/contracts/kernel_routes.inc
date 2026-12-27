@@ -1,0 +1,5 @@
+#include "kernel/lower/drivers/boundary/route_contracts.inc"
+#include "kernel/services/filesystem/boundary/route_contracts.inc"
+#include "kernel/services/process/boundary/route_contracts.inc"
+#include "kernel/lower/traps/boundary/route_contracts.inc"
+#include "kernel/core/ipc/boundary/route_contracts.inc"

@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 
 namespace listing
 {

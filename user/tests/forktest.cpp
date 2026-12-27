@@ -1,8 +1,8 @@
 // Bounded fork/reap stress. Dynamic storage can legitimately reach N children;
 // allocation failure before N must still leave every successful child waitable.
 
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 #include "user/runtime/user.h"
 
 extern "C"

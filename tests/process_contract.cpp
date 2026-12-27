@@ -1,3 +1,5 @@
+module;
+#include "kernel/services/process/boundary/status.h"
 #include "tests/process_test_hooks.h"
 #include <cstdio>
 #include <atomic>
@@ -9,11 +11,19 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+module xv.process;
+
+import :credentials;
+import :exec;
+import :lifecycle;
+import :scheduler_requests;
+import xv.fs;
+
 // The real resource manager uses only opaque file/inode references. Native
 // substitutes count references and assert the filesystem transaction boundary.
-import xv.process;
-
 using namespace xv::process;
+using xv::fs::DescriptorTable;
+using xv::fs::WorkingDirectory;
 using file = xv::fs::File;
 using inode = xv::fs::Inode;
 static std::unordered_map<const void *, int> reference_counts;
@@ -28,8 +38,7 @@ static_assert(std::is_abstract_v<ExecutableLoader>);
 static_assert(!std::is_copy_constructible_v<Process>);
 static_assert(!std::is_copy_constructible_v<DescriptorTable>);
 static_assert(!std::is_copy_constructible_v<WorkingDirectory>);
-// Process now owns a shared exec snapshot; recycling invokes its destructor.
-static_assert(!std::is_trivially_destructible_v<Process>);
+static_assert(std::is_trivially_destructible_v<Process>);
 constinit DescriptorTable boot_table;
 constinit WorkingDirectory boot_directory;
 static bool transaction = false;
@@ -277,7 +286,8 @@ static void credential_contract()
         Credentials::may_signal(temporary.snapshot(), foreign), "signal identity rules");
 }
 
-int main()
+// The test entry point belongs to the global module.
+extern "C++" int main()
 {
   credential_contract();
   descriptor_contract();

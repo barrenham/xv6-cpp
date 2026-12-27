@@ -1,7 +1,7 @@
 #pragma once
 #include "user/fs/backends/xv6/format.h"
 #include "user/fs/backends/ext3/volume.h"
-#include "kernel/support/param.h"
+#include "kernel/core/support/param.h"
 
 namespace userfs::xv6
 {

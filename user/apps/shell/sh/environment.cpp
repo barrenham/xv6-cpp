@@ -1,6 +1,6 @@
 #include "user/runtime/ui.h"
-#include "kernel/support/types.h"
-#include "kernel/support/param.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/param.h"
 #include "user/runtime/user.h"
 #include "environment.h"
 

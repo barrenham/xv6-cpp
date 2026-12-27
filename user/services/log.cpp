@@ -1,7 +1,7 @@
 #include "supervisor.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
 
 namespace services
 {

@@ -61,19 +61,19 @@ def scan_additional(clangd):
     commands = json.loads((ROOT / 'build/dev/compile_commands.json').read_text())
     for command in commands:
         command['command'] += ' -DLAB_LOCK -DLAB_NET'
-    include = ROOT / 'kernel/arch/riscv/register_operations.inc'
+    include = ROOT / 'kernel/core/arch/riscv/register_operations.inc'
     commands.append({
         'directory': str(ROOT), 'file': str(include),
         'arguments': [str(Path(clangd).parent / 'clang++'),
                       '--target=riscv64-unknown-elf', '-std=c++20', '-I' + str(ROOT),
-                      '-include', 'kernel/arch/riscv/register_constants.h',
+                      '-include', 'kernel/core/arch/riscv/register_constants.h',
                       '-x', 'c++', '-c', str(include)],
     })
     (database / 'compile_commands.json').write_text(json.dumps(commands))
     extra = []
     with Client(clangd, ROOT, compilation_database=database) as client:
-        for source in ['kernel/support/stats.cpp', 'kernel/syscall/handlers.cppm',
-                       'kernel/syscall/sysproc.cpp', str(include.relative_to(ROOT))]:
+        for source in ['kernel/core/support/stats.cpp', 'kernel/lower/syscalls/internal/registry.cppm',
+                       'kernel/lower/syscalls/modules/handlers/sysproc.cpp', str(include.relative_to(ROOT))]:
             records = scan(client, source, strict=False)
             for item in records:
                 item['configuration'] = 'include-context' if source.endswith('.inc') else 'LAB_LOCK/LAB_NET'

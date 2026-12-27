@@ -1,7 +1,7 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
-#include "kernel/fs/mount.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/mount.h"
 #include "user/runtime/user.h"
 
 extern "C" int

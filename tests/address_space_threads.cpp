@@ -1,4 +1,4 @@
-#include "kernel/arch/riscv/register_constants.h"
+#include "kernel/core/arch/riscv/register_constants.h"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -47,6 +47,7 @@ public:
     check(references.fetch_sub(1) > 1, "release an owned mapping reference");
   }
   bool demand_paged() const override { return true; }
+  bool blocking_load() const override { return true; }
   bool loads_pinned() const override { return true; }
   bool page_available(unsigned index) const override { return index == 0; }
   unsigned long length() const override { return Page; }

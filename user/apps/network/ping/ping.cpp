@@ -1,7 +1,7 @@
 #include "user/runtime/ui.h"
 #include "application.h"
-#include "kernel/support/types.h"
-#include "kernel/fs/poll.h"
+#include "kernel/core/support/types.h"
+#include "kernel/io/time.h"
 #include "user/runtime/user.h"
 #include "user/runtime/icmp/echo.h"
 #include "user/runtime/parse.h"
@@ -48,6 +48,12 @@ void
 milliseconds(unsigned long us) {
   printf("%lu.%c%c%c", us / 1000, char('0' + us / 100 % 10), char('0' + us / 10 % 10),
          char('0' + us % 10));
+}
+
+bool
+receive_timeout(int fd, unsigned milliseconds) {
+  const timeval timeout{long(milliseconds / 1000), long(milliseconds % 1000) * 1000};
+  return setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0;
 }
 
 struct Workspace
@@ -144,7 +150,7 @@ app_main(int argc, char **argv) {
     ui::error("ping: out of memory\n");
     exit(2);
   }
-  int fd = socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, IPPROTO_ICMP);
+  int fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP);
   sockaddr_in peer{};
   peer.sin_family = AF_INET;
   peer.sin_addr.s_addr = htonl(resolved.addresses[0]);
@@ -155,6 +161,13 @@ app_main(int argc, char **argv) {
     {
       close(fd);
     }
+    free(w);
+    exit(2);
+  }
+  if (!receive_timeout(fd, timeout))
+  {
+    ui::error("ping: cannot set receive timeout\n");
+    close(fd);
     free(w);
     exit(2);
   }
@@ -174,9 +187,16 @@ app_main(int argc, char **argv) {
   unsigned long sent = 0, received = 0, duplicates = 0, minimum = ~0UL, maximum = 0,
                 sum = 0;
   bool previous = false;
+  unsigned configured_timeout = timeout;
   int failure = 0;
   while (!stopped && (!count || sent < count))
   {
+    if (configured_timeout != timeout && !receive_timeout(fd, timeout))
+    {
+      failure = 2;
+      break;
+    }
+    configured_timeout = timeout;
     auto start = clockticks();
     unsigned sequence = unsigned(sent + 1) & 65535;
     xv::echo::request(w->request, length, sequence, start);
@@ -190,46 +210,19 @@ app_main(int argc, char **argv) {
     ++sent;
     bool answered = false;
     auto deadline = start + uint64(timeout) * 10000;
-    while (!stopped && clockticks() < deadline)
+    while (!stopped)
     {
       auto now = clockticks();
       if (now >= deadline)
       {
         break;
       }
-      pollfd wait{fd, POLLIN, 0};
-      int ready = poll(&wait, 1, int((deadline - now + 9999) / 10000));
-      if (ready < 0)
-      {
-        if (!stopped)
-        {
-          failure = 2;
-        }
-        break;
-      }
-      if (!ready)
-      {
-        break;
-      }
-      sockaddr_in from{};
-      socklen_t from_size = sizeof(from);
-      n = recvfrom(fd, w->reply, sizeof(w->reply), MSG_DONTWAIT,
-                   reinterpret_cast<sockaddr *>(&from), &from_size);
-      if (n < 0 && errno == EAGAIN)
-      {
-        continue;
-      }
+      n = recv(fd, w->reply, sizeof(w->reply), 0);
       if (n < 0)
       {
-        if (!stopped)
-        {
+        if (!stopped && errno != EAGAIN)
           failure = 2;
-        }
         break;
-      }
-      if (from_size != sizeof(from) || from.sin_addr.s_addr != peer.sin_addr.s_addr)
-      {
-        continue;
       }
       if (xv::echo::matches(w->reply, unsigned(n), w->request, length, identifier))
       {
@@ -262,6 +255,16 @@ app_main(int argc, char **argv) {
       {
         ++duplicates;
       }
+      now = clockticks();
+      if (now >= deadline)
+        break;
+      const unsigned remaining = (deadline - now + 9999) / 10000;
+      if (!receive_timeout(fd, remaining))
+      {
+        failure = 2;
+        break;
+      }
+      configured_timeout = remaining;
     }
     if (failure || stopped)
     {
@@ -276,7 +279,7 @@ app_main(int argc, char **argv) {
       break;
     }
     auto next = start + uint64(interval) * 10000;
-    while (!stopped && clockticks() < next)
+    while (!stopped)
     {
       auto now = clockticks();
       if (now >= next)

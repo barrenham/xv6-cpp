@@ -1,4 +1,5 @@
-#include "kernel/process/exec/exec_snapshot.h"
+module;
+#include "kernel/services/process/boundary/status.h"
 #include <atomic>
 #include <cassert>
 #include <cstdlib>
@@ -6,7 +7,11 @@
 #include <string>
 #include <thread>
 #include <vector>
-using xv::exec::Snapshot;
+module xv.process;
+
+import :exec;
+
+using Snapshot = xv::process::ExecSnapshot;
 namespace
 {
 std::atomic<unsigned> live{0},allocations{0};int budget=-1;
@@ -21,7 +26,7 @@ bool append(void *context,const void *bytes,unsigned size)
 std::string read(const Snapshot &snapshot,Snapshot::Field field)
 {std::string result;assert(snapshot.copy(field,&result,&append));return result;}
 }
-int main()
+extern "C++" int main()
 {
   Snapshot root;char program[]="worker",argument[]="two words",empty[]="",variable[]="USER=owner";
   char *args[]={program,argument,empty,nullptr},*environment[]={variable,nullptr};

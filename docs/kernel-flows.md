@@ -807,7 +807,7 @@ PCI 保留厂商检查、禁用、BAR 编程、命令位更新与屏障顺序。
 本批 text/只读区从 357264 B 增至 357472 B，增加 208 B；data 增加 8 B，bss 不变。
 这些是镜像体积数据，没有据此推断速度或零开销。新增 31 个阶段说明并核对 6 个原入口，
 另 20 个函数仅格式变化，已对照旧函数体核实。当前 359 个文件、4321 个默认唯一函数，
-含条件接口及汇编共 4386 个文档条目。kernel/boot 的 8 个文件与 kernel/net 的 118 个文件
+含条件接口及汇编共 4386 个文档条目。kernel/boot 的 8 个文件与 kernel/services/network 的 118 个文件
 保持与本轮初始清单一致。整体目标继续进行，复杂系统调用及最终模块审查尚待完成。
 
 本批全部 4386 项文档的 clangd 验证通过：3941 项外部 Doxygen、10 项源码注释优先、
@@ -897,7 +897,7 @@ data 259176 B、bss 176616 B 不变。所有图使用 run<0>，没有图返回�
 
 系统调用当前十二个源文件的范围见 [逐文件审查](syscall-flow-audit.json)：
 dispatch 与 getgroups/setgroups 仍待接入；陷阱栈准备/紧急页补充和各模块最终审查仍未完成。
-整体目标保持进行中。kernel/boot 的 8 个文件与 kernel/net 的 118 个文件仍与本轮初始源清单完全一致。
+整体目标保持进行中。kernel/boot 的 8 个文件与 kernel/services/network 的 118 个文件仍与本轮初始源清单完全一致。
 本批证据保存在 build/docs/syscall-file-socket-flow/。
 
 ## 系统调用分派与架构陷阱收尾接入
@@ -939,7 +939,7 @@ UserReturnFlow 在原自检后按关中断、设置向量、准备内核 SATP/�
 原文件开启该条件时已因 STATS 未定义而编译失败，且当前树没有 statslock/statscopyin/sys_rwlktest 实现。
 此为原有条件配置限制，不能补造设备 ABI，也不能依据 dev 未启用此路径宣布全模块完成。
 剩余条件统计流程、驱动/全局源范围核对及最终联合验证继续进行，整体目标保持 active。
-本批证据位于 build/docs/syscall-trap-flow/；kernel/boot 的 8 个文件与 kernel/net 的 118 个文件仍与本轮初始清单完全一致。
+本批证据位于 build/docs/syscall-trap-flow/；kernel/boot 的 8 个文件与 kernel/services/network 的 118 个文件仍与本轮初始清单完全一致。
 
 ## 最终接入与验收
 
@@ -959,7 +959,7 @@ STATS=7 仅在测试目标中提供，未添加生产设备号或补造实验服
 [系统调用](syscall-flow-audit.json)、[驱动](drivers-flow-audit.json)、
 [文件系统](fs-flow-audit.json) 及 [其余模块](kernel-primitives-flow-audit.json) 的逐文件理由。
 236 个非网络/非 boot 源文件全部有当前审查；117 个网络源文件沿用此前完整迁移并核对实际 110 个图别名；
-6 个 boot 源文件按要求排除。按整个子树计，kernel/boot 的 8 个文件与 kernel/net 的 118 个文件
+6 个 boot 源文件按要求排除。按整个子树计，kernel/boot 的 8 个文件与 kernel/services/network 的 118 个文件
 均保持与本轮开始清单完全一致。没有源码待办或未登记的运行入口。
 本轮 220 个图身份、219 个原入口和一个 namespace 锁内内部绑定，连同此前网络 110 张图共 330 个图身份。
 内存的三处互斥 LAB_PGTBL/非 LAB_PGTBL 图结构另有三份条件定义，已显式登记，未误计成新的入口或公共图身份；
@@ -990,7 +990,7 @@ python tools/check_kernel_flows.py --output build/docs/kernel-flow-source-report
 
 ## 后续：红黑树与动态内核虚拟地址池
 
-在 c88c9be 的流程迁移检查点之后，新增 `kernel/support/rb_tree.h` 的侵入式红黑树，
+在 c88c9be 的流程迁移检查点之后，新增 `kernel/core/support/rb_tree.h` 的侵入式红黑树，
 以及 `VirtualAddressPool` 的空闲/已分配区间树，替换内核栈的固定槽位与位图。
 AllocateFlow 连接区间申请、区域登记、叶表准备、初始提交和目录发布；失败路径归还全部已取得资源。
 ReleaseFlow 在清除叶目录后也回收已经没有有效子项的上级目录，FreeFlow 最后归还并合并地址区间。

@@ -1,8 +1,8 @@
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
-#include "kernel/process/signals/signal.h"
-#include "kernel/process/wait/wait.h"
-#include "kernel/tty/termios.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/process/boundary/signal.h"
+#include "kernel/services/process/boundary/wait_status.h"
+#include "kernel/io/termios.h"
 #include "user/runtime/user.h"
 
 static void check(bool ok, const char *message)

@@ -1,5 +1,5 @@
-#include "kernel/support/types.h"
-#include "kernel/process/signals/signal.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/process/boundary/signal.h"
 #include "user/runtime/user.h"
 
 static void check(bool ok, const char *message)

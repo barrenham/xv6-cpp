@@ -1,6 +1,6 @@
-#include "kernel/support/types.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/fcntl.h"
+#include "kernel/core/support/types.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
 #include "user/runtime/user.h"
 #include "file_copy.h"
 

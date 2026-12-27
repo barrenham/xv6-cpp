@@ -1,6 +1,6 @@
 #include "user/runtime/user.h"
 #include "user/include/pthread.h"
-#include "kernel/process/wait/wait.h"
+#include "kernel/services/process/boundary/wait_status.h"
 
 namespace
 {

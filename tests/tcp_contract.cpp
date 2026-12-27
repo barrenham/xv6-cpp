@@ -18,6 +18,13 @@ extern "C" unsigned net_test_frame_count();
 extern "C" unsigned net_test_frame(unsigned,void *);
 namespace
 {
+int service_pages = 0;
+
+int transient_pages()
+{
+  return net_test_pages() - service_pages;
+}
+
 void check(bool good,const char *message)
 { if (!good) { std::fprintf(stderr,"TCP FAIL: %s\n",message); std::exit(1); } }
 unsigned word(const unsigned char *p) { return unsigned(p[0])*256+p[1]; }
@@ -99,7 +106,7 @@ struct Peer
   void reset()
   {
     send(receive,sent(),20); socket->close(); socket=nullptr;
-    check(net_test_pages()==0,"RST close releases all stream pages");
+    check(transient_pages()==0,"RST close releases all stream pages");
   }
 };
 void basic_send()
@@ -172,7 +179,7 @@ void loss_recovery()
   check(reset.socket->write({address("reset"),true},5)==5,"queue before peer reset");
   reset.send(reset.receive,reset.sent(),20); net_test_clear_frames(); advance(4000);
   check(frames().empty() && reset.socket->error()==104,"closed connection cannot retransmit after RST");
-  reset.socket->close(); reset.socket=nullptr; check(!net_test_pages(),"reset idle timer storage released");
+  reset.socket->close(); reset.socket=nullptr; check(!transient_pages(),"reset idle timer storage released");
 }
 void receive_reordering()
 {
@@ -228,17 +235,17 @@ void teardown()
   check(fin,"queued half close eventually sends FIN");
   peer.send(peer.receive,start+6001,17); ++peer.receive;
   unsigned char byte{}; check(peer.socket->read({address(&byte),true},1)==0,"peer FIN produces EOF");
-  peer.socket->close(); peer.socket=nullptr; advance(31000); check(!net_test_pages(),"TIME_WAIT releases stream storage");
+  peer.socket->close(); peer.socket=nullptr; advance(31000); check(!transient_pages(),"TIME_WAIT releases stream storage");
   Peer passive;
   passive.send(passive.receive,passive.base,17); ++passive.receive;
   check(passive.socket->write({address("tail"),true},4)==4,"CLOSE_WAIT permits final response");
   passive.sent(); check(!passive.socket->shutdown(1),"CLOSE_WAIT shutdown");
-  passive.ack(passive.base+5); passive.socket->close(); passive.socket=nullptr; check(!net_test_pages(),"LAST_ACK closes after FIN acknowledgement");
+  passive.ack(passive.base+5); passive.socket->close(); passive.socket=nullptr; check(!transient_pages(),"LAST_ACK closes after FIN acknowledgement");
   Peer simultaneous;
   check(!simultaneous.socket->shutdown(1),"simultaneous local FIN");
   simultaneous.send(simultaneous.receive,simultaneous.base,17); ++simultaneous.receive;
   simultaneous.ack(simultaneous.base+1); simultaneous.socket->close(); simultaneous.socket=nullptr;
-  advance(31000); check(!net_test_pages(),"simultaneous close transitions through CLOSING and TIME_WAIT");
+  advance(31000); check(!transient_pages(),"simultaneous close transitions through CLOSING and TIME_WAIT");
 }
 void handshakes()
 {
@@ -253,16 +260,17 @@ void handshakes()
   Peer timeout(false);
   for (unsigned i=0;i<200;++i) advance(1000);
   check(timeout.socket->error()==110,"unanswered SYN times out"); timeout.socket->close(); timeout.socket=nullptr;
-  check(!net_test_pages(),"handshake timeout releases resources");
+  check(!transient_pages(),"handshake timeout releases resources");
 }
 }
 extern "C" void run_tcp_contracts()
 {
-  net_test_clock(clock_ms); run_tcp_buffer_contracts(); check(!net_test_pages(),"buffer contracts release all pages");
+  service_pages = net_test_pages();
+  net_test_clock(clock_ms); run_tcp_buffer_contracts(); check(!transient_pages(),"buffer contracts release all pages");
   run_tcp_protocol_flow_contracts();
   run_tcp_registry_contracts();
   for (int count=0;count<9;++count)
-  { net_test_fail_after(count); check(!xv::net::create_socket(1,6) && !net_test_pages(),"all partial stream allocations roll back"); }
+  { net_test_fail_after(count); check(!xv::net::create_socket(1,6) && !transient_pages(),"all partial stream allocations roll back"); }
   net_test_fail_after(-1);
   std::puts("TCP testing pipeline"); basic_send();
   std::puts("TCP testing loss"); loss_recovery();

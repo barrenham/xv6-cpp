@@ -1,5 +1,5 @@
 #pragma once
-#include "kernel/support/types.h"
+#include "kernel/core/support/types.h"
 
 // Compatibility read/snapshot record. Native getdents64 has a separate ABI.
 // Directory is a file containing a sequence of dirent structures.

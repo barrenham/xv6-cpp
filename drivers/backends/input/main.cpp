@@ -1,8 +1,8 @@
 module;
 #include "drivers/sdk/host.h"
-#include "kernel/support/placement_new.hpp"
+#include "kernel/core/support/placement_new.hpp"
 #include "kernel/io/keyboard.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 module xv.drivers;
 import :keyboard;
 

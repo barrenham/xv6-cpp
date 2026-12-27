@@ -1,12 +1,12 @@
-#include "kernel/support/types.h"
-#include "kernel/support/byte_fill.h"
-#include "kernel/fs/stat.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/arch/riscv/riscv.h"
+#include "kernel/core/support/types.h"
+#include "kernel/core/support/byte_fill.h"
+#include "kernel/services/filesystem/boundary/abi/stat.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/core/arch/riscv/riscv.h"
 #ifdef LAB_PGTBL
-#include "kernel/memory/layout/memlayout.h"
+#include "kernel/core/memory/layout/memlayout.h"
 #endif
-#include "kernel/memory/paging/vm.h"
+#include "kernel/core/memory/paging/vm.h"
 #include "user/runtime/user.h"
 
 extern "C" {

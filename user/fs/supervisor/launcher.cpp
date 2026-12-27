@@ -1,10 +1,9 @@
 module;
 #include "user/runtime/ui.h"
 #include "user/runtime/user.h"
-#include "kernel/fs/fcntl.h"
-#include "kernel/fs/poll.h"
+#include "kernel/services/filesystem/boundary/abi/fcntl.h"
+#include "kernel/services/filesystem/boundary/abi/poll.h"
 #include "kernel/io/fs_resources.h"
-#include "kernel/process/wait/wait.h"
 module xv.userfs.launcher;
 import xv.userfs.plugin;
 
@@ -68,7 +67,7 @@ descriptors(int source, bool system, int ready, int activation, int image) {
 [[noreturn]]
 void
 execute(const catalog::Plugin &plugin, const char *type, const char *options,
-        unsigned mode, bool probing, bool bundled, int source, int ready,
+        unsigned mode, bool bundled, int source, int ready,
         int activation, int image, int control) {
   if (control >= 0)
   {
@@ -88,11 +87,11 @@ execute(const catalog::Plugin &plugin, const char *type, const char *options,
     mode >>= 3;
   }
   char *arguments[] = {const_cast<char *>(plugin.executable),
-                       const_cast<char *>(probing ? "--fs-probe" : "--fs-plugin"),
+                       const_cast<char *>("--fs-plugin"),
                        const_cast<char *>("1"),
                        const_cast<char *>(type),
-                       const_cast<char *>(probing ? options : permissions),
-                       probing ? nullptr : const_cast<char *>(options),
+                       permissions,
+                       const_cast<char *>(options),
                        nullptr};
   if (bundled)
   {
@@ -119,11 +118,12 @@ source(const catalog::Plugin &plugin, const char *override_source) {
       override_source && *override_source ? override_source : plugin.source;
   if (plugin.resource == catalog::Resource::Block)
   {
-    if (name[1] || (name[0] != '0' && name[0] != '1'))
-    {
+    xv::fsservice::StorageName source;
+    auto length = strlen(name);
+    if (!length || length >= sizeof(source.text))
       return -1;
-    }
-    return ioctl(4, xv::fsservice::StorageIoctl, name[0] - '0');
+    memmove(source.text, name, length);
+    return ioctl(4, xv::fsservice::NamedStorageIoctl, reinterpret_cast<unsigned long>(&source));
   }
   if (plugin.resource == catalog::Resource::File)
   {
@@ -133,41 +133,6 @@ source(const catalog::Plugin &plugin, const char *override_source) {
     }
     return name[0] == '/' ? open(name, plugin.writable ? O_RDWR : O_RDONLY) : -1;
   }
-  return -1;
-}
-
-int
-probe(const catalog::Plugin &plugin, int source) {
-  int image = catalog::asset(plugin.image);
-  if (image < 0)
-  {
-    return -1;
-  }
-  int pid = fork();
-  if (!pid)
-  {
-    execute(plugin, plugin.type, plugin.options, plugin.mode, true, true, source, -1,
-            -1, image, -1);
-  }
-  close(image);
-  if (pid < 0)
-  {
-    return -1;
-  }
-  for (unsigned attempt = 0; attempt < 100; ++attempt)
-  {
-    int status = 0, result = waitpid(pid, &status, WNOHANG);
-    if (result > 0)
-    {
-      return WIFEXITED(status) && WEXITSTATUS(status) == 0 ? 0 : -1;
-    }
-    if (result < 0)
-    {
-      return -1;
-    }
-    pause(1);
-  }
-  retire(pid);
   return -1;
 }
 
@@ -204,7 +169,7 @@ start(const catalog::Plugin &plugin, const char *type, const char *path, int sou
   {
     close(ready[0]);
     close(activation[1]);
-    execute(plugin, type, options && *options ? options : plugin.options, mode, false,
+    execute(plugin, type, options && *options ? options : plugin.options, mode,
             bundled, source, ready[1], activation[0], image, control);
   }
   if (image >= 0)
